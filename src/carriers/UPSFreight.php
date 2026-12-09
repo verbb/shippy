@@ -2,25 +2,27 @@
 namespace verbb\shippy\carriers;
 
 
-use Illuminate\Support\Arr;
-use verbb\shippy\exceptions\InvalidRequestException;
-use verbb\shippy\helpers\Json;
-use verbb\shippy\models\Address;
-use verbb\shippy\models\HttpClient;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
 use verbb\shippy\models\Package;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
-use verbb\shippy\models\Request;
-use verbb\shippy\models\Response;
 use verbb\shippy\models\Shipment;
-use verbb\shippy\models\Tracking;
-use verbb\shippy\models\TrackingDetail;
 use verbb\shippy\models\TrackingResponse;
 
+/**
+ * @deprecated in 1.5.0. UPS stopped supporting its freight APIs on 1 May 2024, when they moved to TForce Freight,
+ * so every request returns a configuration failure.
+ */
 class UPSFreight extends UPS
 {
+    // Constants
+    // =========================================================================
+
+    private const UNAVAILABLE_MESSAGE = 'UPS stopped supporting its freight APIs on 1 May 2024, when they moved to TForce Freight. The UPS Freight carrier is deprecated and will be removed in Shippy 2.';
+
+
     // Static Methods
     // =========================================================================
 
@@ -93,148 +95,24 @@ class UPSFreight extends UPS
         return $this;
     }
 
-    /**
-     * @throws InvalidRequestException
-     */
     public function getRates(Shipment $shipment): ?RateResponse
     {
-        $this->validate('clientId', 'clientSecret', 'accountNumber', 'freightClass', 'freightService', 'freightPackingType');
-
-        $payload = [
-            'FreightRateRequest' => [
-                'ShipperNumber' => $this->accountNumber,
-                'ShipFrom' => $this->getContact($shipment->getFrom()),
-                'ShipTo' => $this->getContact($shipment->getTo()),
-                'PaymentInformation' => [
-                    'Payer' => $this->getContact($shipment->getFrom()),
-                    'ShipmentBillingOption' => [
-                        'Code' => $this->shipmentBillingOption,
-                    ],
-                ],
-                'Service' => [
-                    'Code' => $this->freightService,
-                ],
-                'Commodity' => $this->getPackages($shipment),
-                'AlternateRateOptions' => [
-                    'Code' => $this->alternateRateOptions,
-                ],
-                'PickupRequest' => [
-                    'PickupDate' => $this->pickupDate,
-                ],
-                'GFPOptions' => [
-                    'GPFAccesorialRateIndicator' => '',
-                ],
-                'TimeInTransitIndicator' => '',
-            ],
-        ];
-
-        $payload['FreightRateRequest']['Shipment']['Shipper']['ShipperNumber'] = $this->accountNumber;
-        $payload['FreightRateRequest']['PaymentInformation']['Payer']['ShipperNumber'] = $this->accountNumber;
-
-        $request = new Request([
-            'endpoint' => 'api/freight/v1/rating/ground',
-            'payload' => [
-                'json' => $payload,
-            ],
-        ]);
-
-        $data = $this->fetchRates($request, function(Response $response) {
-            return $response->json();
-        });
-
-        $rates = [];
-        $rate = Arr::get($data, 'FreightRateResponse.TotalShipmentCharge.MonetaryValue', 0);
-
-        if ($rate) {
-            $rates[] =  new Rate([
-                'carrier' => $this,
-                'response' => $data,
-                'serviceName' => Arr::get($data, 'FreightRateResponse.Commodity.Description'),
-                'serviceCode' => 'freight-' . $this->freightClass,
-                'rate' => $rate,
-                'currency' => Arr::get($data, 'FreightRateResponse.TotalShipmentCharge.CurrencyCode'),
-            ]);
-        }
-
         return new RateResponse([
-            'response' => $data,
-            'rates' => $rates,
+            'response' => $this->createUnavailableResponseData(Failure::OPERATION_RATES, self::UNAVAILABLE_MESSAGE),
         ]);
     }
 
-    /**
-     * @throws InvalidRequestException
-     */
+    public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
+    {
+        return new TrackingResponse([
+            'response' => $this->createUnavailableResponseData(Failure::OPERATION_TRACKING, self::UNAVAILABLE_MESSAGE),
+        ]);
+    }
+
     public function getLabels(Shipment $shipment, Rate $rate, array $options = []): ?LabelResponse
     {
-        $this->validate('clientId', 'clientSecret', 'accountNumber', 'freightClass', 'freightService', 'freightPackingType');
-        $options = $this->resolveLabelOptions($options);
-
-        $payload = [
-            'FreightShipRequest' => [
-                'Shipment' => [
-                    'ShipperNumber' => $this->accountNumber,
-                    'ShipFrom' => $this->getContact($shipment->getFrom()),
-                    'ShipTo' => $this->getContact($shipment->getTo()),
-                    'PaymentInformation' => [
-                        'Payer' => $this->getContact($shipment->getFrom()),
-                        'ShipmentBillingOption' => [
-                            'Code' => $this->shipmentBillingOption,
-                        ],
-                    ],
-                    'Service' => [
-                        'Code' => $this->freightService,
-                    ],
-                    'Commodity' => $this->getPackages($shipment),
-                    'PickupRequest' => [
-                        'Requester' => $this->getContact($shipment->getFrom()),
-                        'PickupDate' => $this->pickupDate,
-                        'EarliestTimeReady' => $this->earliestTimeReady,
-                        'LatestTimeReady' => $this->latestTimeReady,
-                    ],
-                    'HandlingUnitOne' => [
-                        'Quantity' => (string)count($shipment->getPackages()),
-                        'Type' =>  [
-                            'Code' => $this->freightPackingType,
-                        ],
-                    ],
-                ],
-            ],
-        ];
-
-        $payload['FreightShipRequest']['PaymentInformation']['Payer']['ShipperNumber'] = $this->accountNumber;
-
-        $request = new Request([
-            'endpoint' => 'api/freight/v1/shipments/Ground',
-            'payload' => [
-                'json' => $payload,
-            ],
-        ]);
-
-        // Custom parsing for multipart response
-        $data = $this->fetchLabels($request, function(Response $response) {
-            return $response->json();
-        });
-
-        $shipmentId = Arr::get($data, 'FreightShipResponse.ShipmentResults.ShipmentIdentificationNumber', '');
-
-        $labels = [];
-
-        if ($shipmentId) {
-            $labels[] = new Label([
-                'carrier' => $this,
-                'response' => $data,
-                'rate' => $rate,
-                'trackingNumber' => Arr::get($data, 'FreightShipResponse.ShipmentResults.PackageResults.TrackingNumber', ''),
-                'labelId' => $shipmentId,
-                'labelData' => Arr::get($data, 'FreightShipResponse.ShipmentResults.PackageResults.ShippingLabel.GraphicImage', ''),
-                'labelMime' => 'image/gif',
-            ]);
-        }
-
         return new LabelResponse([
-            'response' => $data,
-            'labels' => $labels,
+            'response' => $this->createUnavailableResponseData(Failure::OPERATION_LABELS, self::UNAVAILABLE_MESSAGE),
         ]);
     }
 

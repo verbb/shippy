@@ -1,4 +1,9 @@
 # Fastway
+
+:::warning
+Fastway is now Aramex Australia. The Fastway carrier is deprecated and will be removed in Shippy 2. Use the `AramexAustralia` carrier instead. Fastway rates now return a configuration failure, and tracking still uses Fastway’s legacy API.
+:::
+
 Shippy provides the following feature support for Fastway.
 
 - Rates

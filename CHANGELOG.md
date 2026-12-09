@@ -15,6 +15,11 @@
 - Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
 - Fix empty label downloads being returned as labels.
 
+### Deprecated
+- Deprecate the Sendle carrier. Sendle closed its API in January 2026, so every request now returns a configuration failure.
+- Deprecate the UPS Freight carrier. UPS stopped supporting its freight APIs on 1 May 2024, so every request now returns a configuration failure.
+- Deprecate the Fastway carrier, which is now Aramex Australia. Use the Aramex Australia carrier instead. Fastway rates, which have never worked, now return a configuration failure.
+
 ## 1.4.1 - 2026-12-10
 
 ### Fixed

@@ -1,4 +1,9 @@
 # Sendle
+
+:::danger
+Sendle closed its API in January 2026. The Sendle carrier is deprecated and will be removed in Shippy 2. Rates, tracking and labels now return a configuration failure without contacting Sendle.
+:::
+
 Shippy provides the following feature support for Sendle.
 
 - Rates

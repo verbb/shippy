@@ -4,7 +4,7 @@ namespace verbb\shippy\carriers;
 use Exception;
 use Illuminate\Support\Arr;
 use verbb\shippy\exceptions\InvalidRequestException;
-use verbb\shippy\helpers\Json;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\LabelResponse;
 use verbb\shippy\models\Rate;
@@ -17,8 +17,18 @@ use verbb\shippy\models\TrackingDetail;
 use verbb\shippy\models\TrackingResponse;
 
 
+/**
+ * @deprecated in 1.5.0. Fastway is now Aramex Australia. Use `AramexAustralia` instead. Rates return a configuration
+ * failure, and tracking still uses Fastway's legacy API.
+ */
 class Fastway extends AbstractCarrier
 {
+    // Constants
+    // =========================================================================
+
+    private const UNAVAILABLE_MESSAGE = 'Fastway is now Aramex Australia, and Fastway’s rate lookup no longer works. Use the Aramex Australia carrier instead. The Fastway carrier is deprecated and will be removed in Shippy 2.';
+
+
     // Static Methods
     // =========================================================================
 
@@ -88,73 +98,10 @@ class Fastway extends AbstractCarrier
         return $this;
     }
 
-    /**
-     * @throws InvalidRequestException
-     */
     public function getRates(Shipment $shipment): ?RateResponse
     {
-        $this->validate('apiKey');
-
-        $countryCode = $this->_getCountryCode($shipment->getTo()->getCountryCode());
-
-        if (!$countryCode) {
-            return null;
-        }
-
-        $response = $this->getHttpClient()->request('GET', 'pickuprf/' . $shipment->getTo()->getPostalCode() . '/' . $countryCode, [
-            'query' => [
-                'api_key' => $this->apiKey,
-            ],
-        ]);
-
-        $data = Json::decode($response->getBody()->__toString());
-        $franchiseCode = $data['result']['franchise_code'] ?? false;
-
-        if (!$franchiseCode) {
-            return null;
-        }
-
-        $url = [
-            'lookup',
-            $franchiseCode,
-            $shipment->getTo()->getCity(),
-            $shipment->getTo()->getPostalCode(),
-            $shipment->getTotalWeight($this),
-        ];
-
-        $request = new Request([
-            'method' => 'GET',
-            'endpoint' => 'v4/psc/' . implode('/', $url),
-            'payload' => [
-                'query' => [
-                    'api_key' => $this->apiKey,
-                ],
-            ],
-        ]);
-
-        $data = $this->fetchRates($request, function(Response $response) {
-            return $response->json();
-        });
-
-        $rates = [];
-
-        foreach (Arr::get($data, 'result.services', []) as $service) {
-            $serviceCode = Arr::get($service, 'labelcolour');
-            $serviceName = Arr::get($service, 'labelcolour_pretty');
-            $rate = Arr::get($service, 'totalprice_normal', 0);
-
-            $rates[] = new Rate([
-                'carrier' => $this,
-                'response' => $service,
-                'serviceName' => $serviceName,
-                'serviceCode' => $serviceCode,
-                'rate' => $rate,
-            ]);
-        }
-
         return new RateResponse([
-            'response' => $data,
-            'rates' => $rates,
+            'response' => $this->createUnavailableResponseData(Failure::OPERATION_RATES, self::UNAVAILABLE_MESSAGE),
         ]);
     }
 
