@@ -308,6 +308,38 @@ class RoyalMailRates extends StaticRates
         return $boxPricing;
     }
 
+    protected static function addInternationalTrackedCover(array $boxPricing): array
+    {
+        if (!self::$checkCompensation || !self::$shipment || !self::isRateYearFrom('2026')) {
+            return $boxPricing;
+        }
+
+        $totalValue = 0;
+
+        foreach (self::$shipment->getPackages() as $package) {
+            $totalValue += (float)$package->getPrice();
+        }
+
+        // £50 cover is included
+        if ($totalValue <= 50) {
+            return $boxPricing;
+        }
+
+        // Cover is only available up to £250
+        if ($totalValue > 250) {
+            return [];
+        }
+
+        // Cover up to £250 costs £3.10 more. Prices are in pence.
+        foreach ($boxPricing as &$box) {
+            $box['price'] += 310;
+        }
+
+        unset($box);
+
+        return $boxPricing;
+    }
+
     protected static function getInternationalTrackedBoxPricing(array $bands, string $countryCode, int $maxCompensation = 0): array
     {
         $boxes = self::$internationalDefaultBox;

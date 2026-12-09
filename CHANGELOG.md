@@ -9,6 +9,7 @@
 ### Changed
 - Royal Mail online International Tracked rates now include medium parcels up to 20kg, and International Tracked & Signed now only covers letters and large letters, matching Royal Mail's current services.
 - Royal Mail International Tracked and International Tracked & Signed rates are now offered to every destination, as Royal Mail now serves over 240 destinations. International Tracked Heavier is limited to 10kg for the Cayman Islands, Cuba and Gambia.
+- Royal Mail International Tracked rates now add £3.10 for cover up to £250 when a shipment is worth more than the included £50, and aren't offered above £250, when compensation checks are on.
 - Royal Mail Parcelforce extra cover now uses the April 2026 bands of £7 up to £750, £30 up to £1,000 and £65 up to £2,500.
 - Royal Mail no longer returns International Signed rates, or Post Office rates for Parcelforce globalexpress, irelandexpress, globaleconomy and globalvalue, from April 2026. These services are no longer sold.
 

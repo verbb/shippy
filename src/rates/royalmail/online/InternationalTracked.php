@@ -134,6 +134,6 @@ class InternationalTracked extends RoyalMailRates
             unset($band);
         }
 
-        return self::getInternationalTrackedBoxPricing($bands, $countryCode);
+        return self::addInternationalTrackedCover(self::getInternationalTrackedBoxPricing($bands, $countryCode));
     }
 }
