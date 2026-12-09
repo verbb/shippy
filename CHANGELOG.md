@@ -6,6 +6,9 @@
 - Fix Royal Mail, PostNL and Colissimo returning no rates when BoxPacker 4 is installed.
 - Fix blank package dimensions, weights and prices throwing an error. They’re now treated as missing, like empty values.
 - Fix package values that aren’t numbers throwing a type error. They’re now reported as a configuration error naming the value.
+- Fix Canada Post rates and tracking failing when the response has a single rate or tracking event.
+- Fix Canada Post rejecting lowercase postal codes.
+- Fix Canada Post label errors being lost when a label couldn’t be created.
 
 ## 1.4.0 - 2026-12-09
 

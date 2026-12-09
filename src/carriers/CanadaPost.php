@@ -179,10 +179,11 @@ class CanadaPost extends AbstractCarrier
             }
         }
 
-        $payload['origin-postal-code'] = $shipment->getFrom()->getPostalCode();
+        // Canada Post only accepts uppercase postal codes
+        $payload['origin-postal-code'] = strtoupper($shipment->getFrom()->getPostalCode());
 
         if ($shipment->getTo()->getCountryCode() === 'CA') {
-            $payload['destination']['domestic']['postal-code'] = $shipment->getTo()->getPostalCode();
+            $payload['destination']['domestic']['postal-code'] = strtoupper($shipment->getTo()->getPostalCode());
         } else if ($shipment->getTo()->getCountryCode() === 'US') {
             $payload['destination']['united-states']['zip-code'] = $shipment->getTo()->getPostalCode();
         } else {
@@ -213,7 +214,7 @@ class CanadaPost extends AbstractCarrier
 
         $rates = [];
 
-        foreach (Arr::get($data, 'price-quote', []) as $service) {
+        foreach ($this->_toList(Arr::get($data, 'price-quote', [])) as $service) {
             $serviceCode = Arr::get($service, 'service-code', '');
             $serviceName = Arr::get($service, 'service-name', '');
             $rate = Arr::get($service, 'price-details.due', 0);
@@ -263,7 +264,9 @@ class CanadaPost extends AbstractCarrier
                 return $response->xml();
             });
 
-            $statusCode = Arr::get($data, 'significant-events.occurrence.0.event-identifier', '');
+            $occurrences = $this->_toList(Arr::get($data, 'significant-events.occurrence', []));
+
+            $statusCode = Arr::get($occurrences, '0.event-identifier', '');
             $status = $this->_mapTrackingStatus($statusCode);
 
             $tracking[] = new Tracking([
@@ -284,7 +287,7 @@ class CanadaPost extends AbstractCarrier
                         'description' => Arr::get($detail, 'event-description', ''),
                         'date' => Arr::get($detail, 'event-date', '') . ' ' . Arr::get($detail, 'event-time', ''),
                     ]);
-                }, Arr::get($data, 'significant-events.occurrence', [])),
+                }, $occurrences),
             ]);
         }
 
@@ -310,6 +313,14 @@ class CanadaPost extends AbstractCarrier
             $outputFormat = '4x6';
         }
 
+        // Canada Post only accepts uppercase Canadian postal codes
+        $fromPostalCode = strtoupper($shipment->getFrom()->getPostalCode());
+        $toPostalCode = $shipment->getTo()->getPostalCode();
+
+        if ($shipment->getTo()->getCountryCode() === 'CA') {
+            $toPostalCode = strtoupper($toPostalCode);
+        }
+
         $payload = [
             'group-id' => Arr::get($options, 'groupId', '4326432'),
             'requested-shipping-point' => Arr::get($options, 'requestedShippingPoint', 'H2B1A0'),
@@ -325,7 +336,7 @@ class CanadaPost extends AbstractCarrier
                         'address-line-1' => $shipment->getFrom()->getStreet1(),
                         'city' => $shipment->getFrom()->getCity(),
                         'prov-state' => $shipment->getFrom()->getStateProvince(),
-                        'postal-zip-code' => $shipment->getFrom()->getPostalCode(),
+                        'postal-zip-code' => $fromPostalCode,
                         'country-code' => $shipment->getFrom()->getCountryCode(),
                     ],
                 ],
@@ -336,7 +347,7 @@ class CanadaPost extends AbstractCarrier
                         'address-line-1' => $shipment->getTo()->getStreet1(),
                         'city' => $shipment->getTo()->getCity(),
                         'prov-state' => $shipment->getTo()->getStateProvince(),
-                        'postal-zip-code' => $shipment->getTo()->getPostalCode(),
+                        'postal-zip-code' => $toPostalCode,
                         'country-code' => $shipment->getTo()->getCountryCode(),
                     ],
                 ],
@@ -398,15 +409,18 @@ class CanadaPost extends AbstractCarrier
             }
         }
 
-        $labels[] = new Label([
-            'carrier' => $this,
-            'response' => $data,
-            'rate' => $rate,
-            'trackingNumber' => Arr::get($data, 'tracking-pin'),
-            'labelId' => Arr::get($data, 'shipment-id'),
-            'labelData' => $this->_getLabelData($labelUrl, $labelMime),
-            'labelMime' => $labelMime,
-        ]);
+        // A failed request has no label link, so keep its errors rather than downloading nothing
+        if ($labelUrl) {
+            $labels[] = new Label([
+                'carrier' => $this,
+                'response' => $data,
+                'rate' => $rate,
+                'trackingNumber' => Arr::get($data, 'tracking-pin'),
+                'labelId' => Arr::get($data, 'shipment-id'),
+                'labelData' => $this->_getLabelData($labelUrl, $labelMime),
+                'labelMime' => $labelMime,
+            ]);
+        }
 
         return new LabelResponse([
             'response' => $data,
@@ -460,6 +474,16 @@ class CanadaPost extends AbstractCarrier
             '1408', '1499', '1498', '1497', '1496', '1441', '1434', '1433', '1432', '1431', '1430', '1429', '1428', '1427', '1426', '1425', '1424', '1423', '1422', '1421', '1409' => Tracking::STATUS_DELIVERED,
             default => Tracking::STATUS_UNKNOWN,
         };
+    }
+
+    private function _toList(mixed $value): array
+    {
+        if (!is_array($value)) {
+            return [];
+        }
+
+        // XML with a single repeated element decodes to that element rather than a list of one
+        return Arr::isAssoc($value) ? [$value] : $value;
     }
 
     private function _getLabelData(string $url, string $labelMime): string
