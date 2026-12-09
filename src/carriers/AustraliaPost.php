@@ -568,6 +568,6 @@ class AustraliaPost extends AbstractCarrier
 
     private function _getLabelData(string $url): string
     {
-        return base64_encode(($this->createHttpClient())->request('GET', $url)->getBody()->getContents());
+        return base64_encode(($this->createHttpClient())->request('GET', $url)->getBody()->__toString());
     }
 }

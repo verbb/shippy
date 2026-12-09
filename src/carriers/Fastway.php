@@ -107,7 +107,7 @@ class Fastway extends AbstractCarrier
             ],
         ]);
 
-        $data = Json::decode($response->getBody()->getContents());
+        $data = Json::decode($response->getBody()->__toString());
         $franchiseCode = $data['result']['franchise_code'] ?? false;
 
         if (!$franchiseCode) {

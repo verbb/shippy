@@ -489,6 +489,6 @@ class NewZealandPost extends AbstractCarrier
                 'headers' => [
                     'client_id' => $this->clientId,
                 ],
-            ])->getBody()->getContents());
+            ])->getBody()->__toString());
     }
 }

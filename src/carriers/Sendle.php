@@ -308,6 +308,6 @@ class Sendle extends AbstractCarrier
         return base64_encode(($this->createHttpClient())
             ->request('GET', $url, [
                 'auth' => [$this->sendleId, $this->apiKey],
-            ])->getBody()->getContents());
+            ])->getBody()->__toString());
     }
 }

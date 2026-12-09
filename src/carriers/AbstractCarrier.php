@@ -403,7 +403,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             return new Response([
                 'statusCode' => $response->getStatusCode(),
                 'response' => $response,
-                'content' => $response->getBody()->getContents(),
+                'content' => (string)$response->getBody(),
             ]);
         } catch (Throwable $exception) {
             $messageText = $exception->getMessage();

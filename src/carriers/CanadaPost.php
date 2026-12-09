@@ -473,6 +473,6 @@ class CanadaPost extends AbstractCarrier
                     'Content-Type' => $labelMime,
                     'Accept' => $labelMime,
                 ],
-            ])->getBody()->getContents());
+            ])->getBody()->__toString());
     }
 }

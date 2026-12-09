@@ -2,7 +2,12 @@
 namespace verbb\shippy\tests\Unit;
 
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Handler\MockHandler;
+use GuzzleHttp\HandlerStack;
+use GuzzleHttp\Middleware;
 use GuzzleHttp\Psr7\Request as PsrRequest;
+use GuzzleHttp\Psr7\Response as PsrResponse;
+use Psr\Http\Message\ResponseInterface;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use verbb\shippy\carriers\AbstractCarrier;
@@ -176,6 +181,24 @@ class FetchPipelineTest extends TestCase
         $this->assertSame('rates', $before);
         $this->assertCount(2, $after['__errors']);
         $this->assertContainsOnlyInstancesOf(Failure::class, $after['__failures']);
+    }
+
+    public function testMiddlewareThatReadsTheBodyDoesNotEmptyTheResponse(): void
+    {
+        // Logging middleware reads the whole body, leaving the stream at its end
+        $stack = new HandlerStack(new MockHandler([
+            new PsrResponse(200, [], json_encode(['rates' => [['code' => 'express', 'name' => 'Express', 'amount' => '12.50']]])),
+        ]));
+
+        $stack->push(Middleware::mapResponse(function(ResponseInterface $response) {
+            (string)$response->getBody();
+
+            return $response;
+        }));
+
+        $carrier = new TestCarrier(['httpHandler' => $stack]);
+
+        $this->assertCount(1, $carrier->getRates($this->shipment())->getRates());
     }
 
     private function shipment(): Shipment

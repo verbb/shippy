@@ -433,7 +433,7 @@ class Bring extends AbstractCarrier
     private function _getLabelFile(string $url): array
     {
         $response = ($this->createHttpClient())->request('GET', $url);
-        $content = $response->getBody()->getContents();
+        $content = $response->getBody()->__toString();
         $contentType = $response->getHeaderLine('Content-Type');
 
         if (!$contentType && str_starts_with(ltrim($content), '^XA')) {
