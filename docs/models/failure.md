@@ -10,8 +10,8 @@ Properties are `protected` and can be accessed with their `getPropertyName()` ge
 | `message`             | `string`      | A description of the problem, from the carrier where it provided one.
 | `code`                | `?string`     | The carrier's own error code, where the carrier provides one.
 | `statusCode`          | `?int`        | The HTTP status code of the carrier's response, or `null` when no response was received.
-| `carrier`             | `?string`     | The handle of the carrier that reported the problem.
-| `operation`           | `?string`     | The operation that failed: `rates`, `tracking` or `labels`.
+| `carrier`             | `?string`     | The handle of the carrier that reported the problem, where known.
+| `operation`           | `?string`     | The operation that failed: `rates`, `tracking` or `labels`, where known.
 | `exception`           | `?Throwable`  | The original exception, where one was thrown. It isn't kept when the failure is serialized.
 
 ## Categories
@@ -29,3 +29,5 @@ Properties are `protected` and can be accessed with their `getPropertyName()` ge
 Each category is available as a constant, such as `Failure::CATEGORY_AUTHENTICATION`.
 
 Casting a failure to a string returns the same text that appears in `getErrors()`.
+
+Failures from a [Shipment](docs:models/shipment) always say which carrier and operation they came from. When you call a carrier directly, an error the carrier added after its request was sent may not have them.

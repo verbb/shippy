@@ -4,7 +4,7 @@
 
 ### Added
 - Add structured failures to rate, tracking and label responses. `getFailures()` returns a `Failure` model for each error, with its category (configuration, transport, HTTP, authentication, parse or carrier), carrier, operation, HTTP status code and original exception ([#12](https://github.com/verbb/shippy/issues/12)).
-- Add the `httpHandler` carrier setting, to send every request a carrier makes through your own Guzzle handler, such as for middleware or testing.
+- Add the `httpHandler` carrier setting, to send every request a carrier makes through your own Guzzle handler, such as for middleware or testing. Custom carriers should create their clients with `createHttpClient()` so the handler is used.
 - Add `canFetchRates()`, `canFetchTrackingStatus()`, `canCreateLabels()` and `getAvailableLabelFormats()` to carriers, which take each carrier's settings into account. Royal Mail only reports labels when Click & Drop labels are turned on and an API key is set.
 - Add the `handle` carrier setting, to keep rates and errors from several accounts with the same carrier apart.
 

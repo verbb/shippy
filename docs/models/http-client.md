@@ -29,3 +29,5 @@ $carrier = new UPS([
 ```
 
 The handler can also be set with `setHttpHandler()`. Shippy still adds its own default middleware and timeouts around your handler. The handler isn't kept when a carrier is serialized.
+
+Carriers that use OAuth, such as UPS, FedEx and USPS, keep access tokens for the rest of the PHP process and only request a new one when it expires. When replaying responses, only queue a token response for the first request a carrier makes with those credentials.
