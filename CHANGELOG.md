@@ -9,6 +9,10 @@
 - Fix Canada Post rates and tracking failing when the response has a single rate or tracking event.
 - Fix Canada Post rejecting lowercase postal codes.
 - Fix Canada Post label errors being lost when a label couldn’t be created.
+- Fix Bring label booking errors not being reported.
+- Fix Bring tracking events always being empty.
+- Fix Bring rates having no service name.
+- Fix Bring tracking URLs, which now open Bring’s public tracking page.
 
 ## 1.4.0 - 2026-12-09
 

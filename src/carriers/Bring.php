@@ -44,7 +44,7 @@ class Bring extends AbstractCarrier
     
     public static function getTrackingUrl(string $trackingNumber): ?string
     {
-        return "https://tracking.bring.se/tracking.html?q={$trackingNumber}";
+        return "https://tracking.bring.com/tracking/{$trackingNumber}";
     }
 
     public static function getServiceCodes(): array
@@ -227,7 +227,7 @@ class Bring extends AbstractCarrier
             $rates[] = new Rate([
                 'carrier' => $this,
                 'response' => $service,
-                'serviceName' => Arr::get($service, 'guiInformation.getName', ''),
+                'serviceName' => Arr::get($service, 'guiInformation.displayName') ?: Arr::get($service, 'guiInformation.productName', ''),
                 'serviceCode' => $serviceCode,
                 'deliveryDate' => Arr::get($service, 'expectedDelivery.formattedExpectedDeliveryDate', ''),
                 'rate' => $rate,
@@ -287,11 +287,11 @@ class Bring extends AbstractCarrier
                         ]);
 
                         return new TrackingDetail([
-                            'location' => $location,
+                            'location' => implode(', ', $location),
                             'description' => Arr::get($detail, 'description', ''),
                             'date' => Arr::get($detail, 'dateIso', ''),
                         ]);
-                    }, Arr::get($data, 'eventSet', [])),
+                    }, Arr::get($trackingData, 'eventSet', [])),
                 ]);
             }
         }
@@ -372,7 +372,20 @@ class Bring extends AbstractCarrier
         ]);
 
         $data = $this->fetchLabels($request, function(Response $response) {
-            return $response->json();
+            $json = $response->json();
+
+            // Booking errors are reported per consignment, and successful consignments can have `errors: null`
+            foreach (Arr::get($json, 'consignments') ?: [] as $consignment) {
+                foreach (Arr::get($consignment, 'errors') ?: [] as $error) {
+                    foreach (Arr::get($error, 'messages') ?: [] as $message) {
+                        if ($errorMessage = Arr::get($message, 'message')) {
+                            $json['__errors'][] = $errorMessage;
+                        }
+                    }
+                }
+            }
+
+            return $json;
         });
 
         $labels = [];
