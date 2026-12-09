@@ -17,6 +17,7 @@
 - Fix Royal Mail Click & Drop labels sending a request with an empty API key. It’s now reported as a configuration error.
 - Fix Royal Mail reporting tracking as available without API credentials.
 - Fix Royal Mail rates failing without a rates type, and returning no rates or error for an unknown rates type.
+- Fix USPS label errors being replaced by a type error, and payment authorization errors being lost.
 
 ## 1.4.0 - 2026-12-09
 

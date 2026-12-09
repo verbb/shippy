@@ -5,6 +5,7 @@ use DateTime;
 use Illuminate\Support\Arr;
 use verbb\shippy\exceptions\InvalidRequestException;
 use verbb\shippy\helpers\Json;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
@@ -497,6 +498,30 @@ class USPS extends AbstractCarrier
         $paymentData = Json::decode($paymentResponse->getContent());
         $paymentAuthorizationToken = Arr::get($paymentData, 'paymentAuthorizationToken');
 
+        // The label request can't succeed without a token, so report why the payment authorization failed
+        if (!$paymentAuthorizationToken) {
+            $errorMessage = $paymentResponse->getErrorMessage();
+            $statusCode = $paymentResponse->getResponse() ? $paymentResponse->getStatusCode() : null;
+
+            $failure = $this->createFailure(Failure::OPERATION_LABELS, [
+                'category' => match (true) {
+                    !$errorMessage => Failure::CATEGORY_CARRIER,
+                    $statusCode === null => Failure::CATEGORY_TRANSPORT,
+                    in_array($statusCode, [401, 403], true) => Failure::CATEGORY_AUTHENTICATION,
+                    default => Failure::CATEGORY_HTTP,
+                },
+                'message' => $errorMessage ?? 'USPS didn’t return a payment authorization token.',
+                'statusCode' => $statusCode,
+            ]);
+
+            return new LabelResponse([
+                'response' => array_merge($paymentData, [
+                    '__errors' => [(string)$failure],
+                    '__failures' => [$failure],
+                ]),
+            ]);
+        }
+
         if (self::isDomestic($shipment->getTo()->getCountryCode())) {
             $endpoint = 'labels/v3/label';
         } else {
@@ -542,15 +567,20 @@ class USPS extends AbstractCarrier
 
         $labels = [];
 
-        $labels[] = new Label([
-            'carrier' => $this,
-            'response' => $data,
-            'rate' => $rate,
-            'trackingNumber' => Arr::get($data, 'data.trackingNumber'),
-            'labelId' => Arr::get($data, 'data.SKU'),
-            'labelData' => Arr::get($data, 'label'),
-            'labelMime' => $this->getLabelMime((string)Arr::get($data, 'labelMime', $labelFormat)),
-        ]);
+        // Failed requests have no label to build, and their errors are already in the response
+        if ($trackingNumber = Arr::get($data, 'data.trackingNumber')) {
+            $labels[] = new Label([
+                'carrier' => $this,
+                'response' => $data,
+                'rate' => $rate,
+                'trackingNumber' => $trackingNumber,
+                'labelId' => Arr::get($data, 'data.SKU'),
+                'labelData' => Arr::get($data, 'label'),
+                'labelMime' => $this->getLabelMime((string)Arr::get($data, 'labelMime', $labelFormat)),
+            ]);
+        } else if (empty($data['__errors'])) {
+            $data['__errors'][] = 'USPS returned a label response without a tracking number.';
+        }
 
         return new LabelResponse([
             'response' => $data,
