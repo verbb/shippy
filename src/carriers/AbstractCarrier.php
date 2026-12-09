@@ -81,6 +81,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     protected bool $isProduction = false;
     protected array $allowedServiceCodes = [];
     protected array $settings = [];
+    protected ?string $handle = null;
 
 
     // Public Methods
@@ -127,6 +128,37 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     {
         $this->settings = $settings;
         return $this;
+    }
+
+    public function getHandle(): string
+    {
+        return $this->handle ?? $this->displayName();
+    }
+
+    public function setHandle(?string $handle): AbstractCarrier
+    {
+        $this->handle = $handle;
+        return $this;
+    }
+
+    public function canFetchRates(): bool
+    {
+        return static::supportsRates();
+    }
+
+    public function canFetchTrackingStatus(): bool
+    {
+        return static::supportsTrackingStatus();
+    }
+
+    public function canCreateLabels(): bool
+    {
+        return static::supportsLabels();
+    }
+
+    public function getAvailableLabelFormats(): array
+    {
+        return $this->canCreateLabels() ? static::getSupportedLabelFormats() : [];
     }
 
     public function getSetting(string $key): mixed

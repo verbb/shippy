@@ -2,6 +2,7 @@
 namespace verbb\shippy\models;
 
 use verbb\shippy\Shippy;
+use verbb\shippy\carriers\AbstractCarrier;
 use verbb\shippy\carriers\CarrierInterface;
 
 use Throwable;
@@ -107,6 +108,9 @@ class Shipment extends Model
         $rates = [];
 
         foreach ($this->getCarriers() as $carrier) {
+            // Key results by the carrier's handle, so multiple instances of a carrier don't overwrite each other
+            $handle = $this->_getCarrierHandle($carrier);
+
             try {
                 // Clone the original shipment, as it may be modified by each carrier
                 $shipment = clone $this;
@@ -133,19 +137,24 @@ class Shipment extends Model
                         return false;
                     }
 
-                    if (!empty($carrier->getAllowedServiceCodes()) && !in_array($rate->getServiceCode(), $carrier->getAllowedServiceCodes())) {
-                        return false;
+                    if (!empty($carrier->getAllowedServiceCodes())) {
+                        // Compare as strings, so numeric codes match however they're stored, without loose comparison
+                        $allowedServiceCodes = array_map('strval', $carrier->getAllowedServiceCodes());
+
+                        if (!in_array((string)$rate->getServiceCode(), $allowedServiceCodes, true)) {
+                            return false;
+                        }
                     }
 
                     return true;
                 });
 
-                $rates[$carrier->displayName()] = $rateResponse->getRates();
+                $rates[$handle] = $rateResponse->getRates();
 
                 if ($responseErrors = $rateResponse->getErrors()) {
-                    $errors[$carrier->displayName()] = $responseErrors;
+                    $errors[$handle] = $responseErrors;
                 } else {
-                    $response[$carrier->displayName()] = $rateResponse->getResponse();
+                    $response[$handle] = $rateResponse->getResponse();
                 }
             } catch (Throwable $exception) {
                 Shippy::error('{name} Rates Error: “{message}” {file}:{line}', [
@@ -155,7 +164,7 @@ class Shipment extends Model
                     'line' => $exception->getLine(),
                 ]);
 
-                $errors[$carrier->displayName()] = [$exception->getMessage()];
+                $errors[$handle] = [$exception->getMessage()];
             }
         }
 
@@ -290,5 +299,14 @@ class Shipment extends Model
         }
 
         return $total;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _getCarrierHandle(CarrierInterface $carrier): string
+    {
+        return $carrier instanceof AbstractCarrier ? $carrier->getHandle() : $carrier->displayName();
     }
 }

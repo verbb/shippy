@@ -399,6 +399,12 @@ class RoyalMail extends AbstractCarrier
         throw new Exception('Not implemented.');
     }
 
+    public function canCreateLabels(): bool
+    {
+        // Labels are only created through a Click & Drop account
+        return $this->useClickAndDropLabels && $this->clickAndDropApiKey;
+    }
+
     public function getHttpClient(): HttpClient
     {
         return new HttpClient([
