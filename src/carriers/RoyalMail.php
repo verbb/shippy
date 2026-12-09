@@ -229,7 +229,7 @@ class RoyalMail extends AbstractCarrier
     {
         $this->validate('clientId', 'clientSecret');
 
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -243,6 +243,8 @@ class RoyalMail extends AbstractCarrier
             $data = $this->fetchTracking($request, function(Response $response) {
                 return $response->json();
             });
+
+            $responses[$trackingNumber] = $data;
 
             if (Arr::get($data, 'mailPieces', '')) {
                 $statusCode = (string)Arr::get($data, 'mailPieces.summary.statusCategory', '');
@@ -266,7 +268,7 @@ class RoyalMail extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }

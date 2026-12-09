@@ -353,7 +353,7 @@ class USPS extends AbstractCarrier
             return $this->_getLegacyTrackingStatus($trackingNumbers);
         }
 
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         // Tracking 3.2 accepts up to 35 tracking numbers per request
@@ -373,6 +373,9 @@ class USPS extends AbstractCarrier
 
                 return $response->json();
             });
+
+            // A failed request covers every number in the chunk
+            $responses[implode(', ', $trackingNumbersChunk)] = $data;
 
             // Apps not yet enabled for Tracking 3.2 can keep using Tracking 3.0 until it's retired in July 2027
             if (in_array($statusCode, [401, 403], true)) {
@@ -401,7 +404,7 @@ class USPS extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }
@@ -662,7 +665,7 @@ class USPS extends AbstractCarrier
 
     private function _getLegacyTrackingStatus(array $trackingNumbers): TrackingResponse
     {
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -680,11 +683,13 @@ class USPS extends AbstractCarrier
                 return $response->json();
             });
 
+            $responses[$trackingNumber] = $data;
+
             $tracking[] = $this->_parseTracking($data);
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }

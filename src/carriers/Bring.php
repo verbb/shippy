@@ -247,7 +247,7 @@ class Bring extends AbstractCarrier
     {
         $this->validate('username', 'apiKey');
 
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -266,6 +266,8 @@ class Bring extends AbstractCarrier
             $data = $this->fetchTracking($request, function(Response $response) {
                 return $response->json();
             });
+
+            $responses[$trackingNumber] = $data;
 
             $trackingData = Arr::get($data, 'consignmentSet.0.packageSet.0', []);
 
@@ -297,7 +299,7 @@ class Bring extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }

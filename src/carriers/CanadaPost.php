@@ -243,7 +243,7 @@ class CanadaPost extends AbstractCarrier
     {
         $this->validate('username', 'password');
 
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -263,6 +263,8 @@ class CanadaPost extends AbstractCarrier
             $data = $this->fetchTracking($request, function(Response $response) {
                 return $response->xml();
             });
+
+            $responses[$trackingNumber] = $data;
 
             $occurrences = $this->_toList(Arr::get($data, 'significant-events.occurrence', []));
 
@@ -292,7 +294,7 @@ class CanadaPost extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }

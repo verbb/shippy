@@ -120,7 +120,7 @@ class AramexNewZealand extends AbstractCarrier
 
     public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
     {
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -134,6 +134,8 @@ class AramexNewZealand extends AbstractCarrier
             $data = $this->fetchTracking($request, function(Response $response) {
                 return $response->json();
             });
+
+            $responses[$trackingNumber] = $data;
 
             $trackingData = Arr::get($data, 'data', []);
             $trackingData = array_reverse($trackingData);
@@ -157,7 +159,7 @@ class AramexNewZealand extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }

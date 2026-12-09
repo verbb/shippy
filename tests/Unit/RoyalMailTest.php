@@ -56,6 +56,28 @@ class RoyalMailTest extends TestCase
         $this->assertSame([], $response->getErrors());
     }
 
+    public function testTrackingKeepsTheErrorsOfEveryNumber(): void
+    {
+        $carrier = $this->carrier(['clientId' => 'test-id', 'clientSecret' => 'test-secret']);
+
+        $this->transport->queueJson(['httpCode' => 500, 'message' => 'Internal Server Error'], 500);
+        $this->transport->queueJson([
+            'mailPieces' => [
+                'mailPieceId' => 'CD987654321GB',
+                'summary' => ['statusCategory' => 'DELIVERED'],
+                'events' => [],
+            ],
+        ]);
+
+        $response = $carrier->getTrackingStatus(['AB123456789GB', 'CD987654321GB']);
+
+        $this->assertCount(1, $response->getTracking());
+        $this->assertSame('CD987654321GB', $response->getTracking()[0]->getTrackingNumber());
+        $this->assertCount(1, $response->getErrors());
+        $this->assertStringStartsWith('500 ', $response->getErrors()[0]);
+        $this->assertSame('AB123456789GB', $response->getFailures()[0]->getReference());
+    }
+
     public function testEmptyClickAndDropKeyIsRejectedBeforeAnyRequest(): void
     {
         $carrier = $this->carrier(['useClickAndDropLabels' => true, 'clickAndDropApiKey' => '']);

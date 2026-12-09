@@ -181,7 +181,7 @@ class Interparcel extends AbstractCarrier
     {
         $this->validate('apiKey');
 
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -195,6 +195,8 @@ class Interparcel extends AbstractCarrier
             $data = $this->fetchTracking($request, function(Response $response) {
                 return $response->json();
             });
+
+            $responses[$trackingNumber] = $data;
 
             $statusCode = Arr::get($data, 'currentStatus', '');
             $status = $this->_mapTrackingStatus($statusCode);
@@ -216,7 +218,7 @@ class Interparcel extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }

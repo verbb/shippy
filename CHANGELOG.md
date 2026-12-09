@@ -10,6 +10,9 @@
 - Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
 - Binary responses, such as label files, are logged as their size rather than their content.
 
+### Fixed
+- Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
+
 ## 1.4.1 - 2026-12-10
 
 ### Fixed

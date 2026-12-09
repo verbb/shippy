@@ -120,6 +120,25 @@ class USPSTest extends TestCase
         $this->assertSame('application/pdf', $labels[0]->getLabelMime());
     }
 
+    public function testTrackingKeepsTheErrorsOfEveryChunk(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-tracking-', true));
+        $trackingNumbers = array_map(fn($index) => sprintf('9400100000000000%06d', $index), range(1, 36));
+
+        $this->queueToken();
+
+        // Tracking 3.2 takes 35 numbers per request, so 36 need two requests
+        $this->transport->queueJson(['error' => ['code' => '500', 'message' => 'Internal Server Error']], 500);
+        $this->transport->queueJson([['trackingNumber' => $trackingNumbers[35], 'statusCategory' => 'Delivered', 'trackingEvents' => []]], 207);
+
+        $response = $carrier->getTrackingStatus($trackingNumbers);
+
+        $this->assertCount(3, $this->transport->requests());
+        $this->assertCount(1, $response->getErrors());
+        $this->assertStringStartsWith('500 ', $response->getErrors()[0]);
+        $this->assertSame(implode(', ', array_slice($trackingNumbers, 0, 35)), $response->getFailures()[0]->getReference());
+    }
+
     private function carrier(string $clientId): USPS
     {
         return new USPS([

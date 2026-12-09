@@ -254,7 +254,7 @@ class DHLExpress extends AbstractCarrier
     {
         $this->validate('clientId');
 
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -274,6 +274,8 @@ class DHLExpress extends AbstractCarrier
             $data = $this->fetchTracking($request, function(Response $response) {
                 return $response->json();
             });
+
+            $responses[$trackingNumber] = $data;
 
             $statusCode = Arr::get($data, 'shipments.0.status.statusCode', '');
             $status = $this->_mapTrackingStatus($statusCode);
@@ -301,7 +303,7 @@ class DHLExpress extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }

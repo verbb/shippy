@@ -316,7 +316,7 @@ class UPS extends AbstractCarrier
     {
         $this->validate('clientId', 'clientSecret');
 
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -330,6 +330,8 @@ class UPS extends AbstractCarrier
             $data = $this->fetchTracking($request, function(Response $response) {
                 return $response->json();
             });
+
+            $responses[$trackingNumber] = $data;
 
             // Handle the new response structure
             $shipments = Arr::get($data, 'trackResponse.shipment', []);
@@ -431,7 +433,7 @@ class UPS extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }

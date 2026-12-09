@@ -200,7 +200,7 @@ class NewZealandPost extends AbstractCarrier
     {
         $this->validate('clientId', 'clientSecret');
 
-        $data = [];
+        $responses = [];
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
@@ -214,6 +214,8 @@ class NewZealandPost extends AbstractCarrier
             $data = $this->fetchTracking($request, function(Response $response) {
                 return $response->json();
             });
+
+            $responses[$trackingNumber] = $data;
 
             $statusCode = Arr::get($data, 'results.tracking_events.0.event_edifact_code', '');
             $status = $this->_mapTrackingStatus($statusCode);
@@ -234,7 +236,7 @@ class NewZealandPost extends AbstractCarrier
         }
 
         return new TrackingResponse([
-            'response' => $data,
+            'response' => $this->combineTrackingResponses($responses),
             'tracking' => $tracking,
         ]);
     }
