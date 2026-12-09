@@ -230,7 +230,7 @@ class FedEx extends AbstractCarrier
 
             $serviceCode = Arr::get($shippingRate, 'serviceType');
             $serviceRegion = Arr::get(self::getServiceCodes(), $shipment->getFrom()->getCountryCode(), Arr::get(self::getServiceCodes(), 'international'));
-            $serviceName = Arr::get($serviceRegion, $serviceCode, '');
+            $serviceName = Arr::get($serviceRegion, $serviceCode) ?: Arr::get($shippingRate, 'serviceName', '');
 
             $rates[] = new Rate([
                 'carrier' => $this,
@@ -279,6 +279,13 @@ class FedEx extends AbstractCarrier
         });
 
         foreach (Arr::get($data, 'output.completeTrackResults', []) as $result) {
+            // Unknown or invalid numbers are reported per result, not as a failed request
+            foreach (Arr::get($result, 'trackResults', []) as $trackResult) {
+                if ($error = Arr::get($trackResult, 'error')) {
+                    $data['__errors'][] = implode(': ', array_filter([Arr::get($result, 'trackingNumber'), Arr::get($error, 'code'), Arr::get($error, 'message')]));
+                }
+            }
+
             $statusCode = Arr::get($result, 'trackResults.0.latestStatusDetail.code', '');
             $statusDetail = Arr::get($result, 'trackResults.0.latestStatusDetail.description', '');
             $status = $this->_mapTrackingStatus($statusCode);

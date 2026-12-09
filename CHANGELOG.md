@@ -21,6 +21,8 @@
 - Fix UPS tracking failing for packages with no activity.
 - Fix DHL Express label errors being replaced by a type error.
 - Fix DHL Express rates having no currency.
+- Fix FedEx rates having no service name for international services from the US and for shipments from Great Britain.
+- Fix FedEx tracking not reporting errors for unknown tracking numbers.
 
 ## 1.4.0 - 2026-12-09
 
