@@ -8,7 +8,9 @@ Shippy provides the following feature support for Canada Post.
 ## API Credentials
 To use Canada Post, you'll need to connect to their API. 
 
-1. Go to <a href="https://www.canadapost.ca/cpo/mc/business/productsservices/developers/services/gettingstarted.jsf" target="_blank">Canada Post Developers Centre</a> and register for API access.
+Shippy uses Canada Post's web services with the development or production key pair from the Canada Post Developer Program. Canada Post moved new registrations to its new Developer Portal on 30 April 2026. Existing Developer Program accounts can still manage their keys.
+
+1. Go to <a href="https://www.canadapost.ca/cpo/mc/business/productsservices/developers/services/gettingstarted.jsf" target="_blank">Canada Post Developers Centre</a> and log in to your account.
 1. Copy the **Customer Number** from Canada Post as the `customerNumber` with the Shippy carrier.
 1. Copy the **Username** from Canada Post as the `username` with the Shippy carrier.
 1. Copy the **Password** from Canada Post as the `password` with the Shippy carrier.
@@ -17,9 +19,9 @@ To use Canada Post, you'll need to connect to their API.
 To create labels, you'll be required to supply a few more details.
 
 ```php
-use verbb\shippy\carriers\Canada Post;
+use verbb\shippy\carriers\CanadaPost;
 
-new Canada Post([
+new CanadaPost([
     'isProduction' => false,
     'username' => '••••••••••••••••',
     'password' => '••••••••••••••••',

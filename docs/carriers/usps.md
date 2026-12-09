@@ -13,7 +13,9 @@ To use USPS, you'll need to connect to their API.
 1. Copy the **Consumer Key** from USPS as the `clientId` with the Shippy carrier.
 1. Copy the **Consumer Secret** from USPS as the `clientSecret` with the Shippy carrier.
 
-To create labels, you'll be required to supply a few more details.
+To create labels, your USPS account must also be enrolled in USPS Ship with an Enterprise Payment Account, and approved for the Labels API. You'll be required to supply a few more details.
+
+Shippy always connects to USPS's production API, so `isProduction` has no effect, and any labels you create are real and charged to your account.
 
 ```php
 use verbb\shippy\carriers\USPS;

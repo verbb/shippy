@@ -16,6 +16,8 @@ To use New Zealand Post, you'll need to connect to their API.
 " target="_blank">your application</a>.
 1. Copy the **Client ID** from New Zealand Post as the `clientId` with the Shippy carrier.
 1. Copy the **Client Secret** from New Zealand Post as the `clientSecret` with the Shippy carrier.
+1. Copy your New Zealand Post **Account Number** as the `accountNumber` with the Shippy carrier. Rates and labels need it.
+1. For labels, copy your sender **Site Code** as the `siteCode` with the Shippy carrier.
 
 ```php
 use verbb\shippy\carriers\NewZealandPost;
@@ -24,6 +26,10 @@ new NewZealandPost([
     'isProduction' => false,
     'clientId' => '••••••••••••••••',
     'clientSecret' => '•••••••••••••••••••••••••••••••••••',
+    'accountNumber' => '••••••••••••••••',
+
+    // Required for labels
+    'siteCode' => '••••••••••••••••',
 ]);
 ```
 
