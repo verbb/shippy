@@ -21,6 +21,7 @@ use verbb\shippy\models\Shipment;
 use verbb\shippy\models\TrackingResponse;
 
 use Throwable;
+use UnexpectedValueException;
 
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Support\Arr;
@@ -491,7 +492,14 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             $data = $callback($response);
             $parsing = false;
 
-            $data = is_array($data) ? $data : [];
+            // Carriers can return nothing when the request failed, as its error is still reported
+            if ($data === null && $response->getErrorMessage()) {
+                $data = [];
+            }
+
+            if (!is_array($data)) {
+                throw new UnexpectedValueException(static::getName() . ' returned ' . get_debug_type($data) . ' instead of an array when processing its response.');
+            }
 
             $data = $this->_addResponseFailures($operation, $response, $data);
 
@@ -518,10 +526,19 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 'line' => $exception->getLine(),
             ]);
 
+            $errors = [];
+            $failures = [];
+
+            // Keep the request's own error, which is often why its response couldn't be processed
+            if ($response && ($requestFailure = $this->_createRequestFailure($operation, $response))) {
+                $errors[] = (string)$requestFailure;
+                $failures[] = $requestFailure;
+            }
+
             $failure = Failure::fromException($exception, [
                 'carrier' => $this->getHandle(),
                 'operation' => $operation,
-                'statusCode' => $response?->getResponse() ? $response->getStatusCode() : null,
+                'statusCode' => $this->_getStatusCode($response),
             ]);
 
             // An exception while processing the carrier's response means it wasn't what was expected
@@ -529,17 +546,19 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 $failure->setCategory(Failure::CATEGORY_PARSE);
             }
 
+            $errors[] = $exception->getMessage();
+            $failures[] = $failure;
+
             return [
-                '__errors' => [$exception->getMessage()],
-                '__failures' => [$failure],
+                '__errors' => $errors,
+                '__failures' => $failures,
             ];
         }
     }
 
     private function _addResponseFailures(string $operation, Response $response, array $data): array
     {
-        $hasResponse = $response->getResponse() !== null;
-        $statusCode = $hasResponse ? $response->getStatusCode() : null;
+        $statusCode = $this->_getStatusCode($response);
 
         // Errors the carrier reported in its response
         $failures = Failure::reconcile($data['__failures'] ?? [], $data['__errors'] ?? [], [
@@ -550,19 +569,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
 
         $errors = $data['__errors'] ?? [];
 
-        if ($errorMessage = $response->getErrorMessage()) {
-            $category = match (true) {
-                !$hasResponse => Failure::CATEGORY_TRANSPORT,
-                in_array($statusCode, [401, 403], true) => Failure::CATEGORY_AUTHENTICATION,
-                default => Failure::CATEGORY_HTTP,
-            };
-
-            $failure = $this->createFailure($operation, [
-                'category' => $category,
-                'message' => $errorMessage,
-                'statusCode' => $statusCode,
-            ]);
-
+        if ($failure = $this->_createRequestFailure($operation, $response)) {
             // HTTP errors keep the "{status} {message}" string Shippy has always reported
             $errors[] = (string)$failure;
             $failures[] = $failure;
@@ -585,5 +592,40 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         }
 
         return $data;
+    }
+
+    private function _createRequestFailure(string $operation, Response $response): ?Failure
+    {
+        if (!$errorMessage = $response->getErrorMessage()) {
+            return null;
+        }
+
+        $statusCode = $this->_getStatusCode($response);
+
+        $category = match (true) {
+            $statusCode === null => Failure::CATEGORY_TRANSPORT,
+            in_array($statusCode, [401, 403], true) => Failure::CATEGORY_AUTHENTICATION,
+            default => Failure::CATEGORY_HTTP,
+        };
+
+        return $this->createFailure($operation, [
+            'category' => $category,
+            'message' => $errorMessage,
+            'statusCode' => $statusCode,
+        ]);
+    }
+
+    private function _getStatusCode(?Response $response): ?int
+    {
+        if (!$response) {
+            return null;
+        }
+
+        // Without a response from the carrier, `request()` records a 500 status that the carrier never sent
+        if ($response->getResponse() === null && in_array($response->getStatusCode(), [null, 500], true)) {
+            return null;
+        }
+
+        return $response->getStatusCode();
     }
 }

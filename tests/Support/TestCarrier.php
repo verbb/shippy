@@ -36,6 +36,7 @@ class TestCarrier extends AbstractCarrier
 
     public ?int $lastStatusCode = null;
     public bool $throwWhileParsing = false;
+    public bool $returnNothing = false;
     public array $errorsAfterFetch = [];
 
     public function getRates(Shipment $shipment): ?RateResponse
@@ -50,6 +51,10 @@ class TestCarrier extends AbstractCarrier
 
             if ($this->throwWhileParsing) {
                 throw new RuntimeException('Unexpected rate structure.');
+            }
+
+            if ($this->returnNothing) {
+                return null;
             }
 
             $json = $response->json();

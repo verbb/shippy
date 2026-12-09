@@ -14,6 +14,8 @@ use verbb\shippy\carriers\AbstractCarrier;
 use verbb\shippy\events\RateEvent;
 use verbb\shippy\models\Address;
 use verbb\shippy\models\Failure;
+use verbb\shippy\models\Request;
+use verbb\shippy\models\Response;
 use verbb\shippy\models\Shipment;
 use verbb\shippy\tests\Support\FakeTransport;
 use verbb\shippy\tests\Support\TestCarrier;
@@ -199,6 +201,60 @@ class FetchPipelineTest extends TestCase
         $carrier = new TestCarrier(['httpHandler' => $stack]);
 
         $this->assertCount(1, $carrier->getRates($this->shipment())->getRates());
+    }
+
+    public function testCustomRequestsWithAStatusButNoResponseAreHttpFailures(): void
+    {
+        $carrier = new class extends TestCarrier {
+            protected function request(Request $request): ?Response
+            {
+                return new Response(['statusCode' => 400, 'errorMessage' => 'Bad request']);
+            }
+        };
+
+        $response = $carrier->getRates($this->shipment());
+
+        $this->assertSame(['400 Bad request'], $response->getErrors());
+        $this->assertSame(Failure::CATEGORY_HTTP, $response->getFailures()[0]->getCategory());
+        $this->assertSame(400, $response->getFailures()[0]->getStatusCode());
+    }
+
+    public function testRequestErrorsAreKeptWhenTheirResponseCannotBeProcessed(): void
+    {
+        $this->carrier->throwWhileParsing = true;
+        $this->transport->queueException(new ConnectException('Connection timed out', new PsrRequest('GET', 'https://carrier.test/rates')));
+
+        $response = $this->carrier->getRates($this->shipment());
+
+        $this->assertSame(['Connection timed out', 'Unexpected rate structure.'], $response->getErrors());
+
+        $failures = $response->getFailures();
+        $this->assertSame(Failure::CATEGORY_TRANSPORT, $failures[0]->getCategory());
+        $this->assertSame(Failure::CATEGORY_PARSE, $failures[1]->getCategory());
+        $this->assertNull($failures[1]->getStatusCode());
+    }
+
+    public function testReturningNothingAfterASuccessfulRequestIsReported(): void
+    {
+        $this->carrier->returnNothing = true;
+        $this->transport->queueJson(['rates' => []]);
+
+        $response = $this->carrier->getRates($this->shipment());
+
+        $this->assertSame(['Test Carrier returned null instead of an array when processing its response.'], $response->getErrors());
+        $this->assertSame(Failure::CATEGORY_UNKNOWN, $response->getFailures()[0]->getCategory());
+    }
+
+    public function testReturningNothingAfterAFailedRequestReportsTheRequestError(): void
+    {
+        $this->carrier->returnNothing = true;
+        $this->transport->queueJson(['message' => 'Unavailable'], 503);
+
+        $failures = $this->carrier->getRates($this->shipment())->getFailures();
+
+        $this->assertCount(1, $failures);
+        $this->assertSame(Failure::CATEGORY_HTTP, $failures[0]->getCategory());
+        $this->assertSame(503, $failures[0]->getStatusCode());
     }
 
     private function shipment(): Shipment
