@@ -9,6 +9,7 @@
 - Add the `handle` carrier setting, to keep rates and errors from several accounts with the same carrier apart.
 
 ### Changed
+- Shippy now requires Guzzle 7.2 or later, which its HTTP error handling already relied on.
 - Connection errors are no longer reported with a `500` status code in error messages, as no response was received.
 
 ### Fixed
