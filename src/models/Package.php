@@ -5,6 +5,7 @@ use PhpUnitsOfMeasure\PhysicalQuantity\Length;
 use PhpUnitsOfMeasure\PhysicalQuantity\Mass;
 use PhpUnitsOfMeasure\Exception\NonNumericValue;
 use PhpUnitsOfMeasure\Exception\NonStringUnitName;
+use verbb\shippy\exceptions\InvalidRequestException;
 
 class Package extends Model
 {
@@ -54,7 +55,7 @@ class Package extends Model
 
     public function getWeight(int $decimals = 2): string
     {
-        return $this->_getRoundedValue($this->weight, $decimals);
+        return $this->_getRoundedValue('weight', $this->weight, $decimals);
     }
 
     public function setWeight(string $weight): Package
@@ -66,7 +67,7 @@ class Package extends Model
 
     public function getWidth(int $decimals = 2): string
     {
-        return $this->_getRoundedValue($this->width, $decimals);
+        return $this->_getRoundedValue('width', $this->width, $decimals);
     }
 
     public function setWidth(string $width): Package
@@ -78,7 +79,7 @@ class Package extends Model
 
     public function getLength(int $decimals = 2): string
     {
-        return $this->_getRoundedValue($this->length, $decimals);
+        return $this->_getRoundedValue('length', $this->length, $decimals);
     }
 
     public function setLength(string $length): Package
@@ -90,7 +91,7 @@ class Package extends Model
 
     public function getHeight(int $decimals = 2): string
     {
-        return $this->_getRoundedValue($this->height, $decimals);
+        return $this->_getRoundedValue('height', $this->height, $decimals);
     }
 
     public function setHeight(string $height): Package
@@ -102,7 +103,7 @@ class Package extends Model
 
     public function getPrice(int $decimals = 2): string
     {
-        return (string)round($this->price, $decimals);
+        return (string)round($this->_getNumber('price', $this->price), $decimals);
     }
 
     public function setPrice(string $price): Package
@@ -212,9 +213,9 @@ class Package extends Model
     // Private Methods
     // =========================================================================
 
-    private function _getRoundedValue(?string $value, int $decimals = 2): string
+    private function _getRoundedValue(string $name, ?string $value, int $decimals = 2): string
     {
-        $rounded = round($value, $decimals);
+        $rounded = round($this->_getNumber($name, $value), $decimals);
 
         // Calculate the minimum allowed value based on the number of decimals
         $minValue = 1 / (10 ** $decimals);
@@ -226,4 +227,17 @@ class Package extends Model
         return number_format($value, $decimals, '.', '');
     }
 
+    private function _getNumber(string $name, ?string $value): float
+    {
+        // A blank value is treated as missing, the same as `null`
+        if ($value === null || trim($value) === '') {
+            return 0;
+        }
+
+        if (!is_numeric($value)) {
+            throw new InvalidRequestException("The package {$name} “{$value}” isn’t a number.");
+        }
+
+        return (float)$value;
+    }
 }

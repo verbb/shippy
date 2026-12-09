@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fix Royal Mail, PostNL and Colissimo returning no rates when BoxPacker 4 is installed.
+- Fix blank package dimensions, weights and prices throwing an error. They’re now treated as missing, like empty values.
+- Fix package values that aren’t numbers throwing a type error. They’re now reported as a configuration error naming the value.
+
 ## 1.4.0 - 2026-12-09
 
 ### Added
