@@ -1,0 +1,124 @@
+<?php
+namespace verbb\shippy\tests\Support;
+
+use Exception;
+use RuntimeException;
+use verbb\shippy\carriers\AbstractCarrier;
+use verbb\shippy\models\HttpClient;
+use verbb\shippy\models\Label;
+use verbb\shippy\models\LabelResponse;
+use verbb\shippy\models\Rate;
+use verbb\shippy\models\RateResponse;
+use verbb\shippy\models\Request;
+use verbb\shippy\models\Response;
+use verbb\shippy\models\Shipment;
+use verbb\shippy\models\TrackingResponse;
+
+/**
+ * A minimal JSON carrier for exercising the shared request pipeline.
+ */
+class TestCarrier extends AbstractCarrier
+{
+    public static function getName(): string
+    {
+        return 'Test Carrier';
+    }
+
+    public static function getWeightUnit(Shipment $shipment): string
+    {
+        return 'kg';
+    }
+
+    public static function getDimensionUnit(Shipment $shipment): string
+    {
+        return 'cm';
+    }
+
+    public ?int $lastStatusCode = null;
+    public bool $throwWhileParsing = false;
+    public array $errorsAfterFetch = [];
+
+    public function getRates(Shipment $shipment): ?RateResponse
+    {
+        $request = new Request([
+            'method' => 'GET',
+            'endpoint' => 'rates',
+        ]);
+
+        $data = $this->fetchRates($request, function(Response $response) {
+            $this->lastStatusCode = $response->getStatusCode();
+
+            if ($this->throwWhileParsing) {
+                throw new RuntimeException('Unexpected rate structure.');
+            }
+
+            $json = $response->json();
+
+            foreach ($json['errors'] ?? [] as $error) {
+                $json['__errors'][] = $error;
+            }
+
+            return $json;
+        });
+
+        foreach ($this->errorsAfterFetch as $error) {
+            $data['__errors'][] = $error;
+        }
+
+        $rates = [];
+
+        foreach ($data['rates'] ?? [] as $rate) {
+            $rates[] = new Rate([
+                'carrier' => $this,
+                'response' => $rate,
+                'serviceCode' => $rate['code'],
+                'serviceName' => $rate['name'],
+                'rate' => $rate['amount'],
+            ]);
+        }
+
+        return new RateResponse([
+            'response' => $data,
+            'rates' => $rates,
+        ]);
+    }
+
+    public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
+    {
+        throw new Exception('Not implemented.');
+    }
+
+    public function getLabels(Shipment $shipment, Rate $rate, array $options = []): ?LabelResponse
+    {
+        $request = new Request([
+            'endpoint' => 'labels',
+        ]);
+
+        $data = $this->fetchLabels($request, function(Response $response) {
+            return $response->json();
+        });
+
+        $labels = [];
+
+        foreach ($data['labels'] ?? [] as $label) {
+            $labels[] = new Label([
+                'carrier' => $this,
+                'rate' => $rate,
+                'trackingNumber' => $label['trackingNumber'],
+                'labelData' => $label['data'],
+            ]);
+        }
+
+        return new LabelResponse([
+            'response' => $data,
+            'labels' => $labels,
+        ]);
+    }
+
+    public function getHttpClient(): HttpClient
+    {
+        return $this->createHttpClient([
+            'base_uri' => 'https://carrier.test/',
+        ]);
+    }
+}

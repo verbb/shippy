@@ -36,7 +36,8 @@
         "symfony/serializer": "^5.0 || ^6.0 || ^7.0"
     },
     "require-dev": {
-        "monolog/monolog": "^1.0 || ^2.0"
+        "monolog/monolog": "^1.0 || ^2.0",
+        "phpunit/phpunit": "^9.6"
     },
     "config": {
         "sort-packages": true,
@@ -46,5 +47,13 @@
         "psr-4": {
             "verbb\\shippy\\": "src/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "verbb\\shippy\\tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
     }
 }

@@ -30,3 +30,6 @@ composer.lock
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
+
+# TESTS
+.phpunit.result.cache
