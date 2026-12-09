@@ -355,9 +355,10 @@ class UPS extends AbstractCarrier
                     // Parse activity/tracking details
                     $activities = Arr::get($package, 'activity', []);
 
-                    // get current status from the latest (first) activity
-                    $status = $this->_mapTrackingStatus(Arr::get($activities[0], 'status.type', ''));
-                    $statusDetail = Arr::get($activities[0], 'status.description', '');
+                    // get current status from the latest (first) activity, which can be missing
+                    $latestActivity = $activities[0] ?? [];
+                    $status = $this->_mapTrackingStatus(Arr::get($latestActivity, 'status.type', ''));
+                    $statusDetail = Arr::get($latestActivity, 'status.description', '');
 
                     $details = array_map(function($activity) {
                         $location = '';

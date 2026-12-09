@@ -18,6 +18,7 @@
 - Fix Royal Mail reporting tracking as available without API credentials.
 - Fix Royal Mail rates failing without a rates type, and returning no rates or error for an unknown rates type.
 - Fix USPS label errors being replaced by a type error, and payment authorization errors being lost.
+- Fix UPS tracking failing for packages with no activity.
 
 ## 1.4.0 - 2026-12-09
 
