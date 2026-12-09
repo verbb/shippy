@@ -16,12 +16,6 @@ class InternationalTracked extends RoyalMailRates
             return [];
         }
 
-        $included = ['AX', 'AD', 'AU', 'AT', 'BE', 'BR', 'CA', 'HR', 'CY', 'DK', 'EE', 'FO', 'FI', 'FR', 'DE', 'GI', 'GR', 'GL', 'HK', 'HU', 'IS', 'IN', 'IE', 'IL', 'IT', 'LV', 'LB', 'LI', 'LT', 'LU', 'MY', 'MT', 'NL', 'NZ', 'NO', 'PL', 'PT', 'RU', 'SM', 'RS', 'SG', 'SK', 'SI', 'KR', 'ES', 'SE', 'CH', 'TR', 'US', 'VA'];
-
-        if (!in_array($countryCode, $included)) {
-            return [];
-        }
-
         $bands = [
             '2024' => [
                 self::LETTER => [
@@ -128,6 +122,17 @@ class InternationalTracked extends RoyalMailRates
                 ],
             ],
         ];
+
+        // International Tracked Heavier only goes up to 10kg for these destinations
+        if (in_array($countryCode, ['KY', 'CU', 'GM'])) {
+            foreach ($bands as &$band) {
+                if (isset($band[self::MEDIUM_PARCEL])) {
+                    $band[self::MEDIUM_PARCEL] = array_filter($band[self::MEDIUM_PARCEL], fn($weight) => $weight <= 10000, ARRAY_FILTER_USE_KEY);
+                }
+            }
+
+            unset($band);
+        }
 
         return self::getInternationalTrackedBoxPricing($bands, $countryCode);
     }

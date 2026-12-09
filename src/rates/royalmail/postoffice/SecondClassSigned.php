@@ -189,7 +189,7 @@ class SecondClassSigned extends RoyalMailRates
             ],
         ];
 
-        $boxPricing = self::getBoxPricing($boxes, $bands, 50);
+        $boxPricing = self::getBoxPricing($boxes, $bands, 20);
 
         // Tables before October 2025 hold the standard price, so add the Signed For fee. Later tables hold the full Signed For price.
         $signedForCost = self::getValueForYear([

@@ -4,15 +4,21 @@
 
 ### Added
 - Add Royal Mail static rates for the October 2026 price changes.
+- Add April 2026 Royal Mail Post Office rates for Parcelforce globalpriority Europe (Euro Priority) and globalpriority ROW (Global Priority), up to 10kg.
 
 ### Changed
 - Royal Mail online International Tracked rates now include medium parcels up to 20kg, and International Tracked & Signed now only covers letters and large letters, matching Royal Mail's current services.
+- Royal Mail International Tracked and International Tracked & Signed rates are now offered to every destination, as Royal Mail now serves over 240 destinations. International Tracked Heavier is limited to 10kg for the Cayman Islands, Cuba and Gambia.
+- Royal Mail Parcelforce extra cover now uses the April 2026 bands of £7 up to £750, £30 up to £1,000 and £65 up to £2,500.
+- Royal Mail no longer returns International Signed rates, or Post Office rates for Parcelforce globalexpress, irelandexpress, globaleconomy and globalvalue, from April 2026. These services are no longer sold.
 
 ### Fixed
 - Fix Royal Mail Signed For rates adding the Signed For fee twice since the October 2025 rates.
 - Fix Royal Mail online International Tracked and International Tracked & Signed rates using the wrong zone's prices, and use Royal Mail's country-specific prices where they apply.
 - Fix incorrect April 2026 Royal Mail Post Office rates for 2nd Class, 2nd Class Signed For, Special Delivery, International Standard, International Economy and International Tracked & Signed.
 - Fix Royal Mail always using the newest rate table, even before its prices took effect.
+- Fix Royal Mail Tracked 24 and Tracked 48 rates being offered for shipments worth more than their £75 included compensation, when compensation checks are on.
+- Fix Royal Mail Signed For rates being offered for shipments worth more than their £20 included compensation, when compensation checks are on.
 
 ## 1.2.26 - 2026-11-24
 

@@ -178,6 +178,6 @@ class Tracked24 extends RoyalMailRates
             ],
         ];
 
-        return self::getBoxPricing($boxes, $bands, 100);
+        return self::getBoxPricing($boxes, $bands, 75);
     }
 }

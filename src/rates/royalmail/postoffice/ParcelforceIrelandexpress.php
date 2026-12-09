@@ -16,6 +16,11 @@ class ParcelforceIrelandexpress extends RoyalMailRates
             return [];
         }
 
+        // Post Office branches no longer sell irelandexpress from April 2026.
+        if (self::isRateYearFrom('2026')) {
+            return [];
+        }
+
         $bands = [
             '2021' => [
                 '5' => [

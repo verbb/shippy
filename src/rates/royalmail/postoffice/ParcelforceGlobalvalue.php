@@ -16,6 +16,11 @@ class ParcelforceGlobalvalue extends RoyalMailRates
             return [];
         }
 
+        // Parcelforce no longer offers globalvalue. It isn't in the April 2026 price guides.
+        if (self::isRateYearFrom('2026')) {
+            return [];
+        }
+
         $bands = [
             '2021' => [
                 '10' => [

@@ -215,6 +215,13 @@ class RoyalMailRates extends StaticRates
         return $currentYear;
     }
 
+    protected static function isRateYearFrom(string $year): bool
+    {
+        $start = self::$rateYears[$year] ?? null;
+
+        return $start !== null && date('Y-m-d') >= $start;
+    }
+
     protected static function getValueForYear($array)
     {
         // Get the pricing as applicable
@@ -445,6 +452,19 @@ class RoyalMailRates extends StaticRates
         // max. inc. compensation there's no extra cost.
         if (!$maximumInclusiveCompensation || $valuedItem <= $maximumInclusiveCompensation) {
             return 0;
+        }
+
+        // From April 2026, extra cover is sold in fixed bands. Prices are in pence including VAT.
+        if (self::isRateYearFrom('2026')) {
+            if ($valuedItem <= 750) {
+                return 700;
+            }
+
+            if ($valuedItem <= 1000) {
+                return 3000;
+            }
+
+            return 6500;
         }
 
         // £1.80 including VAT for the first extra £100 cover. The additional
