@@ -31,6 +31,17 @@ class StaticRates
                     continue;
                 }
 
+                // Skip boxes the package is too heavy for, including its volumetric weight where the carrier charges by it
+                $weight = (float)$package->getWeight();
+
+                if (isset($boxRate['volumetricDivisor'])) {
+                    $weight = max($weight, ($package->getLength() * $package->getWidth() * $package->getHeight()) / $boxRate['volumetricDivisor']);
+                }
+
+                if ($weight > $boxRate['weight']) {
+                    continue;
+                }
+
                 $box = new PackageBox([
                     'reference' => $name,
                     'outerWidth' => $boxRate['width'],

@@ -346,12 +346,37 @@ class RoyalMail extends AbstractCarrier
             ]);
 
             $data = $this->fetchLabels($request, function(Response $response) {
-                return $response->json();
+                $json = $response->json();
+
+                // Click & Drop returns orders it couldn't create, and labels it couldn't generate, with a successful response
+                foreach (Arr::get($json, 'failedOrders', []) ?? [] as $failedOrder) {
+                    foreach (Arr::get($failedOrder, 'errors', []) ?? [] as $error) {
+                        $json['__errors'][] = implode(': ', array_filter([Arr::get($error, 'errorCode'), Arr::get($error, 'errorMessage')]));
+                    }
+                }
+
+                foreach (Arr::get($json, 'createdOrders', []) ?? [] as $createdOrder) {
+                    foreach (Arr::get($createdOrder, 'labelErrors', []) ?? [] as $error) {
+                        $json['__errors'][] = implode(': ', array_filter([Arr::get($error, 'code'), Arr::get($error, 'message')]));
+                    }
+                }
+
+                return $json;
             });
 
             $labels = [];
 
-            foreach (Arr::get($data, 'createdOrders') as $order) {
+            foreach (Arr::get($data, 'createdOrders', []) ?? [] as $order) {
+                // Orders can be created without a label, such as when generating it fails, or for
+                // accounts that can't generate labels through the API
+                if (!Arr::get($order, 'label')) {
+                    if (!Arr::get($order, 'labelErrors')) {
+                        $data['__errors'][] = 'Click & Drop created order ' . Arr::get($order, 'orderIdentifier') . ' without a label.';
+                    }
+
+                    continue;
+                }
+
                 $trackingNumber = Arr::get($order, 'trackingNumber');
 
                 $labels[] = new Label([
@@ -380,8 +405,8 @@ class RoyalMail extends AbstractCarrier
             'base_uri' => 'https://api.royalmail.net/',
             'headers' => [
                 'X-Accept-RMG-Terms' => $this->acceptTerms ? 'yes' : 'no',
-                'X-IBM-HttpClient-Id' => $this->clientId,
-                'X-IBM-HttpClient-Secret' => $this->clientSecret,
+                'X-IBM-Client-Id' => $this->clientId,
+                'X-IBM-Client-Secret' => $this->clientSecret,
                 'Accept' => 'application/json',
             ],
         ]);

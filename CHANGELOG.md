@@ -12,12 +12,12 @@
 ### Changed
 - Royal Mail online International Tracked rates now include medium parcels up to 20kg, and International Tracked & Signed now only covers letters and large letters, matching Royal Mail's current services.
 - Royal Mail International Tracked and International Tracked & Signed rates are now offered to every destination, as Royal Mail now serves over 240 destinations. International Tracked Heavier is limited to 10kg for the Cayman Islands, Cuba and Gambia.
-- Royal Mail International Tracked rates now add £3.10 for cover up to £250 when a shipment is worth more than the included £50, and aren't offered above £250, when compensation checks are on.
+- Royal Mail International Tracked rates now add £3.10 for cover up to £250 for each package worth more than the included £50, and aren't offered for packages worth more than £250, when compensation checks are on.
 - Royal Mail Parcelforce extra cover now uses the April 2026 bands of £7 up to £750, £30 up to £1,000 and £65 up to £2,500.
 - Royal Mail no longer returns International Signed rates, or Post Office rates for Parcelforce globalexpress, irelandexpress, globaleconomy and globalvalue, from April 2026. These services are no longer sold.
 - Royal Mail no longer returns Post Office rates for Parcelforce express9 from April 2026.
-- Royal Mail Parcelforce UK express rates now add extra cover when a shipment is worth more than the included £150, and aren't offered above £2,500.
-- Royal Mail International Tracked & Signed rates aren't offered for shipments worth more than the included £20, when compensation checks are on.
+- Royal Mail Parcelforce UK express rates now add extra cover for each package worth more than the included £150, and aren't offered for packages worth more than £2,500.
+- Royal Mail International Tracked & Signed rates aren't offered for packages worth more than the included £20, when compensation checks are on.
 - Rename the Royal Mail "Parcelforce Worldwide Euro Priority" service to "Parcelforce Worldwide Global Priority Europe", and "Parcelforce Worldwide Global Priority" to "Parcelforce Worldwide Global Priority Rest of World", matching Parcelforce's service names. Service handles are unchanged.
 
 ### Fixed
@@ -25,15 +25,18 @@
 - Fix Royal Mail online International Tracked and International Tracked & Signed rates using the wrong zone's prices, and use Royal Mail's country-specific prices where they apply.
 - Fix incorrect April 2026 Royal Mail Post Office rates for 2nd Class, 2nd Class Signed For, Special Delivery, International Standard, International Economy and International Tracked & Signed.
 - Fix Royal Mail always using the newest rate table, even before its prices took effect.
-- Fix Royal Mail Tracked 24 and Tracked 48 rates being offered for shipments worth more than their £75 included compensation, when compensation checks are on.
-- Fix Royal Mail Signed For rates being offered for shipments worth more than their £20 included compensation, when compensation checks are on.
+- Fix Royal Mail Tracked 24 and Tracked 48 rates being offered for packages worth more than their £75 included compensation, when compensation checks are on.
+- Fix Royal Mail Signed For rates being offered for packages worth more than their £20 included compensation, when compensation checks are on.
 - Fix Royal Mail Tracked 24 and Tracked 48 rates including VAT when VAT is turned off.
 - Fix Royal Mail Parcelforce international rates removing VAT when VAT is turned off. These prices are zero-rated.
 - Fix Royal Mail Parcelforce express10 and expressAM Post Office rates not being returned since the October 2025 prices.
 - Fix Royal Mail Parcelforce zones for the Philippines, Fiji and American Samoa.
-- Fix Royal Mail Special Delivery rates always using the price for £750 cover, and being offered for shipments worth more than £2,500, when compensation checks are on.
+- Fix Royal Mail Special Delivery rates always using the price for £750 cover, and being offered for packages worth more than £2,500, when compensation checks are on.
 - Fix Royal Mail, Colissimo and PostNL rates being returned for shipments with several packages when one of them doesn't fit the service.
 - Fix rates not being returned for packages without a price.
+- Fix Royal Mail Parcelforce international rates for shipments with several packages charging each package for the weight and value of the whole shipment.
+- Fix Royal Mail tracking sending the wrong API credential headers.
+- Fix Royal Mail Click & Drop labels not reporting orders or labels that Click & Drop couldn't create, and failing when an order was created without a label.
 
 ## 1.2.26 - 2026-11-24
 

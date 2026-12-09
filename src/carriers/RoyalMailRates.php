@@ -132,10 +132,13 @@ class RoyalMailRates extends StaticRates
                     $price = $rateBox['price'] ?? null;
 
                     if ($price) {
-                        // Without compensation checks, ignore any limit on the value each box covers
-                        if (!self::$checkCompensation) {
+                        // Without compensation checks, ignore any limit on the value each box covers,
+                        // except Parcelforce's, where cover is always priced in
+                        if (!self::$checkCompensation && empty($rateBox['alwaysCheckValue'])) {
                             unset($rateBox['itemValue']);
                         }
+
+                        unset($rateBox['alwaysCheckValue']);
 
                         // All pricing in pence
                         $rateBox['price'] /= 100;
@@ -245,19 +248,6 @@ class RoyalMailRates extends StaticRates
 
     protected static function getBoxPricing(array $boxes, array $bands, int $maxCompensation = 0): array
     {
-        // Exclude the service when the shipment value exceeds what it will compensate
-        if (self::$checkCompensation && $maxCompensation && self::$shipment) {
-            $totalValue = 0;
-
-            foreach (self::$shipment->getPackages() as $package) {
-                $totalValue += (float)$package->getPrice();
-            }
-
-            if ($totalValue > $maxCompensation) {
-                return [];
-            }
-        }
-
         // Get the pricing as applicable
         $pricingBand = self::getValueForYear($bands);
 
@@ -273,6 +263,11 @@ class RoyalMailRates extends StaticRates
                 $newBox = $box;
                 $newBox['weight'] = $weight;
                 $newBox['price'] = $price;
+
+                // Compensation is per item, so each package can only be worth what the service compensates
+                if ($maxCompensation && !isset($newBox['itemValue'])) {
+                    $newBox['itemValue'] = $maxCompensation;
+                }
 
                 $boxesWithPricing[$newKey] = $newBox;
             }
@@ -315,63 +310,76 @@ class RoyalMailRates extends StaticRates
 
     protected static function addInternationalTrackedCover(array $boxPricing): array
     {
-        if (!self::$checkCompensation || !self::$shipment || !self::isRateYearFrom('2026')) {
+        if (!self::$checkCompensation || !self::isRateYearFrom('2026')) {
             return $boxPricing;
         }
 
-        $totalValue = 0;
-
-        foreach (self::$shipment->getPackages() as $package) {
-            $totalValue += (float)$package->getPrice();
-        }
-
-        // £50 cover is included
-        if ($totalValue <= 50) {
-            return $boxPricing;
-        }
-
-        // Cover is only available up to £250
-        if ($totalValue > 250) {
-            return [];
-        }
-
-        // Cover up to £250 costs £3.10 more. Prices are in pence.
-        foreach ($boxPricing as &$box) {
-            $box['price'] += 310;
-        }
-
-        unset($box);
-
-        return $boxPricing;
+        // £50 cover is included, and cover up to £250 costs £3.10 more. Prices are in pence.
+        return self::addCoverOptions($boxPricing, [50 => 0, 250 => 310]);
     }
 
     protected static function addParcelforceUkCover(array $boxPricing): array
     {
-        if (!self::$shipment || !self::isRateYearFrom('2026')) {
+        if (!self::isRateYearFrom('2026')) {
             return $boxPricing;
         }
 
-        $totalValue = 0;
+        // £150 cover is included, and more is bought in bands up to £2,500
+        return self::addCoverOptions($boxPricing, self::getParcelforceCoverOptions(150, 2500), true);
+    }
 
-        foreach (self::$shipment->getPackages() as $package) {
-            $totalValue += (float)$package->getPrice();
+    /**
+     * Makes a copy of each box for each level of cover, priced with what that cover costs.
+     * Cover is per item, so each package then gets the cheapest cover for its own value.
+     *
+     * @param array $coverOptions The value each level covers, and its extra cost in pence
+     */
+    protected static function addCoverOptions(array $boxPricing, array $coverOptions, bool $alwaysCheckValue = false): array
+    {
+        $boxesWithCover = [];
+
+        foreach ($boxPricing as $key => $box) {
+            foreach ($coverOptions as $maxValue => $cost) {
+                $option = $box;
+                $option['price'] += $cost;
+                $option['itemValue'] = $maxValue;
+
+                if ($alwaysCheckValue) {
+                    $option['alwaysCheckValue'] = true;
+                }
+
+                $boxesWithCover[$key . '-cover-' . $maxValue] = $option;
+            }
         }
 
-        // Cover is only available up to £2,500, like Parcelforce's international services
-        if ($totalValue > 2500) {
+        return $boxesWithCover;
+    }
+
+    /**
+     * The levels of Parcelforce cover, from what's included up to the most that can be bought,
+     * with the extra cost of each in pence.
+     */
+    protected static function getParcelforceCoverOptions(int $inclusiveCover, int $maximumCover): array
+    {
+        if (!$maximumCover) {
             return [];
         }
 
-        // £150 cover is included, and more is bought in bands
-        $cost = self::getAdditionalCompensationCost($totalValue, 150);
+        // From April 2026, cover is bought in bands. Before that, it was bought in £100 steps.
+        $levels = self::isRateYearFrom('2026') ? [750, 1000, 2500] : range($inclusiveCover + 100, $maximumCover, 100);
+        $levels[] = $maximumCover;
 
-        foreach ($boxPricing as &$box) {
-            $box['price'] += $cost;
+        $options = [$inclusiveCover => 0];
+
+        foreach ($levels as $level) {
+            if ($level > $inclusiveCover && $level <= $maximumCover) {
+                $options[$level] = self::getAdditionalCompensationCost($level, $inclusiveCover);
+            }
         }
 
-        unset($box);
+        ksort($options);
 
-        return $boxPricing;
+        return $options;
     }
 
     protected static function getInternationalTrackedBoxPricing(array $bands, string $countryCode, int $maxCompensation = 0): array
@@ -463,49 +471,25 @@ class RoyalMailRates extends StaticRates
             return [];
         }
 
-        $totalValuedItems = 0;
-        $totalActualWeight = 0;
-        $totalVolumetricWeight = 0;
-
-        foreach (self::$shipment->getPackages() as $package) {
-            $totalValuedItems += $package->getPrice();
-            $totalActualWeight += $package->getWeight();
-            $totalVolumetricWeight += self::getVolumetricWeight($package->getLength(), $package->getWidth(), $package->getHeight());
+        // There are no boxes, so make some large-ish ones for each weight. Each package is charged by
+        // the greater of its actual and volumetric weight. International prices are zero-rated for VAT.
+        foreach ($pricing as $maxWeight => $price) {
+            $boxesWithPricing['Weighted-Box-' . $maxWeight] = [
+                'length' => 1000,
+                'width' => 1000,
+                'height' => 1000,
+                'weight' => $maxWeight,
+                'volumetricDivisor' => 5000,
+                'price' => $price,
+            ];
         }
 
-        $chargeableWeight = ($totalActualWeight > $totalVolumetricWeight) ? $totalActualWeight : $totalVolumetricWeight;
-
-        foreach ($pricing as $maxWeight => $price) {
-            if ($chargeableWeight <= $maxWeight) {
-                // Don't return the quote if valued items is greater than maximum total
-                // cover of the service.
-                if ($maximumTotalCover > 0 && $totalValuedItems > $maximumTotalCover) {
-                    return [];
-                }
-
-                // Additional compensation cost.
-                $price += self::getAdditionalCompensationCost($totalValuedItems, $maximumInclusiveCompensation);
-
-                // International prices are zero-rated for VAT, so there's no VAT to remove
-                // There are no boxes, so make some large-ish ones. It's weight-based
-                $key = 'Weighted-Box-' . $maxWeight;
-
-                $boxesWithPricing[$key] = [
-                    'length' => 1000,
-                    'width' => 1000,
-                    'height' => 1000,
-                    'weight' => $maxWeight,
-                    'price' => $price,
-                ];
-            }
+        // Cover is per item, so price each package's cover for its own value
+        if ($coverOptions = self::getParcelforceCoverOptions($maximumInclusiveCompensation, $maximumTotalCover)) {
+            $boxesWithPricing = self::addCoverOptions($boxesWithPricing, $coverOptions, true);
         }
 
         return $boxesWithPricing;
-    }
-
-    protected static function getVolumetricWeight($l, $w, $h): float|int
-    {
-        return ($l * $w * $h) / 5000;
     }
 
     protected static function getAdditionalCompensationCost($valuedItem, $maximumInclusiveCompensation): float|int
