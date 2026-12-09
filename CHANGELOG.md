@@ -5,6 +5,7 @@
 ### Added
 - Add `Failure::getReference()`, which names the tracking number a failure relates to when several are fetched at once.
 - Add `fetchLabelFile()`, `mergeResponseErrors()`, `combineTrackingResponses()` and `createUnavailableResponseData()` for carriers, including custom carriers.
+- Add an optional `maxDimensionsSum` limit to static rate boxes, for carriers that limit a parcel’s length + width + height.
 
 ### Changed
 - Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.

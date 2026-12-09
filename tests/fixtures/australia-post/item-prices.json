@@ -1,0 +1,260 @@
+{
+    "items": [
+        {
+            "weight": 12.0,
+            "height": 30.0,
+            "length": 40.0,
+            "width": 30.0,
+            "prices": [
+                {
+                    "calculated_gst": 7.59,
+                    "calculated_price": 83.46,
+                    "calculated_price_ex_gst": 75.87,
+                    "product_id": "3K55",
+                    "product_type": "EXPRESS POST + SIGNATURE",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": true,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 73.31,
+                    "bundled_price_ex_gst": 66.65,
+                    "bundled_gst": 6.66,
+                    "features": {
+                        "TRANSIT_COVER": {
+                            "type": "TRANSIT_COVER",
+                            "attributes": {
+                                "rate": 1.25,
+                                "included_cover": 0,
+                                "maximum_cover": 5000
+                            },
+                            "bundled": false
+                        }
+                    }
+                },
+                {
+                    "calculated_gst": 0.0,
+                    "calculated_price": 46.9,
+                    "calculated_price_ex_gst": 46.9,
+                    "product_id": "7E55",
+                    "product_type": "PARCEL POST + SIGNATURE",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": true,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 38.76,
+                    "bundled_price_ex_gst": 38.76,
+                    "bundled_gst": 0.0,
+                    "features": {
+                        "TRANSIT_COVER": {
+                            "type": "TRANSIT_COVER",
+                            "attributes": {
+                                "rate": 1.5,
+                                "included_cover": 0,
+                                "maximum_cover": 5000
+                            },
+                            "bundled": false
+                        }
+                    }
+                },
+                {
+                    "calculated_gst": 1.29,
+                    "calculated_price": 14.16,
+                    "calculated_price_ex_gst": 12.87,
+                    "product_id": "EL1",
+                    "product_type": "PARCEL POST XL 1",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": true,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 12.33,
+                    "bundled_price_ex_gst": 11.21,
+                    "bundled_gst": 1.12
+                },
+                {
+                    "calculated_gst": 0.0,
+                    "calculated_price": 71.62,
+                    "calculated_price_ex_gst": 71.62,
+                    "product_id": "XID1",
+                    "product_type": "EXPRESS EPARCEL ID&V 1",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": false,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 70.12,
+                    "bundled_price_ex_gst": 70.12,
+                    "bundled_gst": 0.0,
+                    "features": {
+                        "TRANSIT_COVER": {
+                            "type": "TRANSIT_COVER",
+                            "attributes": {
+                                "rate": 1,
+                                "included_cover": 0,
+                                "maximum_cover": 5000
+                            },
+                            "bundled": false
+                        }
+                    }
+                },
+                {
+                    "calculated_gst": 0.0,
+                    "calculated_price": 242.12,
+                    "calculated_price_ex_gst": 242.12,
+                    "product_id": "XID2",
+                    "product_type": "EXPRESS EPARCEL ID&V 2",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": false,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 237.94,
+                    "bundled_price_ex_gst": 237.94,
+                    "bundled_gst": 0.0,
+                    "features": {
+                        "TRANSIT_COVER": {
+                            "type": "TRANSIT_COVER",
+                            "attributes": {
+                                "rate": 1,
+                                "included_cover": 0,
+                                "maximum_cover": 5000
+                            },
+                            "bundled": false
+                        }
+                    }
+                }
+            ],
+            "warnings": []
+        },
+        {
+            "weight": 12.0,
+            "height": 30.0,
+            "length": 40.0,
+            "width": 30.0,
+            "prices": [
+                {
+                    "calculated_gst": 7.59,
+                    "calculated_price": 83.46,
+                    "calculated_price_ex_gst": 75.87,
+                    "product_id": "3K55",
+                    "product_type": "EXPRESS POST + SIGNATURE",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": true,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 73.31,
+                    "bundled_price_ex_gst": 66.65,
+                    "bundled_gst": 6.66,
+                    "features": {
+                        "TRANSIT_COVER": {
+                            "type": "TRANSIT_COVER",
+                            "attributes": {
+                                "rate": 1.25,
+                                "included_cover": 0,
+                                "maximum_cover": 5000
+                            },
+                            "bundled": false
+                        }
+                    }
+                },
+                {
+                    "calculated_gst": 0.0,
+                    "calculated_price": 46.9,
+                    "calculated_price_ex_gst": 46.9,
+                    "product_id": "7E55",
+                    "product_type": "PARCEL POST + SIGNATURE",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": true,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 38.76,
+                    "bundled_price_ex_gst": 38.76,
+                    "bundled_gst": 0.0,
+                    "features": {
+                        "TRANSIT_COVER": {
+                            "type": "TRANSIT_COVER",
+                            "attributes": {
+                                "rate": 1.5,
+                                "included_cover": 0,
+                                "maximum_cover": 5000
+                            },
+                            "bundled": false
+                        }
+                    }
+                },
+                {
+                    "calculated_gst": 1.29,
+                    "calculated_price": 14.16,
+                    "calculated_price_ex_gst": 12.87,
+                    "product_id": "EL1",
+                    "product_type": "PARCEL POST XL 1",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": true,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 12.33,
+                    "bundled_price_ex_gst": 11.21,
+                    "bundled_gst": 1.12
+                },
+                {
+                    "calculated_gst": 0.0,
+                    "calculated_price": 71.62,
+                    "calculated_price_ex_gst": 71.62,
+                    "product_id": "XID1",
+                    "product_type": "EXPRESS EPARCEL ID&V 1",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": false,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 70.12,
+                    "bundled_price_ex_gst": 70.12,
+                    "bundled_gst": 0.0,
+                    "features": {
+                        "TRANSIT_COVER": {
+                            "type": "TRANSIT_COVER",
+                            "attributes": {
+                                "rate": 1,
+                                "included_cover": 0,
+                                "maximum_cover": 5000
+                            },
+                            "bundled": false
+                        }
+                    }
+                },
+                {
+                    "calculated_gst": 0.0,
+                    "calculated_price": 242.12,
+                    "calculated_price_ex_gst": 242.12,
+                    "product_id": "XID2",
+                    "product_type": "EXPRESS EPARCEL ID&V 2",
+                    "options": {
+                        "signature_on_delivery_option": true,
+                        "authority_to_leave_option": false,
+                        "dangerous_goods_allowed": true
+                    },
+                    "bundled_price": 237.94,
+                    "bundled_price_ex_gst": 237.94,
+                    "bundled_gst": 0.0,
+                    "features": {
+                        "TRANSIT_COVER": {
+                            "type": "TRANSIT_COVER",
+                            "attributes": {
+                                "rate": 1,
+                                "included_cover": 0,
+                                "maximum_cover": 5000
+                            },
+                            "bundled": false
+                        }
+                    }
+                }
+            ],
+            "warnings": []
+        }
+    ]
+}

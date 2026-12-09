@@ -43,6 +43,29 @@ new AustraliaPost([
 ]);
 ```
 
+With `isProduction` set to `false`, Shippy uses Australia Post’s test environment, which needs your test credentials. The Postage Assessment Calculator has no test environment, so it always returns live prices.
+
+Tracking and labels need the Shipping and Tracking API. Rates from this API are for destinations in Australia only. A shipment to another country returns a configuration error.
+
+### Rates With Surcharges
+By default, Shipping and Tracking rates are each product’s price for every package in the shipment, without surcharges such as fuel. Set `useShipmentPrices` to `true` to quote the total Australia Post charges for the shipment instead, including its surcharges and GST.
+
+```php
+use verbb\shippy\carriers\AustraliaPost;
+
+new AustraliaPost([
+    'apiKey' => '•••••••••••••••••••••••••••••••••••',
+    'password' => '•••••••••••••••',
+    'accountNumber' => '•••••••••',
+    'useShipmentPrices' => true,
+]);
+```
+
+Australia Post doesn’t return product names with these prices, so each rate’s service name is its product ID, such as `7E55`.
+
+### Lodging Labels
+Shippy creates shipments and their labels, but doesn’t add them to an order (manifest). Australia Post only accepts the parcels once their shipments are in an order, and shipments created through the Shipping and Tracking API can only be added to one through that API, with its Create Order From Shipments request. Each label’s `getResponse()` includes the `shipment_ids` that request needs.
+
 ## Label Formats
 Australia Post creates labels as PDFs by default. You can request ZPL output with the carrier-independent label options.
 

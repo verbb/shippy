@@ -38,6 +38,20 @@ class StaticRatesTest extends TestCase
         $this->assertNull(StaticRates::getRateFromBoxRates($shipment, new TestCarrier(), self::BOX_RATES, 'standard'));
     }
 
+    public function testBoxesCanLimitTheSumOfAPackagesDimensions(): void
+    {
+        $boxRates = [
+            'limited' => ['length' => 600, 'width' => 450, 'height' => 300, 'weight' => 2000, 'price' => 5, 'maxDimensionsSum' => 900],
+            'large' => ['length' => 600, 'width' => 500, 'height' => 400, 'weight' => 20000, 'price' => 12],
+        ];
+
+        $fits = $this->shipment([['length' => 500, 'width' => 250, 'height' => 150, 'weight' => 1000]]);
+        $tooBig = $this->shipment([['length' => 500, 'width' => 300, 'height' => 150, 'weight' => 1000]]);
+
+        $this->assertEquals(5, StaticRates::getRateFromBoxRates($fits, new TestCarrier(), $boxRates, 'standard')->getRate());
+        $this->assertEquals(12, StaticRates::getRateFromBoxRates($tooBig, new TestCarrier(), $boxRates, 'standard')->getRate());
+    }
+
     public function testRoyalMailReturnsStaticRates(): void
     {
         $shipment = new Shipment([

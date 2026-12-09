@@ -42,6 +42,11 @@ class StaticRates
                     continue;
                 }
 
+                // Skip boxes whose carrier limits length + width + height, which the box's own dimensions can't express
+                if (isset($boxRate['maxDimensionsSum']) && ((float)$package->getLength() + (float)$package->getWidth() + (float)$package->getHeight()) > $boxRate['maxDimensionsSum']) {
+                    continue;
+                }
+
                 $box = new PackageBox([
                     'reference' => $name,
                     'outerWidth' => $boxRate['width'],

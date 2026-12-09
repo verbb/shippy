@@ -1,0 +1,262 @@
+{
+    "services": {
+        "service": [
+            {
+                "code": "AUS_PARCEL_EXPRESS",
+                "name": "Express Post",
+                "price": "24.75",
+                "max_extra_cover": 500,
+                "options": {
+                    "option": [
+                        {
+                            "code": "AUS_SERVICE_OPTION_STANDARD",
+                            "name": "Standard Service",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 500
+                                }
+                            }
+                        },
+                        {
+                            "code": "AUS_SERVICE_OPTION_SIGNATURE_ON_DELIVERY",
+                            "name": "Signature on Delivery",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 5000
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "code": "AUS_PARCEL_EXPRESS_SATCHEL_MEDIUM",
+                "name": "Medium",
+                "price": "20.40",
+                "max_extra_cover": 500,
+                "options": {
+                    "option": [
+                        {
+                            "code": "AUS_SERVICE_OPTION_STANDARD",
+                            "name": "Standard Service",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 500
+                                }
+                            }
+                        },
+                        {
+                            "code": "AUS_SERVICE_OPTION_SIGNATURE_ON_DELIVERY",
+                            "name": "Signature on Delivery",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 5000
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "code": "AUS_PARCEL_EXPRESS_PACKAGE_SMALL",
+                "name": "Small",
+                "price": "15.20",
+                "max_extra_cover": 500,
+                "options": {
+                    "option": [
+                        {
+                            "code": "AUS_SERVICE_OPTION_STANDARD",
+                            "name": "Standard Service",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 500
+                                }
+                            }
+                        },
+                        {
+                            "code": "AUS_SERVICE_OPTION_SIGNATURE_ON_DELIVERY",
+                            "name": "Signature on Delivery",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 5000
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "code": "AUS_PARCEL_EXPRESS_SATCHEL_1KG",
+                "name": "Small-Medium satchel",
+                "price": "20.40",
+                "max_extra_cover": 500,
+                "options": {
+                    "option": [
+                        {
+                            "code": "AUS_SERVICE_OPTION_STANDARD",
+                            "name": "Standard Service",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 500
+                                }
+                            }
+                        },
+                        {
+                            "code": "AUS_SERVICE_OPTION_SIGNATURE_ON_DELIVERY",
+                            "name": "Signature on Delivery",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 5000
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "code": "AUS_PARCEL_REGULAR",
+                "name": "Parcel Post",
+                "price": "20.25",
+                "max_extra_cover": 500,
+                "options": {
+                    "option": [
+                        {
+                            "code": "AUS_SERVICE_OPTION_STANDARD",
+                            "name": "Standard Service",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 500
+                                }
+                            }
+                        },
+                        {
+                            "code": "AUS_SERVICE_OPTION_SIGNATURE_ON_DELIVERY",
+                            "name": "Signature on Delivery",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 5000
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "code": "AUS_PARCEL_REGULAR_SATCHEL_MEDIUM",
+                "name": "Medium",
+                "price": "16.40",
+                "max_extra_cover": 500,
+                "options": {
+                    "option": [
+                        {
+                            "code": "AUS_SERVICE_OPTION_STANDARD",
+                            "name": "Standard Service",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 500
+                                }
+                            }
+                        },
+                        {
+                            "code": "AUS_SERVICE_OPTION_SIGNATURE_ON_DELIVERY",
+                            "name": "Signature on Delivery",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 5000
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "code": "AUS_PARCEL_REGULAR_PACKAGE_SMALL",
+                "name": "Small",
+                "price": "11.70",
+                "max_extra_cover": 500,
+                "options": {
+                    "option": [
+                        {
+                            "code": "AUS_SERVICE_OPTION_STANDARD",
+                            "name": "Standard Service",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 500
+                                }
+                            }
+                        },
+                        {
+                            "code": "AUS_SERVICE_OPTION_SIGNATURE_ON_DELIVERY",
+                            "name": "Signature on Delivery",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 5000
+                                }
+                            }
+                        }
+                    ]
+                }
+            },
+            {
+                "code": "AUS_PARCEL_REGULAR_SATCHEL_1KG",
+                "name": "Small-Medium satchel",
+                "price": "16.40",
+                "max_extra_cover": 500,
+                "options": {
+                    "option": [
+                        {
+                            "code": "AUS_SERVICE_OPTION_STANDARD",
+                            "name": "Standard Service",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 500
+                                }
+                            }
+                        },
+                        {
+                            "code": "AUS_SERVICE_OPTION_SIGNATURE_ON_DELIVERY",
+                            "name": "Signature on Delivery",
+                            "suboptions": {
+                                "option": {
+                                    "code": "AUS_SERVICE_OPTION_EXTRA_COVER",
+                                    "name": "Extra cover",
+                                    "max_extra_cover": 5000
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        ]
+    }
+}

@@ -3,6 +3,8 @@ namespace verbb\shippy\carriers;
 
 use Illuminate\Support\Arr;
 use verbb\shippy\exceptions\InvalidRequestException;
+use verbb\shippy\models\Address;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
@@ -17,6 +19,15 @@ use verbb\shippy\models\TrackingResponse;
 
 class AustraliaPost extends AbstractCarrier
 {
+    // Constants
+    // =========================================================================
+
+    private const TRACKING_IDS_PER_REQUEST = 10;
+    private const FROM_NAME_LENGTH = 40;
+    private const TO_NAME_LENGTH = 35;
+    private const BUSINESS_NAME_LENGTH = 40;
+
+
     // Static Methods
     // =========================================================================
 
@@ -124,6 +135,7 @@ class AustraliaPost extends AbstractCarrier
     protected ?string $apiKey = null;
     protected ?string $password = null;
     protected ?string $accountNumber = null;
+    protected bool $useShipmentPrices = false;
 
     protected array $pickupMethods = [
         'Daily Pickup' => '01',
@@ -182,6 +194,21 @@ class AustraliaPost extends AbstractCarrier
         return $this;
     }
 
+    public function getUseShipmentPrices(): bool
+    {
+        return $this->useShipmentPrices;
+    }
+
+    /**
+     * Quotes Shipping and Tracking rates with Get Shipment Price, which returns the total Australia Post charges for
+     * the shipment, including surcharges such as fuel. Get Item Prices, the default, prices each item without them.
+     */
+    public function setUseShipmentPrices(bool $useShipmentPrices): AustraliaPost
+    {
+        $this->useShipmentPrices = $useShipmentPrices;
+        return $this;
+    }
+
     /**
      * @throws InvalidRequestException
      */
@@ -191,112 +218,71 @@ class AustraliaPost extends AbstractCarrier
         if ($this->accountNumber) {
             $this->validate('apiKey', 'password', 'accountNumber');
 
-            $payload = [
-                'from' => [
-                    'postcode' => $shipment->getFrom()->getPostalCode(),
-                ],
-                'to' => [
-                    'postcode' => $shipment->getTo()->getPostalCode(),
-                ],
-                'items' => array_map(function($package) {
-                    return [
+            [$data, $rates] = $this->_getShippingRates($shipment);
+        } else {
+            $this->validate('apiKey');
+
+            $isDomestic = self::isDomestic((string)$shipment->getTo()->getCountryCode());
+            $responses = [];
+            $prices = [];
+
+            // The calculator quotes a single parcel, so each package is quoted on its own
+            foreach ($shipment->getPackagesForCarrier($this) as $package) {
+                if ($isDomestic) {
+                    $endpoint = 'postage/parcel/domestic/service.json';
+
+                    $payload = [
+                        'from_postcode' => $shipment->getFrom()->getPostalCode(),
+                        'to_postcode' => $shipment->getTo()->getPostalCode(),
                         'length' => $package->getLength(1),
                         'width' => $package->getWidth(1),
                         'height' => $package->getHeight(1),
                         'weight' => $package->getWeight(1),
                     ];
-                }, $shipment->getPackages()),
-            ];
+                } else {
+                    $endpoint = 'postage/parcel/international/service.json';
 
-            $request = new Request([
-                'method' => 'POST',
-                'endpoint' => 'shipping/v1/prices/items',
-                'payload' => [
-                    'json' => $payload,
-                ],
-            ]);
+                    $payload = [
+                        'country_code' => $shipment->getTo()->getCountryCode(),
+                        'weight' => $package->getWeight(1),
+                    ];
+                }
 
-            $data = $this->fetchRates($request, function(Response $response) {
-                return $response->json();
-            });
-
-            $rates = [];
-
-            foreach (Arr::get($data, 'items.0.prices', []) as $service) {
-                $serviceCode = Arr::get($service, 'product_id', '');
-                $rate = Arr::get($service, 'calculated_price', 0);
-
-                $serviceRegion = Arr::get(self::getServiceCodes(), $shipment->getFrom()->getCountryCode(), Arr::get(self::getServiceCodes(), 'international'));
-                $serviceName = Arr::get($serviceRegion, $serviceCode, Arr::get($service, 'product_type', ''));
-
-                $rates[] = new Rate([
-                    'carrier' => $this,
-                    'response' => $service,
-                    'serviceName' => $serviceName,
-                    'serviceCode' => $serviceCode,
-                    'rate' => $rate,
+                $request = new Request([
+                    'httpClient' => $this->getRatesHttpClient(),
+                    'method' => 'GET',
+                    'endpoint' => $endpoint,
+                    'payload' => [
+                        'query' => $payload,
+                    ],
                 ]);
-            }
-        } else {
-            $this->validate('apiKey');
 
-            if (self::isDomestic($shipment->getTo()->getCountryCode())) {
-                $endpoint = 'postage/parcel/domestic/service.json';
+                $packageData = $this->fetchRates($request, function(Response $response) {
+                    return $this->_addCarrierErrors($response, Failure::OPERATION_RATES);
+                });
 
-                $payload = [
-                    'from_postcode' => $shipment->getFrom()->getPostalCode(),
-                    'to_postcode' => $shipment->getTo()->getPostalCode(),
-                    'length' => $shipment->getTotalLength($this, 1),
-                    'width' => $shipment->getTotalWidth($this, 1),
-                    'height' => $shipment->getTotalHeight($this, 1),
-                    'weight' => $shipment->getTotalWeight($this, 1),
-                ];
-            } else {
-                $endpoint = 'postage/parcel/international/service.json';
+                $responses[] = $packageData;
 
-                $payload = [
-                    'country_code' => $shipment->getTo()->getCountryCode(),
-                    'weight' => $shipment->getTotalWeight($this, 1),
-                ];
+                $services = Arr::get($packageData, 'services.service', []) ?? [];
+
+                // Normalise the services from AusPost to ensure we're always dealing with a collection
+                if ($services && !isset($services[0])) {
+                    $services = [$services];
+                }
+
+                foreach ($services as $service) {
+                    $prices[(string)Arr::get($service, 'code', '')][] = $service;
+                }
             }
 
-            $request = new Request([
-                'httpClient' => $this->getRatesHttpClient(),
-                'method' => 'GET',
-                'endpoint' => $endpoint,
-                'payload' => [
-                    'query' => $payload,
-                ],
-            ]);
+            // The first package's response, as a single-package shipment has always returned, with every package's errors
+            $data = Arr::except($responses[0] ?? [], ['__errors', '__failures']);
 
-            $data = $this->fetchRates($request, function(Response $response) {
-                return $response->json();
-            });
-
-            $rates = [];
-
-            $services = Arr::get($data, 'services.service', []);
-
-            // Normalise the services from AusPost to ensure we're always dealing with a collection
-            if (!isset($services[0])) {
-                $services = [$services];
+            foreach ($responses as $packageData) {
+                $data = $this->mergeResponseErrors($data, $packageData);
             }
 
-            foreach ($services as $service) {
-                $serviceCode = Arr::get($service, 'code', '');
-                $rate = Arr::get($service, 'price', 0);
-
-                $serviceRegion = Arr::get(self::getServiceCodes(), $shipment->getFrom()->getCountryCode(), Arr::get(self::getServiceCodes(), 'international'));
-                $serviceName = Arr::get($serviceRegion, $serviceCode, Arr::get($service, 'name', ''));
-
-                $rates[] = new Rate([
-                    'carrier' => $this,
-                    'response' => $service,
-                    'serviceName' => $serviceName,
-                    'serviceCode' => $serviceCode,
-                    'rate' => $rate,
-                ]);
-            }
+            $rates = $this->_createRates($shipment, $prices, count($responses), 'price', 'name');
         }
 
         return new RateResponse([
@@ -310,32 +296,49 @@ class AustraliaPost extends AbstractCarrier
      */
     public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
     {
-        $this->validate('apiKey');
+        // Tracking uses the Shipping and Tracking API, which needs all of its credentials
+        $this->validate('apiKey', 'password', 'accountNumber');
 
-        $request = new Request([
-            'method' => 'GET',
-            'endpoint' => 'shipping/v1/track',
-            'payload' => [
-                'query' => [
-                    'tracking_ids' => implode(',', array_map(function($trackingNumber) {
-                        return str_replace(' ', '', $trackingNumber);
-                    }, $trackingNumbers)),
+        $trackingNumbers = array_map(function($trackingNumber) {
+            return str_replace(' ', '', (string)$trackingNumber);
+        }, array_values($trackingNumbers));
+
+        $responses = [];
+        $results = [];
+
+        // Australia Post accepts up to 10 tracking numbers in each request
+        foreach (array_chunk($trackingNumbers, self::TRACKING_IDS_PER_REQUEST) as $chunk) {
+            $request = new Request([
+                'method' => 'GET',
+                'endpoint' => 'shipping/v1/track',
+                'payload' => [
+                    'query' => [
+                        'tracking_ids' => implode(',', $chunk),
+                    ],
                 ],
-            ],
-        ]);
+            ]);
 
-        $data = $this->fetchTracking($request, function(Response $response) {
-            return $response->json();
-        });
+            $chunkData = $this->fetchTracking($request, function(Response $response) {
+                return $this->_addCarrierErrors($response, Failure::OPERATION_TRACKING);
+            });
+
+            $responses[implode(',', $chunk)] = $chunkData;
+            $results = array_merge($results, Arr::get($chunkData, 'tracking_results', []) ?? []);
+        }
+
+        $data = $this->combineTrackingResponses($responses);
+
+        if (count($responses) > 1) {
+            $data['tracking_results'] = $results;
+        }
 
         $tracking = [];
 
-        foreach (Arr::get($data, 'tracking_results', []) as $result) {
+        foreach ($results as $result) {
             $trackingNumber = Arr::get($result, 'tracking_id', '');
-            $statusCode = Arr::get($result, 'status', '');
             $errorCode = Arr::get($result, 'errors.0.code', '');
 
-            $status = $this->_mapTrackingStatus($statusCode);
+            $status = $this->_getTrackingResultStatus($result);
 
             if ($errorCode) {
                 $status = $this->_mapTrackingErrorStatus($errorCode);
@@ -353,13 +356,13 @@ class AustraliaPost extends AbstractCarrier
                         'description' => Arr::get($detail, 'description', ''),
                         'date' => Arr::get($detail, 'date', ''),
                     ]);
-                }, Arr::get($result, 'trackable_items.0.events', [])),
+                }, $this->_getTrackingResultEvents($result)),
                 'errors' => array_map(function($error) {
                     return [
                         'errorCode' => Arr::get($error, 'code', ''),
                         'description' => Arr::get($error, 'message', ''),
                     ];
-                }, Arr::get($result, 'errors', [])),
+                }, Arr::get($result, 'errors', []) ?? []),
             ]);
         }
 
@@ -381,31 +384,16 @@ class AustraliaPost extends AbstractCarrier
             'shipments' => [
                 [
                     'email_tracking_enabled' => true,
-                    'from' => [
-                        'name' => $shipment->getFrom()->getFullName(),
-                        'lines' => array_filter([$shipment->getFrom()->getStreet1(), $shipment->getFrom()->getStreet2()]),
-                        'suburb' => $shipment->getFrom()->getCity(),
-                        'state' => $shipment->getFrom()->getStateProvince(),
-                        'postcode' => $shipment->getFrom()->getPostalCode(),
-                        'country' => $shipment->getFrom()->getCountryCode(),
-                        'email' => $shipment->getFrom()->getEmail(),
-                    ],
-                    'to' => [
-                        'name' => $shipment->getTo()->getFullName(),
-                        'lines' => array_filter([$shipment->getTo()->getStreet1(), $shipment->getTo()->getStreet2()]),
-                        'suburb' => $shipment->getTo()->getCity(),
-                        'state' => $shipment->getTo()->getStateProvince(),
-                        'postcode' => $shipment->getTo()->getPostalCode(),
-                        'country' => $shipment->getTo()->getCountryCode(),
-                        'email' => $shipment->getTo()->getEmail(),
-                    ],
+                    'from' => $this->_getLabelAddress($shipment->getFrom(), self::FROM_NAME_LENGTH),
+                    'to' => $this->_getLabelAddress($shipment->getTo(), self::TO_NAME_LENGTH),
                     'items' => array_map(function($package) use ($rate) {
+                        // Dimensions take one decimal place and weights three
                         return [
                             'product_id' => $rate->getServiceCode(),
-                            'length' => $package->getLength(),
-                            'width' => $package->getWidth(),
-                            'height' => $package->getHeight(),
-                            'weight' => $package->getWeight(),
+                            'length' => $package->getLength(1),
+                            'width' => $package->getWidth(1),
+                            'height' => $package->getHeight(1),
+                            'weight' => $package->getWeight(3),
                         ];
                     }, $shipment->getPackages()),
                 ],
@@ -420,23 +408,27 @@ class AustraliaPost extends AbstractCarrier
             ],
         ]);
 
-        $data = $this->fetchRates($request, function(Response $response) {
-            return $response->json();
+        $data = $this->fetchLabels($request, function(Response $response) {
+            return $this->_addCarrierErrors($response, Failure::OPERATION_LABELS);
         });
 
         $shipmentIds = [];
-        $trackingNumbers = [];
+        $shipmentTrackingNumbers = [];
+        $itemTrackingNumbers = [];
 
-        foreach (Arr::get($data, 'shipments', []) as $shipmentObject) {
+        foreach (Arr::get($data, 'shipments', []) ?? [] as $shipmentObject) {
+            $shipmentId = Arr::get($shipmentObject, 'shipment_id');
+
             $shipmentIds[] = [
-                'shipment_id' => Arr::get($shipmentObject, 'shipment_id'),
+                'shipment_id' => $shipmentId,
             ];
 
-            foreach (Arr::get($shipmentObject, 'items', []) as $shipmentItem) {
-                $shipmentItemId = Arr::get($shipmentItem, 'item_id');
+            foreach (Arr::get($shipmentObject, 'items', []) ?? [] as $shipmentItem) {
                 $trackingNumber = Arr::get($shipmentItem, 'tracking_details.consignment_id');
 
-                $trackingNumbers[$shipmentItemId] = $trackingNumber;
+                // Every item in a shipment shares its consignment
+                $shipmentTrackingNumbers[$shipmentId] ??= $trackingNumber;
+                $itemTrackingNumbers[Arr::get($shipmentItem, 'item_id')] = $trackingNumber;
             }
         }
 
@@ -455,17 +447,19 @@ class AustraliaPost extends AbstractCarrier
             $payload = [
                 'wait_for_label_url' => true,
                 'preferences' => [
-                    'type' => 'PRINT',
-                    'format' => $labelFormat,
-                    'groups' => array_map(function($type) use ($options) {
-                        return [
-                            'group' => $type,
-                            'layout' => Arr::get($options, 'layoutType', 'A4-1pp'),
-                            'branded' => Arr::get($options, 'branded', true),
-                            'left_offset' => Arr::get($options, 'leftOffset', 0),
-                            'top_offset' => Arr::get($options, 'topOffset', 0),
-                        ];
-                    }, $types),
+                    [
+                        'type' => 'PRINT',
+                        'format' => $labelFormat,
+                        'groups' => array_map(function($type) use ($options) {
+                            return [
+                                'group' => $type,
+                                'layout' => Arr::get($options, 'layoutType', 'A4-1pp'),
+                                'branded' => Arr::get($options, 'branded', true),
+                                'left_offset' => Arr::get($options, 'leftOffset', 0),
+                                'top_offset' => Arr::get($options, 'topOffset', 0),
+                            ];
+                        }, $types),
+                    ],
                 ],
                 'shipments' => $shipmentIds,
             ];
@@ -478,11 +472,11 @@ class AustraliaPost extends AbstractCarrier
                 ],
             ]);
 
-            $data = $this->fetchRates($request, function(Response $response) {
-                return $response->json();
+            $data = $this->fetchLabels($request, function(Response $response) {
+                return $this->_addCarrierErrors($response, Failure::OPERATION_LABELS);
             });
 
-            foreach (Arr::get($data, 'labels', []) as $label) {
+            foreach (Arr::get($data, 'labels', []) ?? [] as $label) {
                 // Pending or failed labels have no URL to download
                 if (!$url = Arr::get($label, 'url')) {
                     $data['__errors'][] = 'Label ' . Arr::get($label, 'request_id', '') . ' has status ' . Arr::get($label, 'status', 'UNKNOWN') . '.';
@@ -490,18 +484,21 @@ class AustraliaPost extends AbstractCarrier
                     continue;
                 }
 
-                $shipmentItemId = Arr::get($label, 'shipments.0.items.0.item_id');
-                $trackingNumber = Arr::get($trackingNumbers, $shipmentItemId);
+                // Labels list the shipments they cover, which match the consignments from Create Shipments
+                $shipmentId = Arr::get($label, 'shipment_ids.0', Arr::get($label, 'shipments.0.shipment_id'));
+                $trackingNumber = $shipmentTrackingNumbers[$shipmentId] ?? $itemTrackingNumbers[Arr::get($label, 'shipments.0.items.0.item_id')] ?? null;
+                $trackingNumber = is_scalar($trackingNumber) ? (string)$trackingNumber : null;
+
                 $labelFile = $this->_fetchLabelFile($url);
 
                 // A failed download is reported rather than returned as the label
                 if (!isset($labelFile['content'])) {
-                    $data = $this->mergeResponseErrors($data, $labelFile, $trackingNumber ? (string)$trackingNumber : null);
+                    $data = $this->mergeResponseErrors($data, $labelFile, $trackingNumber);
 
                     continue;
                 }
 
-                $labels[] = new Label([
+                $labels[] = new Label(array_filter([
                     'carrier' => $this,
                     'response' => $label,
                     'rate' => $rate,
@@ -509,7 +506,7 @@ class AustraliaPost extends AbstractCarrier
                     'labelId' => Arr::get($label, 'request_id'),
                     'labelData' => base64_encode($labelFile['content']),
                     'labelMime' => $this->getLabelMime($labelFormat),
-                ]);
+                ], fn($value) => $value !== null));
             }
         }
 
@@ -517,6 +514,16 @@ class AustraliaPost extends AbstractCarrier
             'response' => $data,
             'labels' => $labels,
         ]);
+    }
+
+    public function canFetchTrackingStatus(): bool
+    {
+        return parent::canFetchTrackingStatus() && $this->_hasShippingCredentials();
+    }
+
+    public function canCreateLabels(): bool
+    {
+        return parent::canCreateLabels() && $this->_hasShippingCredentials();
     }
 
     public function getHttpClient(): HttpClient
@@ -531,7 +538,7 @@ class AustraliaPost extends AbstractCarrier
             'base_uri' => $url,
             'headers' => [
                 'Authorization' => 'Basic ' . base64_encode($this->apiKey . ':' . $this->password),
-                'Account-Number' => $this->accountNumber,
+                'Account-Number' => $this->_getAccountNumberHeader(),
                 'AUTH-KEY' => $this->apiKey,
             ],
         ]);
@@ -558,6 +565,259 @@ class AustraliaPost extends AbstractCarrier
 
     // Private Methods
     // =========================================================================
+
+    /**
+     * Tracking and labels use the Shipping and Tracking API, which needs a password and account number as well as
+     * the API key. The Postage Assessment Calculator only provides rates.
+     */
+    private function _hasShippingCredentials(): bool
+    {
+        return (string)$this->apiKey !== '' && (string)$this->password !== '' && (string)$this->accountNumber !== '';
+    }
+
+    /**
+     * Australia Post account numbers are 10 digits and StarTrack account numbers are 8. Australia Post numbers are
+     * often written without their leading zeros, which the API doesn't accept.
+     */
+    private function _getAccountNumberHeader(): ?string
+    {
+        $accountNumber = $this->accountNumber !== null ? trim($this->accountNumber) : null;
+
+        if ($accountNumber !== null && ctype_digit($accountNumber) && strlen($accountNumber) < 8) {
+            return str_pad($accountNumber, 10, '0', STR_PAD_LEFT);
+        }
+
+        return $this->accountNumber;
+    }
+
+    private function _getLabelAddress(Address $address, int $nameLength): array
+    {
+        return array_filter([
+            'name' => mb_substr(trim($address->getFullName()), 0, $nameLength),
+            'business_name' => mb_substr(trim($address->getCompanyName()), 0, self::BUSINESS_NAME_LENGTH),
+            'lines' => array_values(array_filter([$address->getStreet1(), $address->getStreet2(), $address->getStreet3()])),
+            'suburb' => $address->getCity(),
+            'state' => $address->getStateProvince(),
+            'postcode' => $address->getPostalCode(),
+            'country' => $address->getCountryCode(),
+            'email' => $address->getEmail(),
+        ], fn($value, $key) => $key !== 'business_name' || $value !== '', ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
+     * Rates from the Shipping and Tracking API, for an account's contract products.
+     */
+    private function _getShippingRates(Shipment $shipment): array
+    {
+        // Both price requests take an Australian postcode only, so another country's postcode would be priced as Australian
+        if (!self::isDomestic((string)$shipment->getTo()->getCountryCode())) {
+            return [$this->createUnavailableResponseData(Failure::OPERATION_RATES, 'Australia Post Shipping and Tracking rates are only available for destinations in Australia.'), []];
+        }
+
+        $items = array_map(function($package) {
+            return [
+                'length' => $package->getLength(1),
+                'width' => $package->getWidth(1),
+                'height' => $package->getHeight(1),
+                'weight' => $package->getWeight($this->useShipmentPrices ? 3 : 1),
+            ];
+        }, $shipment->getPackages());
+
+        if ($this->useShipmentPrices) {
+            // Without a product ID, Australia Post prices the shipment with every product on the account
+            $payload = [
+                'shipments' => [
+                    [
+                        'from' => [
+                            'suburb' => $shipment->getFrom()->getCity(),
+                            'state' => $shipment->getFrom()->getStateProvince(),
+                            'postcode' => $shipment->getFrom()->getPostalCode(),
+                        ],
+                        'to' => [
+                            'suburb' => $shipment->getTo()->getCity(),
+                            'state' => $shipment->getTo()->getStateProvince(),
+                            'postcode' => $shipment->getTo()->getPostalCode(),
+                        ],
+                        'items' => $items,
+                    ],
+                ],
+            ];
+
+            $endpoint = 'shipping/v1/prices/shipments';
+        } else {
+            $payload = [
+                'from' => [
+                    'postcode' => $shipment->getFrom()->getPostalCode(),
+                ],
+                'to' => [
+                    'postcode' => $shipment->getTo()->getPostalCode(),
+                ],
+                'items' => $items,
+            ];
+
+            $endpoint = 'shipping/v1/prices/items';
+        }
+
+        $request = new Request([
+            'method' => 'POST',
+            'endpoint' => $endpoint,
+            'payload' => [
+                'json' => $payload,
+            ],
+        ]);
+
+        $data = $this->fetchRates($request, function(Response $response) {
+            return $this->_addCarrierErrors($response, Failure::OPERATION_RATES);
+        });
+
+        $prices = [];
+
+        if ($this->useShipmentPrices) {
+            // Each priced shipment is for one product, with its total including surcharges
+            foreach (Arr::get($data, 'shipments', []) ?? [] as $pricedShipment) {
+                $productId = (string)Arr::get($pricedShipment, 'items.0.product_id', '');
+
+                $prices[$productId][] = array_merge($pricedShipment, [
+                    'product_id' => $productId,
+                    'total_cost' => Arr::get($pricedShipment, 'shipment_summary.total_cost', 0),
+                ]);
+            }
+
+            return [$data, $this->_createRates($shipment, $prices, 1, 'total_cost', 'product_id')];
+        }
+
+        // Each item is priced separately, so a product's rate is its price for every item
+        foreach (Arr::get($data, 'items', []) ?? [] as $item) {
+            foreach (Arr::get($item, 'prices', []) ?? [] as $service) {
+                $prices[(string)Arr::get($service, 'product_id', '')][] = $service;
+            }
+        }
+
+        return [$data, $this->_createRates($shipment, $prices, count(Arr::get($data, 'items', []) ?? []), 'calculated_price', 'product_type')];
+    }
+
+    /**
+     * Creates a rate for each service that can carry every package or item, priced as the total for all of them.
+     *
+     * @param array $prices Each service's price responses, keyed by service code
+     */
+    private function _createRates(Shipment $shipment, array $prices, int $count, string $priceKey, string $nameKey): array
+    {
+        $rates = [];
+
+        // Service names are listed by destination
+        $serviceRegion = Arr::get(self::getServiceCodes(), self::isDomestic((string)$shipment->getTo()->getCountryCode()) ? 'AU' : 'international', []);
+
+        foreach ($prices as $serviceCode => $services) {
+            // A service that can't carry every package can't carry the shipment
+            if (count($services) < $count) {
+                continue;
+            }
+
+            $service = $services[0];
+            $rate = Arr::get($service, $priceKey, 0);
+
+            if (count($services) > 1) {
+                $rate = array_sum(array_map(fn($service) => (float)Arr::get($service, $priceKey, 0), $services));
+                $rate = number_format($rate, 2, '.', '');
+            }
+
+            $rates[] = new Rate([
+                'carrier' => $this,
+                'response' => $service,
+                'serviceName' => Arr::get($serviceRegion, $serviceCode, Arr::get($service, $nameKey, '')),
+                'serviceCode' => (string)$serviceCode,
+                'rate' => (string)$rate,
+            ]);
+        }
+
+        return $rates;
+    }
+
+    /**
+     * Adds the errors Australia Post returns in a response body, for both the Shipping and Tracking API and the
+     * Postage Assessment Calculator, so they're reported with their code and message.
+     */
+    private function _addCarrierErrors(Response $response, string $operation): array
+    {
+        $json = $response->json();
+        $errors = Arr::get($json, 'errors', []) ?? [];
+
+        // Item prices report errors for each item
+        foreach (Arr::get($json, 'items', []) ?? [] as $item) {
+            if (is_array($item)) {
+                $errors = array_merge($errors, Arr::get($item, 'errors', []) ?? []);
+            }
+        }
+
+        foreach ($errors as $error) {
+            if (!is_array($error) || !($message = Arr::get($error, 'message'))) {
+                continue;
+            }
+
+            $code = Arr::get($error, 'code');
+            $message = implode(': ', array_filter([$code, $message]));
+
+            $json['__errors'][] = $message;
+
+            $json['__failures'][] = $this->createFailure($operation, [
+                'category' => Failure::CATEGORY_CARRIER,
+                'code' => $code !== null ? (string)$code : null,
+                'message' => $message,
+                'statusCode' => $response->getResponse() ? $response->getStatusCode() : null,
+            ]);
+        }
+
+        // The Postage Assessment Calculator returns a single error message
+        if ($message = Arr::get($json, 'error.errorMessage')) {
+            $json['__errors'][] = (string)$message;
+        }
+
+        return $json;
+    }
+
+    /**
+     * An article has its status on the result. A consignment, which Shippy stores as a label's tracking number,
+     * has a status for each of its articles instead.
+     */
+    private function _getTrackingResultStatus(array $result): string
+    {
+        $statuses = [Arr::get($result, 'status')];
+
+        foreach (Arr::get($result, 'trackable_items', []) ?? [] as $trackableItem) {
+            $statuses[] = Arr::get($trackableItem, 'status');
+
+            foreach (Arr::get($trackableItem, 'items', []) ?? [] as $item) {
+                $statuses[] = Arr::get($item, 'status');
+            }
+        }
+
+        $statuses = array_values(array_filter($statuses, fn($status) => is_string($status) && $status !== ''));
+
+        // A consignment's own status can be a pointer to its articles, so use the first status Shippy knows
+        foreach ($statuses as $status) {
+            if (($mapped = $this->_mapTrackingStatus($status)) !== Tracking::STATUS_UNKNOWN) {
+                return $mapped;
+            }
+        }
+
+        return Tracking::STATUS_UNKNOWN;
+    }
+
+    private function _getTrackingResultEvents(array $result): array
+    {
+        $events = [];
+
+        foreach (Arr::get($result, 'trackable_items', []) ?? [] as $trackableItem) {
+            $events = array_merge($events, Arr::get($trackableItem, 'events', []) ?? []);
+
+            foreach (Arr::get($trackableItem, 'items', []) ?? [] as $item) {
+                $events = array_merge($events, Arr::get($item, 'events', []) ?? []);
+            }
+        }
+
+        return $events;
+    }
 
     private function _mapTrackingStatus(string $status): string
     {

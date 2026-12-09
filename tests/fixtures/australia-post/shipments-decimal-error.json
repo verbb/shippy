@@ -1,0 +1,22 @@
+{
+    "errors": [
+        {
+            "code": "400",
+            "name": "Bad Request",
+            "message": "The height provided exceeds the maximum of 4 integral digits or 1 decimal places.",
+            "field": "shipments[0].items[0].height"
+        },
+        {
+            "code": "400",
+            "name": "Bad Request",
+            "message": "The length provided exceeds the maximum of 4 integral digits or 1 decimal places.",
+            "field": "shipments[0].items[0].length"
+        },
+        {
+            "code": "400",
+            "name": "Bad Request",
+            "message": "The width provided exceeds the maximum of 4 integral digits or 1 decimal places.",
+            "field": "shipments[0].items[0].width"
+        }
+    ]
+}

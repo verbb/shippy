@@ -1,0 +1,146 @@
+{
+    "shipments": [
+        {
+            "from": {
+                "type": "MERCHANT_LOCATION",
+                "lines": [],
+                "suburb": "MELBOURNE",
+                "postcode": "3000",
+                "state": "VIC",
+                "country": "AU"
+            },
+            "to": {
+                "type": "STANDARD_ADDRESS",
+                "lines": [],
+                "suburb": "HOBART",
+                "postcode": "7000",
+                "state": "TAS",
+                "country": "AU"
+            },
+            "items": [
+                {
+                    "weight": 3,
+                    "height": 10,
+                    "length": 20,
+                    "width": 15,
+                    "product_id": "EL1"
+                },
+                {
+                    "weight": 2,
+                    "height": 10,
+                    "length": 20,
+                    "width": 15,
+                    "product_id": "EL1"
+                }
+            ],
+            "options": [],
+            "features": [],
+            "shipment_summary": {
+                "total_cost": 21.44,
+                "total_cost_ex_gst": 19.49,
+                "shipping_cost": 16.31,
+                "fuel_surcharge": 3.18,
+                "total_gst": 1.95,
+                "tracking_summary": [],
+                "number_of_items": 2
+            },
+            "movement_type": "DESPATCH",
+            "charge_to_account": "1234567890"
+        },
+        {
+            "from": {
+                "type": "MERCHANT_LOCATION",
+                "lines": [],
+                "suburb": "MELBOURNE",
+                "postcode": "3000",
+                "state": "VIC",
+                "country": "AU"
+            },
+            "to": {
+                "type": "STANDARD_ADDRESS",
+                "lines": [],
+                "suburb": "HOBART",
+                "postcode": "7000",
+                "state": "TAS",
+                "country": "AU"
+            },
+            "items": [
+                {
+                    "weight": 3,
+                    "height": 10,
+                    "length": 20,
+                    "width": 15,
+                    "product_id": "7E55"
+                },
+                {
+                    "weight": 2,
+                    "height": 10,
+                    "length": 20,
+                    "width": 15,
+                    "product_id": "7E55"
+                }
+            ],
+            "options": [],
+            "features": [],
+            "shipment_summary": {
+                "total_cost": 46.06,
+                "total_cost_ex_gst": 46.06,
+                "shipping_cost": 38.54,
+                "fuel_surcharge": 7.52,
+                "total_gst": 0,
+                "tracking_summary": [],
+                "number_of_items": 2
+            },
+            "movement_type": "DESPATCH",
+            "charge_to_account": "1234567890"
+        },
+        {
+            "from": {
+                "type": "MERCHANT_LOCATION",
+                "lines": [],
+                "suburb": "MELBOURNE",
+                "postcode": "3000",
+                "state": "VIC",
+                "country": "AU"
+            },
+            "to": {
+                "type": "STANDARD_ADDRESS",
+                "lines": [],
+                "suburb": "HOBART",
+                "postcode": "7000",
+                "state": "TAS",
+                "country": "AU"
+            },
+            "items": [
+                {
+                    "weight": 3,
+                    "height": 10,
+                    "length": 20,
+                    "width": 15,
+                    "product_id": "3K55"
+                },
+                {
+                    "weight": 2,
+                    "height": 10,
+                    "length": 20,
+                    "width": 15,
+                    "product_id": "3K55"
+                }
+            ],
+            "options": [],
+            "features": [],
+            "shipment_summary": {
+                "total_cost": 68.04,
+                "total_cost_ex_gst": 61.85,
+                "shipping_cost": 49.94,
+                "fuel_surcharge": 9.74,
+                "total_gst": 6.19,
+                "security_surcharge": 2.17,
+                "tracking_summary": [],
+                "number_of_items": 2
+            },
+            "movement_type": "DESPATCH",
+            "charge_to_account": "1234567890"
+        }
+    ]
+}

@@ -1,0 +1,18 @@
+{
+    "errors": [
+        {
+            "code": "42012",
+            "name": "PRODUCT_NOT_SUPPORTED_BY_CONTRACT_ERROR",
+            "message": "The product 3D55 you have entered is not available on your contract 1234567890 from lodgement 3000 to the destination 7000.  For further assistance please contact your Australia Post Account Manager or visit auspost.com.au/help-and-support",
+            "field": "shipments[0].items[0]",
+            "context": {
+                "product_id": "3D55",
+                "shipment_internal_ref": "shipments[0]",
+                "item_internal_ref": "shipments[0].items[0]",
+                "from": "3000",
+                "to": "7000",
+                "location_id": "1234567890"
+            }
+        }
+    ]
+}

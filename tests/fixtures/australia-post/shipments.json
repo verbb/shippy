@@ -1,0 +1,67 @@
+{
+    "shipments": [
+        {
+            "shipment_id": "-qYK0EhgGVUAAAGiMpYFk10y",
+            "shipment_creation_date": "2026-12-10T10:45:26+11:00",
+            "email_tracking_enabled": true,
+            "items": [
+                {
+                    "weight": 2.0,
+                    "contains_dangerous_goods": false,
+                    "authority_to_leave": true,
+                    "safe_drop_enabled": true,
+                    "allow_partial_delivery": true,
+                    "item_id": "HBsK0EhgpUoAAAGiOJYFk10y",
+                    "tracking_details": {
+                        "article_id": "111JD936674402000931500",
+                        "consignment_id": "111JD9366744"
+                    },
+                    "product_id": "7E55",
+                    "item_summary": {
+                        "total_cost": 13.96,
+                        "total_cost_ex_gst": 13.96,
+                        "total_gst": 0.0,
+                        "status": "Created"
+                    },
+                    "item_contents": []
+                },
+                {
+                    "weight": 3.0,
+                    "contains_dangerous_goods": false,
+                    "authority_to_leave": true,
+                    "safe_drop_enabled": true,
+                    "allow_partial_delivery": true,
+                    "item_id": "z5UK0EhgW8cAAAGiN5YFk10y",
+                    "tracking_details": {
+                        "article_id": "111JD936674401000931503",
+                        "consignment_id": "111JD9366744"
+                    },
+                    "product_id": "7E55",
+                    "item_summary": {
+                        "total_cost": 24.58,
+                        "total_cost_ex_gst": 24.58,
+                        "total_gst": 0.0,
+                        "status": "Created"
+                    },
+                    "item_contents": []
+                }
+            ],
+            "options": {},
+            "shipment_summary": {
+                "total_cost": 46.06,
+                "total_cost_ex_gst": 41.87,
+                "shipping_cost": 38.54,
+                "fuel_surcharge": 7.52,
+                "total_gst": 4.19,
+                "status": "Created",
+                "tracking_summary": {
+                    "Created": 2
+                },
+                "number_of_items": 2
+            },
+            "movement_type": "DESPATCH",
+            "charge_to_account": "1234567890",
+            "shipment_modified_date": "2026-12-10T10:45:26+11:00"
+        }
+    ]
+}

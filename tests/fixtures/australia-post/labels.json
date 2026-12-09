@@ -1,0 +1,32 @@
+{
+    "labels": [
+        {
+            "request_id": "4af11284-fcb8-4d7e-97c7-43d9ab4f61ef",
+            "url": "https://labels.test/label.pdf",
+            "status": "AVAILABLE",
+            "request_date": "10-12-2026 10:45:26",
+            "url_creation_date": "10-12-2026 10:45:29",
+            "shipments": [
+                {
+                    "shipment_id": "-qYK0EhgGVUAAAGiMpYFk10y",
+                    "items": [
+                        {
+                            "item_id": "z5UK0EhgW8cAAAGiN5YFk10y"
+                        },
+                        {
+                            "item_id": "HBsK0EhgpUoAAAGiOJYFk10y"
+                        }
+                    ],
+                    "options": {}
+                }
+            ],
+            "shipment_ids": [
+                "-qYK0EhgGVUAAAGiMpYFk10y"
+            ],
+            "label_properties": {
+                "format": "PDF",
+                "page_size": "A4"
+            }
+        }
+    ]
+}
