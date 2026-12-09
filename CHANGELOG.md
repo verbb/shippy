@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Add `Failure::getReference()`, which names the tracking number a failure relates to when several are fetched at once.
+- Add `fetchLabelFile()`, `mergeResponseErrors()`, `combineTrackingResponses()` and `createUnavailableResponseData()` for carriers, including custom carriers.
+
+### Changed
+- Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
+- Binary responses, such as label files, are logged as their size rather than their content.
+
 ## 1.4.1 - 2026-12-10
 
 ### Fixed

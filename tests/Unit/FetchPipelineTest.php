@@ -31,6 +31,98 @@ class FetchPipelineTest extends TestCase
         $this->carrier = new TestCarrier(['httpHandler' => $this->transport->handler()]);
     }
 
+    public function testTrackingKeepsEveryNumbersErrors(): void
+    {
+        $this->transport->queueJson(['message' => 'Not found'], 404);
+        $this->transport->queueJson(['message' => 'Server error'], 500);
+        $this->transport->queueJson(['status' => 'delivered']);
+
+        $response = $this->carrier->getTrackingStatus(['AAA111', 'BBB222', 'CCC333']);
+
+        // The response data stays the last number's, as it always has been
+        $this->assertSame(['status' => 'delivered'], $response->getResponse());
+        $this->assertCount(2, $response->getErrors());
+        $this->assertStringStartsWith('404 ', $response->getErrors()[0]);
+        $this->assertStringStartsWith('500 ', $response->getErrors()[1]);
+
+        $failures = $response->getFailures();
+        $this->assertCount(2, $failures);
+        $this->assertSame(['AAA111', 'BBB222'], array_map(fn(Failure $failure) => $failure->getReference(), $failures));
+        $this->assertSame(Failure::OPERATION_TRACKING, $failures[0]->getOperation());
+    }
+
+    public function testTrackingWithoutErrorsHasNoFailures(): void
+    {
+        $this->transport->queueJson(['status' => 'in_transit']);
+
+        $response = $this->carrier->getTrackingStatus(['AAA111']);
+
+        $this->assertSame(['status' => 'in_transit'], $response->getResponse());
+        $this->assertSame([], $response->getErrors());
+        $this->assertSame([], $response->getFailures());
+    }
+
+    public function testLabelFilesAreDownloaded(): void
+    {
+        $this->transport->queue(200, '%PDF-1.4', ['Content-Type' => 'application/pdf']);
+
+        $labelFile = $this->carrier->downloadLabelFile('https://files.carrier.test/label.pdf');
+
+        $this->assertSame('https://files.carrier.test/label.pdf', (string)$this->transport->lastRequest()->getUri());
+        $this->assertSame(['content' => '%PDF-1.4', 'contentType' => 'application/pdf'], $labelFile);
+    }
+
+    public function testFailedLabelDownloadsReturnFailures(): void
+    {
+        $this->transport->queue(403, 'Forbidden');
+
+        $labelFile = $this->carrier->downloadLabelFile('https://files.carrier.test/label.pdf');
+
+        $this->assertArrayNotHasKey('content', $labelFile);
+        $this->assertCount(1, $labelFile['__failures']);
+        $this->assertSame(Failure::CATEGORY_AUTHENTICATION, $labelFile['__failures'][0]->getCategory());
+        $this->assertSame(Failure::OPERATION_LABELS, $labelFile['__failures'][0]->getOperation());
+    }
+
+    public function testUnreachableLabelDownloadsReturnFailures(): void
+    {
+        $this->transport->queueException(new ConnectException('Could not resolve host', new PsrRequest('GET', 'https://files.carrier.test/label.pdf')));
+
+        $labelFile = $this->carrier->downloadLabelFile('https://files.carrier.test/label.pdf');
+
+        $this->assertArrayNotHasKey('content', $labelFile);
+        $this->assertSame(Failure::CATEGORY_TRANSPORT, $labelFile['__failures'][0]->getCategory());
+    }
+
+    public function testEmptyLabelDownloadsReturnFailures(): void
+    {
+        $this->transport->queue(200, '');
+
+        $labelFile = $this->carrier->downloadLabelFile('https://files.carrier.test/label.pdf');
+
+        $this->assertArrayNotHasKey('content', $labelFile);
+        $this->assertSame(['Test Carrier returned an empty label file.'], $labelFile['__errors']);
+        $this->assertSame(Failure::CATEGORY_CARRIER, $labelFile['__failures'][0]->getCategory());
+    }
+
+    public function testMergedErrorsKeepBothSidesAndRecordTheReference(): void
+    {
+        $existing = new Failure(['category' => Failure::CATEGORY_HTTP, 'message' => 'Earlier problem.']);
+
+        $data = $this->carrier->mergeErrors(
+            ['id' => 1, '__errors' => ['Earlier problem.'], '__failures' => [$existing]],
+            ['__errors' => ['Download failed.']],
+            'TRACK123',
+        );
+
+        $this->assertSame(1, $data['id']);
+        $this->assertSame(['Earlier problem.', 'Download failed.'], $data['__errors']);
+        $this->assertCount(2, $data['__failures']);
+        $this->assertNull($data['__failures'][0]->getReference());
+        $this->assertSame('TRACK123', $data['__failures'][1]->getReference());
+        $this->assertSame(Failure::CATEGORY_CARRIER, $data['__failures'][1]->getCategory());
+    }
+
     public function testRequestsGoThroughTheInjectedHandler(): void
     {
         $this->transport->queueJson(['rates' => [['code' => 'express', 'name' => 'Express', 'amount' => '12.50']]]);

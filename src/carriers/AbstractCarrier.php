@@ -25,6 +25,7 @@ use UnexpectedValueException;
 
 use GuzzleHttp\Exception\RequestException;
 use Illuminate\Support\Arr;
+use Psr\Http\Message\ResponseInterface;
 
 abstract class AbstractCarrier extends Model implements CarrierInterface
 {
@@ -392,6 +393,104 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         return $this->_fetch(Failure::OPERATION_LABELS, $request, $callback);
     }
 
+    /**
+     * Response data for an operation the carrier can no longer perform, such as when its API has been shut down.
+     * It's reported as a configuration failure without sending a request.
+     */
+    protected function createUnavailableResponseData(string $operation, string $message): array
+    {
+        Shippy::warning('{name}: {message}', [
+            'name' => static::getName(),
+            'message' => $message,
+        ]);
+
+        return [
+            '__errors' => [$message],
+            '__failures' => [
+                $this->createFailure($operation, [
+                    'category' => Failure::CATEGORY_CONFIGURATION,
+                    'message' => $message,
+                ]),
+            ],
+        ];
+    }
+
+    /**
+     * Fetches a label file, such as from a URL the carrier returned when creating the label. A failed or empty
+     * download returns its errors and failures instead of throwing, ready for `mergeResponseErrors()`.
+     *
+     * @return array The file's `content` and `contentType`, or its `__errors` and `__failures`
+     */
+    protected function fetchLabelFile(Request $request): array
+    {
+        return $this->fetchLabels($request, function(Response $response) {
+            // The request's own failure is reported for it
+            if ($response->getErrorMessage()) {
+                return null;
+            }
+
+            if ($response->getContent() === '') {
+                return ['__errors' => [static::getName() . ' returned an empty label file.']];
+            }
+
+            $httpResponse = $response->getResponse();
+
+            return [
+                'content' => $response->getContent(),
+                'contentType' => $httpResponse instanceof ResponseInterface ? $httpResponse->getHeaderLine('Content-Type') : '',
+            ];
+        });
+    }
+
+    /**
+     * Adds the errors and failures from one set of response data to another, such as a label download's or each
+     * tracking number's, so none are lost. A reference, such as the tracking number, is recorded on failures
+     * that don't have one.
+     */
+    protected function mergeResponseErrors(array $data, array $from, ?string $reference = null): array
+    {
+        $errors = $from['__errors'] ?? [];
+
+        $failures = Failure::reconcile($from['__failures'] ?? [], $errors, [
+            'carrier' => $this->getHandle(),
+        ]);
+
+        if ($reference !== null) {
+            foreach ($failures as $failure) {
+                if ($failure->getReference() === null) {
+                    $failure->setReference($reference);
+                }
+            }
+        }
+
+        if ($errors) {
+            $data['__errors'] = array_merge($data['__errors'] ?? [], $errors);
+        }
+
+        if ($failures) {
+            $data['__failures'] = array_merge($data['__failures'] ?? [], $failures);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Combines the response data from fetching tracking numbers one at a time. The result is the last number's
+     * data, as it has always been, with every number's errors and failures.
+     *
+     * @param array $responses Response data keyed by tracking number
+     */
+    protected function combineTrackingResponses(array $responses): array
+    {
+        $data = Arr::except($responses ? end($responses) : [], ['__errors', '__failures']);
+
+        foreach ($responses as $trackingNumber => $response) {
+            $data = $this->mergeResponseErrors($data, $response, (string)$trackingNumber);
+        }
+
+        return $data;
+    }
+
     protected function request(Request $request): ?Response
     {
         try {
@@ -510,10 +609,13 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 default => $this->afterFetchLabels($data),
             };
 
+            // Label files are binary, so only their size is logged
+            $content = $response->getContent();
+
             Shippy::debug('{name} {label} Response: {response}', [
                 'name' => static::getName(),
                 'label' => $label,
-                'response' => $response->getContent(),
+                'response' => preg_match('//u', $content) ? $content : '[' . strlen($content) . ' bytes]',
             ]);
 
             return $data;

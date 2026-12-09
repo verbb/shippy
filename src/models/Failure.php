@@ -92,6 +92,7 @@ class Failure extends Model
     protected ?int $statusCode = null;
     protected ?string $carrier = null;
     protected ?string $operation = null;
+    protected ?string $reference = null;
     protected ?Throwable $exception = null;
 
 
@@ -171,6 +172,20 @@ class Failure extends Model
     public function setOperation(?string $operation): Failure
     {
         $this->operation = $operation;
+        return $this;
+    }
+
+    /**
+     * What the failure relates to, such as a tracking number, when an operation covers several.
+     */
+    public function getReference(): ?string
+    {
+        return $this->reference;
+    }
+
+    public function setReference(?string $reference): Failure
+    {
+        $this->reference = $reference;
         return $this;
     }
 

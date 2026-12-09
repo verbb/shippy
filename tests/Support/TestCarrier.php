@@ -1,7 +1,6 @@
 <?php
 namespace verbb\shippy\tests\Support;
 
-use Exception;
 use RuntimeException;
 use verbb\shippy\carriers\AbstractCarrier;
 use verbb\shippy\models\HttpClient;
@@ -90,7 +89,36 @@ class TestCarrier extends AbstractCarrier
 
     public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
     {
-        throw new Exception('Not implemented.');
+        $responses = [];
+
+        // Fetched one number at a time, like most carriers
+        foreach ($trackingNumbers as $trackingNumber) {
+            $request = new Request([
+                'method' => 'GET',
+                'endpoint' => "tracking/{$trackingNumber}",
+            ]);
+
+            $responses[$trackingNumber] = $this->fetchTracking($request, function(Response $response) {
+                return $response->json();
+            });
+        }
+
+        return new TrackingResponse([
+            'response' => $this->combineTrackingResponses($responses),
+        ]);
+    }
+
+    public function downloadLabelFile(string $url): array
+    {
+        return $this->fetchLabelFile(new Request([
+            'method' => 'GET',
+            'endpoint' => $url,
+        ]));
+    }
+
+    public function mergeErrors(array $data, array $from, ?string $reference = null): array
+    {
+        return $this->mergeResponseErrors($data, $from, $reference);
     }
 
     public function getLabels(Shipment $shipment, Rate $rate, array $options = []): ?LabelResponse
