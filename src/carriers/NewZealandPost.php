@@ -488,6 +488,7 @@ class NewZealandPost extends AbstractCarrier
             ->request('GET', $url, [
                 'headers' => [
                     'client_id' => $this->clientId,
+                    'Authorization' => 'Bearer ' . $this->getAccessToken(),
                 ],
             ])->getBody()->__toString());
     }

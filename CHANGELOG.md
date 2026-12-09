@@ -25,6 +25,7 @@
 - Fix FedEx tracking not reporting errors for unknown tracking numbers.
 - Fix Australia Post label errors being lost when shipments couldn’t be created.
 - Fix Australia Post labels failing when a label isn’t ready to download.
+- Fix New Zealand Post labels failing because label downloads weren’t authorised.
 
 ## 1.4.0 - 2026-12-09
 
