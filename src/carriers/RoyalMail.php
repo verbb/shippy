@@ -200,8 +200,15 @@ class RoyalMail extends AbstractCarrier
         return $this;
     }
 
+    /**
+     * @throws InvalidRequestException
+     */
     public function getRates(Shipment $shipment): ?RateResponse
     {
+        if (!in_array(strtolower($this->ratesType ?? 'online'), ['online', 'postoffice'], true)) {
+            throw new InvalidRequestException('The ratesType parameter must be “online” or “postOffice”.');
+        }
+
         $rates = [];
 
         foreach (self::getServiceCodes() as $serviceCode => $serviceName) {
@@ -238,7 +245,7 @@ class RoyalMail extends AbstractCarrier
             });
 
             if (Arr::get($data, 'mailPieces', '')) {
-                $statusCode = Arr::get($data, 'mailPieces.summary.statusCategory', '');
+                $statusCode = (string)Arr::get($data, 'mailPieces.summary.statusCategory', '');
                 $status = $this->_mapTrackingStatus($statusCode);
 
                 $tracking[] = new Tracking([
@@ -273,7 +280,10 @@ class RoyalMail extends AbstractCarrier
         $options = $this->resolveLabelOptions($options);
 
         if ($this->useClickAndDropLabels) {
-            $this->validate('clickAndDropApiKey');
+            // An empty key would only be rejected by Click & Drop
+            if (!$this->clickAndDropApiKey) {
+                throw new InvalidRequestException('The clickAndDropApiKey parameter is required');
+            }
 
             $payload = [
                 'items' => [
@@ -397,6 +407,12 @@ class RoyalMail extends AbstractCarrier
         }
 
         throw new Exception('Not implemented.');
+    }
+
+    public function canFetchTrackingStatus(): bool
+    {
+        // Tracking uses the Royal Mail API, which needs its own credentials
+        return parent::canFetchTrackingStatus() && $this->clientId && $this->clientSecret;
     }
 
     public function canCreateLabels(): bool

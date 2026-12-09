@@ -13,6 +13,10 @@
 - Fix Bring tracking events always being empty.
 - Fix Bring rates having no service name.
 - Fix Bring tracking URLs, which now open Bring’s public tracking page.
+- Fix Royal Mail tracking failing when a parcel has no status category.
+- Fix Royal Mail Click & Drop labels sending a request with an empty API key. It’s now reported as a configuration error.
+- Fix Royal Mail reporting tracking as available without API credentials.
+- Fix Royal Mail rates failing without a rates type, and returning no rates or error for an unknown rates type.
 
 ## 1.4.0 - 2026-12-09
 

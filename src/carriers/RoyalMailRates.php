@@ -116,7 +116,7 @@ class RoyalMailRates extends StaticRates
         self::$shipment = $shipment;
         self::$checkCompensation = $carrier->isCheckCompensation();
         self::$includeVat = $carrier->isIncludeVat();
-        self::$ratesType = $carrier->getRatesType();
+        self::$ratesType = $carrier->getRatesType() ?? 'online';
 
         // Resolve the class dynamically
         $className = 'verbb\\shippy\\rates\\royalmail\\' . strtolower(self::$ratesType) . '\\' . StringHelper::toPascalCase($serviceCode);
