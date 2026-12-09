@@ -229,7 +229,7 @@ class DHLExpress extends AbstractCarrier
             $serviceCode = Arr::get($service, 'productCode');
             $serviceName = Arr::get($service, 'productName');
             $rate = Arr::get($service, 'totalPrice.0.price', 0);
-            $currency = Arr::get($service, 'totalPrice.0.currency');
+            $currency = Arr::get($service, 'totalPrice.0.priceCurrency', Arr::get($service, 'totalPrice.0.currency'));
 
             $rates[] = new Rate([
                 'carrier' => $this,
@@ -426,14 +426,17 @@ class DHLExpress extends AbstractCarrier
 
         $imageFormat = (string)Arr::get($document, 'imageFormat', Arr::get($payload, 'outputImageProperties.encodingFormat', 'pdf'));
 
-        $labels[] = new Label([
-            'carrier' => $this,
-            'response' => $data,
-            'rate' => $rate,
-            'trackingNumber' => Arr::get($data, 'shipmentTrackingNumber'),
-            'labelData' => Arr::get($document, 'content', ''),
-            'labelMime' => $this->getLabelMime($imageFormat),
-        ]);
+        // A failed request has no tracking number, so keep DHL's errors rather than building a label
+        if ($trackingNumber = Arr::get($data, 'shipmentTrackingNumber')) {
+            $labels[] = new Label([
+                'carrier' => $this,
+                'response' => $data,
+                'rate' => $rate,
+                'trackingNumber' => (string)$trackingNumber,
+                'labelData' => Arr::get($document, 'content', ''),
+                'labelMime' => $this->getLabelMime($imageFormat),
+            ]);
+        }
 
         return new LabelResponse([
             'response' => $data,

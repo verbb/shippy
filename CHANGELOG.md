@@ -19,6 +19,8 @@
 - Fix Royal Mail rates failing without a rates type, and returning no rates or error for an unknown rates type.
 - Fix USPS label errors being replaced by a type error, and payment authorization errors being lost.
 - Fix UPS tracking failing for packages with no activity.
+- Fix DHL Express label errors being replaced by a type error.
+- Fix DHL Express rates having no currency.
 
 ## 1.4.0 - 2026-12-09
 
