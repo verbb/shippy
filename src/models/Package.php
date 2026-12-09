@@ -40,15 +40,16 @@ class Package extends Model
         $length = new Length($this->getLength(), $this->dimensionUnit);
         $height = new Length($this->getHeight(), $this->dimensionUnit);
 
-        return new Package([
-            'weight' => $weight->toUnit($weightUnit),
-            'width' => $width->toUnit($dimensionUnit),
-            'length' => $length->toUnit($dimensionUnit),
-            'height' => $height->toUnit($dimensionUnit),
-            'price' => $this->price,
-            'weightUnit' => $weightUnit,
-            'dimensionUnit' => $dimensionUnit,
-        ]);
+        // Keep the package's other details, like its price, reference and description
+        $package = clone $this;
+        $package->weight = (string)$weight->toUnit($weightUnit);
+        $package->width = (string)$width->toUnit($dimensionUnit);
+        $package->length = (string)$length->toUnit($dimensionUnit);
+        $package->height = (string)$height->toUnit($dimensionUnit);
+        $package->weightUnit = $weightUnit;
+        $package->dimensionUnit = $dimensionUnit;
+
+        return $package;
     }
 
     public function getWeight(int $decimals = 2): string
@@ -59,6 +60,7 @@ class Package extends Model
     public function setWeight(string $weight): Package
     {
         $this->weight = $weight;
+
         return $this;
     }
 
@@ -70,6 +72,7 @@ class Package extends Model
     public function setWidth(string $width): Package
     {
         $this->width = $width;
+
         return $this;
     }
 
@@ -81,6 +84,7 @@ class Package extends Model
     public function setLength(string $length): Package
     {
         $this->length = $length;
+
         return $this;
     }
 
@@ -92,6 +96,7 @@ class Package extends Model
     public function setHeight(string $height): Package
     {
         $this->height = $height;
+
         return $this;
     }
 
@@ -103,6 +108,7 @@ class Package extends Model
     public function setPrice(string $price): Package
     {
         $this->price = $price;
+
         return $this;
     }
 
@@ -114,6 +120,7 @@ class Package extends Model
     public function setWeightUnit(string $weightUnit): Package
     {
         $this->weightUnit = $weightUnit;
+
         return $this;
     }
 
@@ -125,6 +132,7 @@ class Package extends Model
     public function setDimensionUnit(string $dimensionUnit): Package
     {
         $this->dimensionUnit = $dimensionUnit;
+
         return $this;
     }
 
@@ -136,6 +144,7 @@ class Package extends Model
     public function setPackageType(string $packageType): Package
     {
         $this->packageType = $packageType;
+
         return $this;
     }
 
@@ -147,6 +156,7 @@ class Package extends Model
     public function setPackagePreset(string $packagePreset): Package
     {
         $this->packagePreset = $packagePreset;
+
         return $this;
     }
 
@@ -158,6 +168,7 @@ class Package extends Model
     public function setReference(string $reference): Package
     {
         $this->reference = $reference;
+
         return $this;
     }
 
@@ -169,6 +180,7 @@ class Package extends Model
     public function setDescription(string $description): Package
     {
         $this->description = $description;
+
         return $this;
     }
 
@@ -180,6 +192,7 @@ class Package extends Model
     public function setContent(string $content): Package
     {
         $this->content = $content;
+
         return $this;
     }
 
@@ -191,6 +204,7 @@ class Package extends Model
     public function setIsDocument(bool $isDocument): Package
     {
         $this->isDocument = $isDocument;
+
         return $this;
     }
 

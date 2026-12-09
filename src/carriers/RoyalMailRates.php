@@ -132,6 +132,11 @@ class RoyalMailRates extends StaticRates
                     $price = $rateBox['price'] ?? null;
 
                     if ($price) {
+                        // Without compensation checks, ignore any limit on the value each box covers
+                        if (!self::$checkCompensation) {
+                            unset($rateBox['itemValue']);
+                        }
+
                         // All pricing in pence
                         $rateBox['price'] /= 100;
                         $boxRates[$key] = $rateBox;

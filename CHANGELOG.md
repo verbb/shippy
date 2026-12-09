@@ -31,6 +31,9 @@
 - Fix Royal Mail Parcelforce international rates removing VAT when VAT is turned off. These prices are zero-rated.
 - Fix Royal Mail Parcelforce express10 and expressAM Post Office rates not being returned since the October 2025 prices.
 - Fix Royal Mail Parcelforce zones for the Philippines, Fiji and American Samoa.
+- Fix Royal Mail Special Delivery rates always using the price for £750 cover, and being offered for shipments worth more than £2,500, when compensation checks are on.
+- Fix Royal Mail, Colissimo and PostNL rates being returned for shipments with several packages when one of them doesn't fit the service.
+- Fix rates not being returned for packages without a price.
 
 ## 1.2.26 - 2026-11-24
 

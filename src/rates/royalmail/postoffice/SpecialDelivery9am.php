@@ -135,18 +135,21 @@ class SpecialDelivery9am extends RoyalMailRates
                 'width' => 460,
                 'height' => 460,
                 'weight' => 2000,
+                'itemValue' => 50,
             ],
             'packet-1000' => [
                 'length' => 610,
                 'width' => 460,
                 'height' => 460,
                 'weight' => 2000,
+                'itemValue' => 1000,
             ],
             'packet-2500' => [
                 'length' => 610,
                 'width' => 460,
                 'height' => 460,
                 'weight' => 2000,
+                'itemValue' => 2500,
             ],
         ];
 

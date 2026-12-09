@@ -23,7 +23,14 @@ class StaticRates
 
         // For each package, find the cheapest box that fits. We'll use that price for the rate for each package.
         foreach ($shipment->getPackages() as $package) {
+            $packed = false;
+
             foreach ($boxRates as $name => $boxRate) {
+                // Skip boxes that don't cover the package's value
+                if (isset($boxRate['itemValue']) && (float)$package->getPrice() > $boxRate['itemValue']) {
+                    continue;
+                }
+
                 $box = new PackageBox([
                     'reference' => $name,
                     'outerWidth' => $boxRate['width'],
@@ -59,10 +66,16 @@ class StaticRates
                 if ($packedBox->getItems()->count()) {
                     // Accumulate the price of each box from the carrier to handle multiple packages.
                     $rate += $packedBox->getBox()->getPrice();
+                    $packed = true;
 
                     // Quit looking through boxes that are suitable, we've got one.
                     break;
                 }
+            }
+
+            // The service can't carry the whole shipment if any package doesn't fit
+            if (!$packed) {
+                return null;
             }
         }
 
