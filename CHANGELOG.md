@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 - 2026-12-09
 
 ### Added
 - Add structured failures to rate, tracking and label responses. `getFailures()` returns a `Failure` model for each error, with its category (configuration, transport, HTTP, authentication, parse or carrier), carrier, operation, HTTP status code and original exception ([#12](https://github.com/verbb/shippy/issues/12)).
