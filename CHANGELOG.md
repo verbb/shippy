@@ -23,6 +23,8 @@
 - Fix DHL Express rates having no currency.
 - Fix FedEx rates having no service name for international services from the US and for shipments from Great Britain.
 - Fix FedEx tracking not reporting errors for unknown tracking numbers.
+- Fix Australia Post label errors being lost when shipments couldn’t be created.
+- Fix Australia Post labels failing when a label isn’t ready to download.
 
 ## 1.4.0 - 2026-12-09
 

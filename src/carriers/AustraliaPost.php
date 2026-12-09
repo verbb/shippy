@@ -440,7 +440,7 @@ class AustraliaPost extends AbstractCarrier
             }
         }
 
-        $data = [];
+        // Without shipment IDs, the Create Shipments response and its errors are returned
         $labels = [];
 
         // Fetch the labels for the shipment
@@ -483,6 +483,13 @@ class AustraliaPost extends AbstractCarrier
             });
 
             foreach (Arr::get($data, 'labels', []) as $label) {
+                // Pending or failed labels have no URL to download
+                if (!$url = Arr::get($label, 'url')) {
+                    $data['__errors'][] = 'Label ' . Arr::get($label, 'request_id', '') . ' has status ' . Arr::get($label, 'status', 'UNKNOWN') . '.';
+
+                    continue;
+                }
+
                 $shipmentItemId = Arr::get($label, 'shipments.0.items.0.item_id');
                 $trackingNumber = Arr::get($trackingNumbers, $shipmentItemId);
 
@@ -492,7 +499,7 @@ class AustraliaPost extends AbstractCarrier
                     'rate' => $rate,
                     'trackingNumber' => $trackingNumber,
                     'labelId' => Arr::get($label, 'request_id'),
-                    'labelData' => $this->_getLabelData(Arr::get($label, 'url')),
+                    'labelData' => $this->_getLabelData($url),
                     'labelMime' => $this->getLabelMime($labelFormat),
                 ]);
             }
