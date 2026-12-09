@@ -179,7 +179,9 @@ verbb\shippy\models\LabelResponse Object
 )
 ```
 
-The [LabelResponse](docs:models/label-response) model contains the `labels` we're after, the raw `response` from the carrier's API (if we need it) and any `errors` encountered.
+The [LabelResponse](docs:models/label-response) model contains the `labels` we're after, the raw `response` from the carrier's API (if we need it) and any `errors` encountered. Use `getFailures()` to read those errors as [Failure](docs:models/failure) models, which say what kind of problem occurred.
+
+Before offering labels, you can check whether a configured carrier can create them with `canCreateLabels()`, and which formats it can create with `getAvailableLabelFormats()`. Unlike the static `supportsLabels()`, these take the carrier's settings into account. For example, Royal Mail only creates labels when Click & Drop labels are turned on and an API key is set.
 
 Looping through `labels` is a collection of [Label](docs:models/label) models with the tracking number and the all-important `labelData` value, representing the base64-encoded string of the label image. These are normalised into a consistent object so you can better deal with them in your code.
 

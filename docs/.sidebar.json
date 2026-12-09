@@ -49,6 +49,7 @@
         "collapsable": false,
         "children": [
             "models/address",
+            "models/failure",
             "models/http-client",
             "models/label",
             "models/label-response",

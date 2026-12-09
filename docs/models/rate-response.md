@@ -10,4 +10,6 @@ Properties are `protected` and can be accessed with their `getPropertyName()` ge
 | `response`            | `mixed`       | The raw response from the carrier API.
 | `statusCode`          | `?int`        | The HTTP status code for the response.
 | `errorMessage`        | `string`      | The error message for the response, if applicable.
+| `errors`              | `array`       | Any errors encountered, as strings.
+| `failures`            | `array`       | Any errors encountered, as [Failure](docs:models/failure) models. Use `getFailures()` to read them.
 | `rates`               | `array`       | A collection of [Rate](docs:models/rate) models.

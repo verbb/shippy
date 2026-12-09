@@ -71,7 +71,7 @@ public function setApiKey(?string $apiKey): WakandaPost
 
 public function getHttpClient(): HttpClient
 {
-    return new HttpClient([
+    return $this->createHttpClient([
         'base_uri' => 'https://wakandapost.wk/api/v2/',
         'headers' => [
             'API-KEY' => $this->getApiKey(),
@@ -81,6 +81,8 @@ public function getHttpClient(): HttpClient
 ```
 
 Here, we've created an `apiKey` property and appropriate getter/setters methods. Our `getHttpClient` returns a [HttpClient](docs:models/http-client) ready to go.
+
+Create every client with `createHttpClient()` rather than `new HttpClient()`, including any you use to fetch access tokens or download labels. This sends the request through a handler supplied with `httpHandler`, which is how [tests and middleware](docs:models/http-client) reach your carrier.
 
 With this property, users of course carrier will be able to initialize the carrier like:
 
@@ -100,12 +102,26 @@ new WakandaPost()
 ```
 
 ### Adding Features
-Onto the good stuff! Let's add some features to our carrier. In our example, `Wakanda Post` supports fetching rates, checking tracking information and creating labels. If your carrier doesn't support a certain feature, it should be implemented with an `Exception`.
+Onto the good stuff! Let's add some features to our carrier. In our example, `Wakanda Post` supports fetching rates, checking tracking information and creating labels. If your carrier doesn't support a certain feature, it should be implemented with an `Exception`, and the matching `supportsRates()`, `supportsTrackingStatus()` or `supportsLabels()` method should return `false`.
 
 ```php
+public static function supportsLabels(): bool
+{
+    return false;
+}
+
 public function getLabels(Shipment $shipment, Rate $rate, array $options = []): ?LabelResponse
 {
      throw new Exception('Not implemented.');
+}
+```
+
+If a feature depends on how the carrier is configured, such as labels needing a separate account, override `canFetchRates()`, `canFetchTrackingStatus()` or `canCreateLabels()` instead. These are checked on the configured carrier, so they can look at its settings.
+
+```php
+public function canCreateLabels(): bool
+{
+    return (bool)$this->getLabelAccountId();
 }
 ```
 
@@ -189,6 +205,38 @@ Next is creating a [Request](docs:models/request) model, which represents the HT
 With that `Request`, we call `fetchRates()` and in a callback, we receive a `Response` model containing the raw response from the carrier API. It's the job of this callback to parse the string response from the API into an array. We happen to know `Wakanda Post` fortunately uses JSON, so we can call `$response->json()` as a shortcut for `Json::decode($response->getContent())`. Now our `$data` variable is an array of whatever was sent back from the API.
 
 We can defensively loop through some returned data, creating [Rate](docs:models/rate) models to be returned as a [RateResponse](docs:models/rate-response).
+
+### Reporting Errors
+Shippy reports connection errors, HTTP error statuses and responses that can't be parsed for you, as [Failure](docs:models/failure) models. When the carrier explains a problem in its response, add the explanation to `__errors` in your callback, and Shippy will report it as a `carrier` failure.
+
+```php
+$data = $this->fetchRates($request, function(Response $response) {
+    $json = $response->json();
+
+    foreach (Arr::get($json, 'errors', []) as $error) {
+        $json['__errors'][] = Arr::get($error, 'message');
+    }
+
+    return $json;
+});
+```
+
+To include the carrier's own error code, add a failure to `__failures` as well, using `createFailure()`.
+
+```php
+use verbb\shippy\models\Failure;
+
+foreach (Arr::get($json, 'errors', []) as $error) {
+    $failure = $this->createFailure(Failure::OPERATION_RATES, [
+        'category' => Failure::CATEGORY_CARRIER,
+        'code' => Arr::get($error, 'code'),
+        'message' => Arr::get($error, 'message'),
+    ]);
+
+    $json['__errors'][] = (string)$failure;
+    $json['__failures'][] = $failure;
+}
+```
 
 ### Tracking Status
 In order to fetch tracking status, we'll do the following:

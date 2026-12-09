@@ -109,6 +109,6 @@ verbb\shippy\models\TrackingResponse Object
 )
 ```
 
-The [TrackingResponse](docs:models/tracking-response) model contains the `rates` we're after, the raw `response` from the carrier's API (if we need it) and any `errors` encountered.
+The [TrackingResponse](docs:models/tracking-response) model contains the `rates` we're after, the raw `response` from the carrier's API (if we need it) and any `errors` encountered. Use `getFailures()` to read those errors as [Failure](docs:models/failure) models, which say what kind of problem occurred.
 
 Looping through `tracking` is a collection of [Tracking](docs:models/tracking) models with the status and details. [TrackingDetail](docs:models/tracking-detail) models represent the events or stages in the journey of a shipment, if available.

@@ -150,3 +150,39 @@ verbb\shippy\models\RateResponse Object
 The [RateResponse](docs:models/rate-response) model contains the `rates` we're after, the raw `response` from the carrier's API (if we need it) and any `errors` encountered.
 
 Looping through `rates` is a collection of [Rate](docs:models/rate) models with the service name, code, delivery information and the all-important `rate` cost. These are normalised into a consistent object so you can better deal with them in your code.
+
+## Handling Errors
+When a carrier can't return rates, the [RateResponse](docs:models/rate-response) still returns rates from the other carriers, and describes the problem in its `errors`. For a shipment with several carriers, `errors` is grouped by each carrier's handle.
+
+To tell problems apart, use `getFailures()`. It returns a [Failure](docs:models/failure) model for each problem, with its category, the carrier and operation it came from, the HTTP status code and the original exception.
+
+```php
+use verbb\shippy\models\Failure;
+
+foreach ($rateResponse->getFailures() as $failure) {
+    if ($failure->getCategory() === Failure::CATEGORY_AUTHENTICATION) {
+        // Ask for the carrier's credentials to be checked
+    }
+
+    echo $failure->getCarrier() . ': ' . $failure->getMessage();
+}
+```
+
+## Multiple Accounts for a Carrier
+Results are grouped by each carrier's handle, which defaults to the carrier's class name, such as `UPS`. To fetch rates from more than one account with the same carrier, give each one its own `handle` so their results stay separate.
+
+```php
+$shipment->addCarrier(new UPS([
+    'handle' => 'upsRetail',
+    'clientId' => '•••••••••••••••••••••••••••••••••••',
+    'clientSecret' => '•••••••••••••••••••••••••••••••••••',
+    'accountNumber' => '••••••',
+]));
+
+$shipment->addCarrier(new UPS([
+    'handle' => 'upsContract',
+    'clientId' => '•••••••••••••••••••••••••••••••••••',
+    'clientSecret' => '•••••••••••••••••••••••••••••••••••',
+    'accountNumber' => '••••••',
+]));
+```
