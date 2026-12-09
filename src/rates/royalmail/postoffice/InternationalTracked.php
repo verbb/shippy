@@ -103,8 +103,30 @@ class InternationalTracked extends RoyalMailRates
                     1500 => [1565, 1690, 1940, 3590, 3565, 3365],
                     2000 => [1635, 1845, 2095, 3690, 3760, 3365],
                 ],
+                self::MEDIUM_PARCEL => [
+                    1000 => [1750, 2030, 2410, 3370, 4080, 3010],
+                    2000 => [1750, 2150, 3230, 3970, 5160, 3920],
+                    3000 => [1790, 2540, 3860, 4470, 5700, 3920],
+                    4000 => [1790, 3950, 4850, 5280, 6310, 4930],
+                    5000 => [2080, 5260, 5680, 6280, 6980, 5640],
+                    7500 => [2400, 6290, 7880, 8180, 9320, 7590],
+                    10000 => [2690, 6840, 10000, 11460, 12740, 9420],
+                    15000 => [3620, 7980, 11600, 13940, 17860, 13650],
+                    20000 => [4170, 8715, 12560, 18080, 22820, 16370],
+                ],
             ],
         ];
+
+        // International Tracked Heavier only goes up to 10kg for these destinations
+        if (in_array($countryCode, ['KY', 'CU', 'GM'])) {
+            foreach ($bands as &$band) {
+                if (isset($band[self::MEDIUM_PARCEL])) {
+                    $band[self::MEDIUM_PARCEL] = array_filter($band[self::MEDIUM_PARCEL], fn($weight) => $weight <= 10000, ARRAY_FILTER_USE_KEY);
+                }
+            }
+
+            unset($band);
+        }
 
         return self::addInternationalTrackedCover(self::getInternationalBoxPricing($bands, $countryCode));
     }

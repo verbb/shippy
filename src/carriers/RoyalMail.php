@@ -41,7 +41,7 @@ class RoyalMail extends AbstractCarrier
     {
         return [Label::FORMAT_PDF];
     }
-    
+
     public static function getTrackingUrl(string $trackingNumber): ?string
     {
         return "https://www.royalmail.com/portal/rm/track?trackNumber={$trackingNumber}";
@@ -68,6 +68,8 @@ class RoyalMail extends AbstractCarrier
 
             'tracked-24' => 'Royal Mail Tracked 24',
             'tracked-48' => 'Royal Mail Tracked 48',
+            'tracked-24-signature' => 'Royal Mail Tracked 24 with Signature',
+            'tracked-48-signature' => 'Royal Mail Tracked 48 with Signature',
 
             // International
             'international-standard' => 'Royal Mail International Standard',
@@ -76,11 +78,11 @@ class RoyalMail extends AbstractCarrier
             'international-signed' => 'Royal Mail International Signed',
             'international-economy' => 'Royal Mail International Economy',
 
-            'parcelforce-europriority' => 'Parcelforce Worldwide Euro Priority',
+            'parcelforce-europriority' => 'Parcelforce Worldwide Global Priority Europe',
             'parcelforce-irelandexpress' => 'Parcelforce Worldwide Ireland Express',
             'parcelforce-globaleconomy' => 'Parcelforce Worldwide Global Economy',
             'parcelforce-globalexpress' => 'Parcelforce Worldwide Global Express',
-            'parcelforce-globalpriority' => 'Parcelforce Worldwide Global Priority',
+            'parcelforce-globalpriority' => 'Parcelforce Worldwide Global Priority Rest of World',
             'parcelforce-globalvalue' => 'Parcelforce Worldwide Global Value',
         ];
     }
@@ -110,6 +112,7 @@ class RoyalMail extends AbstractCarrier
     public function setClientId(?string $clientId): RoyalMail
     {
         $this->clientId = $clientId;
+
         return $this;
     }
 
@@ -121,6 +124,7 @@ class RoyalMail extends AbstractCarrier
     public function setClientSecret(?string $clientSecret): RoyalMail
     {
         $this->clientSecret = $clientSecret;
+
         return $this;
     }
 
@@ -132,6 +136,7 @@ class RoyalMail extends AbstractCarrier
     public function setRatesType(?string $ratesType): RoyalMail
     {
         $this->ratesType = $ratesType;
+
         return $this;
     }
 
@@ -143,6 +148,7 @@ class RoyalMail extends AbstractCarrier
     public function setClickAndDropApiKey(?string $clickAndDropApiKey): RoyalMail
     {
         $this->clickAndDropApiKey = $clickAndDropApiKey;
+
         return $this;
     }
 
@@ -154,6 +160,7 @@ class RoyalMail extends AbstractCarrier
     public function setAcceptTerms(bool $acceptTerms): RoyalMail
     {
         $this->acceptTerms = $acceptTerms;
+
         return $this;
     }
 
@@ -165,6 +172,7 @@ class RoyalMail extends AbstractCarrier
     public function setCheckCompensation(bool $checkCompensation): RoyalMail
     {
         $this->checkCompensation = $checkCompensation;
+
         return $this;
     }
 
@@ -176,6 +184,7 @@ class RoyalMail extends AbstractCarrier
     public function setIncludeVat(bool $includeVat): RoyalMail
     {
         $this->includeVat = $includeVat;
+
         return $this;
     }
 
@@ -187,6 +196,7 @@ class RoyalMail extends AbstractCarrier
     public function setUseClickAndDropLabels(bool $useClickAndDropLabels): RoyalMail
     {
         $this->useClickAndDropLabels = $useClickAndDropLabels;
+
         return $this;
     }
 

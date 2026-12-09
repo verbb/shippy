@@ -55,7 +55,7 @@ class ParcelforceExpress48 extends RoyalMailRates
             ],
         ];
 
-        $boxPricing = self::getBoxPricing($boxes, $bands);
+        $boxPricing = self::addParcelforceUkCover(self::getBoxPricing($boxes, $bands));
 
         foreach ($boxPricing as $key => $box) {
             // 20% VAT

@@ -44,9 +44,9 @@ class RoyalMailRates extends StaticRates
 
     protected static array $worldZone3 = ['US'];
 
-    protected static array $farEast = ['CN', 'HK', 'MO', 'JP', 'MN', 'KP', 'KR', 'TW', 'BN', 'KH', 'TL', 'ID', 'LA', 'MY', 'MM', 'PH', 'SG', 'TH', 'VN', 'RU'];
+    protected static array $farEast = ['CN', 'HK', 'MO', 'JP', 'MN', 'KP', 'KR', 'TW', 'BN', 'KH', 'TL', 'ID', 'LA', 'MY', 'MM', 'SG', 'TH', 'VN', 'RU'];
 
-    protected static array $australasia = ['AU', 'PF', 'NU', 'TO', 'CX', 'KI', 'PG', 'TV', 'CC', 'NR', 'PN', 'VU', 'CK', 'NC', 'SB', 'WF', 'FJ', 'NZ', 'TK', 'WS'];
+    protected static array $australasia = ['AU', 'PF', 'NU', 'TO', 'CX', 'KI', 'PG', 'TV', 'CC', 'NR', 'PN', 'VU', 'CK', 'NC', 'SB', 'WF', 'NZ', 'TK', 'WS', 'AS'];
 
     protected static array $europeNonEu = ['AL', 'AD', 'AM', 'AZ', 'BY', 'BA', 'GE', 'IS', 'LI', 'MD', 'MC', 'ME', 'MK', 'NO', 'RU', 'SM', 'RS', 'CH', 'TR', 'UA', 'GB', 'VA',];
 
@@ -340,6 +340,35 @@ class RoyalMailRates extends StaticRates
         return $boxPricing;
     }
 
+    protected static function addParcelforceUkCover(array $boxPricing): array
+    {
+        if (!self::$shipment || !self::isRateYearFrom('2026')) {
+            return $boxPricing;
+        }
+
+        $totalValue = 0;
+
+        foreach (self::$shipment->getPackages() as $package) {
+            $totalValue += (float)$package->getPrice();
+        }
+
+        // Cover is only available up to £2,500, like Parcelforce's international services
+        if ($totalValue > 2500) {
+            return [];
+        }
+
+        // £150 cover is included, and more is bought in bands
+        $cost = self::getAdditionalCompensationCost($totalValue, 150);
+
+        foreach ($boxPricing as &$box) {
+            $box['price'] += $cost;
+        }
+
+        unset($box);
+
+        return $boxPricing;
+    }
+
     protected static function getInternationalTrackedBoxPricing(array $bands, string $countryCode, int $maxCompensation = 0): array
     {
         $boxes = self::$internationalDefaultBox;
@@ -422,8 +451,8 @@ class RoyalMailRates extends StaticRates
         // Get the pricing as applicable
         $pricingBand = self::getValueForYear($bands);
 
-        // Get the pricing band for the zone
-        $pricing = $pricingBand[$zone] ?? [];
+        // Get the pricing band for the country if it's priced separately, or its zone
+        $pricing = $pricingBand[$countryCode] ?? $pricingBand[$zone] ?? [];
 
         if (!$pricing) {
             return [];
@@ -452,11 +481,7 @@ class RoyalMailRates extends StaticRates
                 // Additional compensation cost.
                 $price += self::getAdditionalCompensationCost($totalValuedItems, $maximumInclusiveCompensation);
 
-                // Rate includes VAT.
-                if (!self::$includeVat) {
-                    $price /= 1.2;
-                }
-
+                // International prices are zero-rated for VAT, so there's no VAT to remove
                 // There are no boxes, so make some large-ish ones. It's weight-based
                 $key = 'Weighted-Box-' . $maxWeight;
 

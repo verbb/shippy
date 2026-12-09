@@ -29,7 +29,7 @@ class ParcelforceExpressAm extends RoyalMailRates
                 ],
             ],
             '2025-10' => [
-                'packet-150' => [
+                'packet-200' => [
                     5000 => 1570,
                     10000 => 1895,
                     20000 => 2275,
@@ -37,7 +37,7 @@ class ParcelforceExpressAm extends RoyalMailRates
                 ],
             ],
             '2026' => [
-                'packet-150' => [
+                'packet-200' => [
                     5000 => 1835,
                     10000 => 2150,
                     20000 => 2515,
@@ -55,7 +55,7 @@ class ParcelforceExpressAm extends RoyalMailRates
             ],
         ];
 
-        $boxPricing = self::getBoxPricing($boxes, $bands);
+        $boxPricing = self::addParcelforceUkCover(self::getBoxPricing($boxes, $bands));
 
         foreach ($boxPricing as $key => $box) {
             // 20% VAT

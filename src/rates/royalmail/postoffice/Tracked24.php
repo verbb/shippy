@@ -178,6 +178,15 @@ class Tracked24 extends RoyalMailRates
             ],
         ];
 
-        return self::getBoxPricing($boxes, $bands, 75);
+        $boxPricing = self::getBoxPricing($boxes, $bands, 75);
+
+        foreach ($boxPricing as $key => $box) {
+            // 20% VAT
+            if (!self::$includeVat) {
+                $boxPricing[$key]['price'] = $box['price'] / 1.2;
+            }
+        }
+
+        return $boxPricing;
     }
 }
