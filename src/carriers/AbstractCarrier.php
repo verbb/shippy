@@ -8,6 +8,7 @@ use verbb\shippy\events\TrackingEvent;
 use verbb\shippy\exceptions\InvalidRequestException;
 use verbb\shippy\exceptions\UnsupportedLabelFormatException;
 use verbb\shippy\helpers\Json;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
@@ -367,151 +368,27 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         return new HttpClient($config);
     }
 
+    protected function createFailure(string $operation, array $config = []): Failure
+    {
+        return new Failure(array_replace([
+            'carrier' => $this->getHandle(),
+            'operation' => $operation,
+        ], $config));
+    }
+
     protected function fetchRates(Request $request, callable $callback): array
     {
-        try {
-            // Allow carriers to modify the request before it's sent
-            $this->beforeFetchRates($request);
-
-            Shippy::debug('{name} Rate Request [{method}]: {endpoint}: {payload}', [
-                'name' => static::getName(),
-                'method' => $request->getMethod(),
-                'endpoint' => $request->getEndpoint(),
-                'payload' => Json::encode($request->getPayload()),
-            ]);
-
-            // Perform the actual request to fetch the data from the carrier
-            $response = $this->request($request);
-
-            $httpClient = $request->getHttpClient();
-            $baseUri = $httpClient ? (string)$httpClient->getConfig('base_uri') : '';
-
-            if ($baseUri) {
-                Shippy::debug('{name} Rate Request URI: {baseUri}{endpoint}', [
-                    'name' => static::getName(),
-                    'baseUri' => $baseUri,
-                    'endpoint' => $request->getEndpoint(),
-                ]);
-            }
-
-            // Allow carriers to define processing of the raw data from the carrier (JSON, XML, etc).
-            // It should always return an array transforming the raw data
-            $data = $callback($response);
-
-            // If there's been any Guzzle-level errors, inject those into the data as a "private" key
-            if ($response->getErrorMessage()) {
-                $data['__errors'][] = "{$response->getStatusCode()} {$response->getErrorMessage()}";
-            }
-
-            // Allow carriers to modify the data after it's been processed
-            $this->afterFetchRates($data);
-
-            Shippy::debug('{name} Rate Response: {response}', [
-                'name' => static::getName(),
-                'response' => $response->getContent(),
-            ]);
-
-            return $data;
-        } catch (Throwable $exception) {
-            Shippy::error('{name} Rate Request Error: “{message}” {file}:{line}', [
-                'name' => static::getName(),
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
-            ]);
-
-            return ['__errors' => [$exception->getMessage()]];
-        }
+        return $this->_fetch(Failure::OPERATION_RATES, $request, $callback);
     }
 
     protected function fetchTracking(Request $request, callable $callback): array
     {
-        try {
-            // Allow carriers to modify the request before it's sent
-            $this->beforeFetchTracking($request);
-
-            Shippy::debug('{name} Tracking Request: {endpoint}: {payload}', [
-                'name' => static::getName(),
-                'endpoint' => $request->getEndpoint(),
-                'payload' => Json::encode($request->getPayload()),
-            ]);
-
-            // Perform the actual request to fetch the data from the carrier
-            $response = $this->request($request);
-
-            // Allow carriers to define processing of the raw data from the carrier (JSON, XML, etc).
-            // It should always return an array transforming the raw data
-            $data = $callback($response);
-
-            // If there's been any Guzzle-level errors, inject those into the data as a "private" key
-            if ($response->getErrorMessage()) {
-                $data['__errors'][] = "{$response->getStatusCode()} {$response->getErrorMessage()}";
-            }
-
-            // Allow carriers to modify the data after it's been processed
-            $this->afterFetchTracking($data);
-
-            Shippy::debug('{name} Tracking Response: {response}', [
-                'name' => static::getName(),
-                'response' => $response->getContent(),
-            ]);
-
-            return $data;
-        } catch (Throwable $exception) {
-            Shippy::error('{name} Tracking Request Error: “{message}” {file}:{line}', [
-                'name' => static::getName(),
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
-            ]);
-
-            return ['__errors' => [$exception->getMessage()]];
-        }
+        return $this->_fetch(Failure::OPERATION_TRACKING, $request, $callback);
     }
 
     protected function fetchLabels(Request $request, callable $callback): array
     {
-        try {
-            // Allow carriers to modify the request before it's sent
-            $this->beforeFetchLabels($request);
-
-            Shippy::debug('{name} Labels Request: {endpoint}: {payload}', [
-                'name' => static::getName(),
-                'endpoint' => $request->getEndpoint(),
-                'payload' => Json::encode($request->getPayload()),
-            ]);
-
-            // Perform the actual request to fetch the data from the carrier
-            $response = $this->request($request);
-
-            // Allow carriers to define processing of the raw data from the carrier (JSON, XML, etc).
-            // It should always return an array transforming the raw data
-            $data = $callback($response);
-
-            // If there's been any Guzzle-level errors, inject those into the data as a "private" key
-            if ($response->getErrorMessage()) {
-                $data['__errors'][] = "{$response->getStatusCode()} {$response->getErrorMessage()}";
-            }
-
-            // Allow carriers to modify the data after it's been processed
-            $this->afterFetchLabels($data);
-
-            Shippy::debug('{name} Labels Response: {response}', [
-                'name' => static::getName(),
-                'response' => $response->getContent(),
-            ]);
-
-            return $data;
-        } catch (Throwable $exception) {
-            Shippy::error('{name} Labels Request Error: “{message}” {file}:{line}', [
-                'name' => static::getName(),
-                'message' => $exception->getMessage(),
-                'file' => $exception->getFile(),
-                'line' => $exception->getLine(),
-            ]);
-
-            return ['__errors' => [$exception->getMessage()]];
-        }
+        return $this->_fetch(Failure::OPERATION_LABELS, $request, $callback);
     }
 
     protected function request(Request $request): ?Response
@@ -524,7 +401,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             $response = $httpClient->request($request->getMethod(), $request->getEndpoint(), $request->getPayload());
 
             return new Response([
-                'statusCode' => 200,
+                'statusCode' => $response->getStatusCode(),
                 'response' => $response,
                 'content' => $response->getBody()->getContents(),
             ]);
@@ -560,5 +437,153 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         }
 
         return null;
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _fetch(string $operation, Request $request, callable $callback): array
+    {
+        $label = match ($operation) {
+            Failure::OPERATION_RATES => 'Rate',
+            Failure::OPERATION_TRACKING => 'Tracking',
+            default => 'Labels',
+        };
+
+        $parsing = false;
+        $response = null;
+
+        try {
+            // Allow carriers to modify the request before it's sent
+            match ($operation) {
+                Failure::OPERATION_RATES => $this->beforeFetchRates($request),
+                Failure::OPERATION_TRACKING => $this->beforeFetchTracking($request),
+                default => $this->beforeFetchLabels($request),
+            };
+
+            Shippy::debug('{name} {label} Request [{method}]: {endpoint}: {payload}', [
+                'name' => static::getName(),
+                'label' => $label,
+                'method' => $request->getMethod(),
+                'endpoint' => $request->getEndpoint(),
+                'payload' => Json::encode($request->getPayload()),
+            ]);
+
+            // Perform the actual request to fetch the data from the carrier
+            $response = $this->request($request);
+
+            $httpClient = $request->getHttpClient();
+            $baseUri = $httpClient ? (string)$httpClient->getConfig('base_uri') : '';
+
+            if ($baseUri) {
+                Shippy::debug('{name} {label} Request URI: {baseUri}{endpoint}', [
+                    'name' => static::getName(),
+                    'label' => $label,
+                    'baseUri' => $baseUri,
+                    'endpoint' => $request->getEndpoint(),
+                ]);
+            }
+
+            // Allow carriers to define processing of the raw data from the carrier (JSON, XML, etc).
+            // It should always return an array transforming the raw data
+            $parsing = true;
+            $data = $callback($response);
+            $parsing = false;
+
+            $data = is_array($data) ? $data : [];
+
+            $data = $this->_addResponseFailures($operation, $response, $data);
+
+            // Allow carriers to modify the data after it's been processed
+            match ($operation) {
+                Failure::OPERATION_RATES => $this->afterFetchRates($data),
+                Failure::OPERATION_TRACKING => $this->afterFetchTracking($data),
+                default => $this->afterFetchLabels($data),
+            };
+
+            Shippy::debug('{name} {label} Response: {response}', [
+                'name' => static::getName(),
+                'label' => $label,
+                'response' => $response->getContent(),
+            ]);
+
+            return $data;
+        } catch (Throwable $exception) {
+            Shippy::error('{name} {label} Request Error: “{message}” {file}:{line}', [
+                'name' => static::getName(),
+                'label' => $label,
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+
+            $failure = Failure::fromException($exception, [
+                'carrier' => $this->getHandle(),
+                'operation' => $operation,
+                'statusCode' => $response?->getResponse() ? $response->getStatusCode() : null,
+            ]);
+
+            // An exception while processing the carrier's response means it wasn't what was expected
+            if ($parsing) {
+                $failure->setCategory(Failure::CATEGORY_PARSE);
+            }
+
+            return [
+                '__errors' => [$exception->getMessage()],
+                '__failures' => [$failure],
+            ];
+        }
+    }
+
+    private function _addResponseFailures(string $operation, Response $response, array $data): array
+    {
+        $hasResponse = $response->getResponse() !== null;
+        $statusCode = $hasResponse ? $response->getStatusCode() : null;
+
+        // Errors the carrier reported in its response
+        $failures = Failure::reconcile($data['__failures'] ?? [], $data['__errors'] ?? [], [
+            'carrier' => $this->getHandle(),
+            'operation' => $operation,
+            'statusCode' => $statusCode,
+        ]);
+
+        $errors = $data['__errors'] ?? [];
+
+        if ($errorMessage = $response->getErrorMessage()) {
+            $category = match (true) {
+                !$hasResponse => Failure::CATEGORY_TRANSPORT,
+                in_array($statusCode, [401, 403], true) => Failure::CATEGORY_AUTHENTICATION,
+                default => Failure::CATEGORY_HTTP,
+            };
+
+            $failure = $this->createFailure($operation, [
+                'category' => $category,
+                'message' => $errorMessage,
+                'statusCode' => $statusCode,
+            ]);
+
+            // HTTP errors keep the "{status} {message}" string Shippy has always reported
+            $errors[] = (string)$failure;
+            $failures[] = $failure;
+        } else if ($parseError = $response->getParseError()) {
+            $errors[] = $parseError;
+
+            $failures[] = $this->createFailure($operation, [
+                'category' => Failure::CATEGORY_PARSE,
+                'message' => $parseError,
+                'statusCode' => $statusCode,
+            ]);
+        }
+
+        if ($errors) {
+            $data['__errors'] = $errors;
+        }
+
+        if ($failures) {
+            $data['__failures'] = $failures;
+        }
+
+        return $data;
     }
 }

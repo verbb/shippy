@@ -105,6 +105,7 @@ class Shipment extends Model
     {
         $response = [];
         $errors = [];
+        $failures = [];
         $rates = [];
 
         foreach ($this->getCarriers() as $carrier) {
@@ -156,6 +157,12 @@ class Shipment extends Model
                 } else {
                     $response[$handle] = $rateResponse->getResponse();
                 }
+
+                foreach ($rateResponse->getFailures() as $failure) {
+                    $failures[] = $failure
+                        ->setCarrier($failure->getCarrier() ?? $handle)
+                        ->setOperation($failure->getOperation() ?? Failure::OPERATION_RATES);
+                }
             } catch (Throwable $exception) {
                 Shippy::error('{name} Rates Error: “{message}” {file}:{line}', [
                     'name' => $carrier::getName(),
@@ -165,6 +172,11 @@ class Shipment extends Model
                 ]);
 
                 $errors[$handle] = [$exception->getMessage()];
+
+                $failures[] = Failure::fromException($exception, [
+                    'carrier' => $handle,
+                    'operation' => Failure::OPERATION_RATES,
+                ]);
             }
         }
 
@@ -179,6 +191,7 @@ class Shipment extends Model
         return new RateResponse([
             'response' => $response,
             'errors' => $errors,
+            'failures' => $failures,
             'rates' => $rates,
         ]);
     }
@@ -203,8 +216,21 @@ class Shipment extends Model
             if (!$labelResponse) {
                 return new LabelResponse([
                     'errors' => ['No label response returned.'],
+                    'failures' => [
+                        new Failure([
+                            'category' => Failure::CATEGORY_UNKNOWN,
+                            'message' => 'No label response returned.',
+                            'carrier' => $this->_getCarrierHandle($carrier),
+                            'operation' => Failure::OPERATION_LABELS,
+                        ]),
+                    ],
                 ]);
             }
+
+            // Errors the carrier added after its request still need to say where they came from
+            $labelResponse->setFailures(array_map(fn(Failure $failure) => $failure
+                ->setCarrier($failure->getCarrier() ?? $this->_getCarrierHandle($carrier))
+                ->setOperation($failure->getOperation() ?? Failure::OPERATION_LABELS), $labelResponse->getFailures()));
 
             if (!$labelResponse->getLabels()) {
                 Shippy::debug('{name} Labels: No labels available.', [
@@ -223,6 +249,12 @@ class Shipment extends Model
 
             return new LabelResponse([
                 'errors' => [$exception->getMessage()],
+                'failures' => [
+                    Failure::fromException($exception, [
+                        'carrier' => $this->_getCarrierHandle($carrier),
+                        'operation' => Failure::OPERATION_LABELS,
+                    ]),
+                ],
             ]);
         }
     }

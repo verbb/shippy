@@ -1,8 +1,11 @@
 <?php
 namespace verbb\shippy\models;
 
+use verbb\shippy\Shippy;
 use verbb\shippy\helpers\Json;
 use verbb\shippy\helpers\Xml;
+
+use Throwable;
 
 class Response extends Model
 {
@@ -13,6 +16,7 @@ class Response extends Model
     protected mixed $response = null;
     protected ?int $statusCode = null;
     protected ?string $errorMessage = null;
+    protected ?string $parseError = null;
 
 
     // Public Methods
@@ -62,13 +66,59 @@ class Response extends Model
         return $this;
     }
 
+    public function getParseError(): ?string
+    {
+        return $this->parseError;
+    }
+
+    public function setParseError(?string $parseError): Response
+    {
+        $this->parseError = $parseError;
+        return $this;
+    }
+
     public function json(): array
     {
-        return Json::decode($this->content);
+        return $this->_decode('JSON', fn() => Json::getJsonEncoder()->decode($this->content, 'json'));
     }
 
     public function xml(): array
     {
-        return Xml::decode($this->content);
+        return $this->_decode('XML', fn() => Xml::getXmlEncoder()->decode($this->content, 'xml'));
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function _decode(string $format, callable $decoder): array
+    {
+        // An empty body isn't malformed, there's just nothing to parse
+        if (trim($this->content) === '') {
+            return [];
+        }
+
+        try {
+            $data = $decoder();
+        } catch (Throwable $exception) {
+            $this->parseError = "Unable to parse the {$format} response: {$exception->getMessage()}";
+
+            Shippy::error('{format} Decode Error: “{message}” {file}:{line}', [
+                'format' => $format,
+                'message' => $exception->getMessage(),
+                'file' => $exception->getFile(),
+                'line' => $exception->getLine(),
+            ]);
+
+            return [];
+        }
+
+        if (!is_array($data)) {
+            $this->parseError = "Unable to parse the {$format} response: expected an object or list.";
+
+            return [];
+        }
+
+        return $data;
     }
 }
