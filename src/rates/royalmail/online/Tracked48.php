@@ -113,6 +113,30 @@ class Tracked48 extends RoyalMailRates
                     20000 => 1185,
                 ],
             ],
+            '2026-10' => [
+                self::LARGE_LETTER => [
+                    1000 => 290,
+                ],
+                self::SMALL_PARCEL_WIDE => [
+                    2000 => 375,
+                ],
+                self::SMALL_PARCEL_DEEP => [
+                    2000 => 375,
+                ],
+                self::SMALL_PARCEL_BIGGER => [
+                    2000 => 375,
+                ],
+                self::MEDIUM_PARCEL => [
+                    2000 => 570,
+                    10000 => 755,
+                    20000 => 1225,
+                ],
+                self::TUBE => [
+                    2000 => 570,
+                    10000 => 755,
+                    20000 => 1225,
+                ],
+            ],
         ];
 
         $boxes = [

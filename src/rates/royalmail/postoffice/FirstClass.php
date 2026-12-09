@@ -113,6 +113,31 @@ class FirstClass extends RoyalMailRates
                     20000 => 1545,
                 ],
             ],
+            '2026-10' => [
+                self::LETTER => [
+                    100 => 180,
+                ],
+                self::LARGE_LETTER => [
+                    100 => 330,
+                    250 => 360,
+                    500 => 360,
+                    750 => 360,
+                ],
+                self::SMALL_PARCEL_WIDE => [
+                    2000 => 590,
+                ],
+                self::SMALL_PARCEL_DEEP => [
+                    2000 => 590,
+                ],
+                self::SMALL_PARCEL_BIGGER => [
+                    2000 => 590,
+                ],
+                self::MEDIUM_PARCEL => [
+                    2000 => 870,
+                    10000 => 1090,
+                    20000 => 1690,
+                ],
+            ],
         ];
 
         $boxes = [

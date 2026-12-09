@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Add Royal Mail static rates for the October 2026 price changes.
+
+### Changed
+- Royal Mail online International Tracked rates now include medium parcels up to 20kg, and International Tracked & Signed now only covers letters and large letters, matching Royal Mail's current services.
+
+### Fixed
+- Fix Royal Mail Signed For rates adding the Signed For fee twice since the October 2025 rates.
+- Fix Royal Mail online International Tracked and International Tracked & Signed rates using the wrong zone's prices, and use Royal Mail's country-specific prices where they apply.
+- Fix incorrect April 2026 Royal Mail Post Office rates for 2nd Class, 2nd Class Signed For, Special Delivery, International Standard, International Economy and International Tracked & Signed.
+- Fix Royal Mail always using the newest rate table, even before its prices took effect.
+
 ## 1.2.26 - 2026-11-24
 
 ### Changed

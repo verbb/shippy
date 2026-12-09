@@ -5,7 +5,7 @@ Shippy provides the following feature support for Royal Mail.
 - Tracking
 - Labels (via [Click & Drop](https://www.royalmail.com/business/shipping/click-and-drop))
 
-Royal Mail do not offer live rates via their API. Prices are calculated from built-in Royal Mail price tables (currently through April 2026).
+Royal Mail do not offer live rates via their API. Prices are calculated from built-in Royal Mail price tables (currently through October 2026).
 
 ## API Credentials
 To use Royal Mail tracking, you'll need to connect to their developer API.

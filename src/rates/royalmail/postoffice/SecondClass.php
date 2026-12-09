@@ -103,18 +103,43 @@ class SecondClass extends RoyalMailRates
                     750 => 270,
                 ],
                 self::SMALL_PARCEL_WIDE => [
-                    2000 => 395,
+                    2000 => 425,
                 ],
                 self::SMALL_PARCEL_DEEP => [
-                    2000 => 395,
+                    2000 => 425,
                 ],
                 self::SMALL_PARCEL_BIGGER => [
-                    2000 => 395,
+                    2000 => 425,
                 ],
                 self::MEDIUM_PARCEL => [
-                    2000 => 625,
-                    10000 => 805,
-                    20000 => 1245,
+                    2000 => 695,
+                    10000 => 875,
+                    20000 => 1315,
+                ],
+            ],
+            '2026-10' => [
+                self::LETTER => [
+                    100 => 91,
+                ],
+                self::LARGE_LETTER => [
+                    100 => 155,
+                    250 => 190,
+                    500 => 240,
+                    750 => 270,
+                ],
+                self::SMALL_PARCEL_WIDE => [
+                    2000 => 460,
+                ],
+                self::SMALL_PARCEL_DEEP => [
+                    2000 => 460,
+                ],
+                self::SMALL_PARCEL_BIGGER => [
+                    2000 => 460,
+                ],
+                self::MEDIUM_PARCEL => [
+                    2000 => 750,
+                    10000 => 950,
+                    20000 => 1420,
                 ],
             ],
         ];

@@ -61,6 +61,7 @@ class RoyalMailRates extends StaticRates
         '2025' => '2025-04-07',
         '2025-10' => '2025-10-06',
         '2026' => '2026-04-07',
+        '2026-10' => '2026-10-05',
     ];
 
     protected static array $internationalDefaultBox = [
@@ -156,17 +157,17 @@ class RoyalMailRates extends StaticRates
     {
         if ($countryCode === 'GB') {
             return 'UK';
-        } else if (in_array($countryCode, self::$europeZone1)) {
+        } elseif (in_array($countryCode, self::$europeZone1)) {
             return 'EUR_1';
-        } else if (in_array($countryCode, self::$europeZone2)) {
+        } elseif (in_array($countryCode, self::$europeZone2)) {
             return 'EUR_2';
-        } else if (in_array($countryCode, self::$europeZone3)) {
+        } elseif (in_array($countryCode, self::$europeZone3)) {
             return 'EUR_3';
-        } else if (in_array($countryCode, self::$euro)) {
+        } elseif (in_array($countryCode, self::$euro)) {
             return 'EU';
-        } else if (in_array($countryCode, self::$worldZone2)) {
+        } elseif (in_array($countryCode, self::$worldZone2)) {
             return '2';
-        } else if (in_array($countryCode, self::$worldZone3)) {
+        } elseif (in_array($countryCode, self::$worldZone3)) {
             return '3';
         }
 
@@ -177,23 +178,23 @@ class RoyalMailRates extends StaticRates
     {
         if (in_array($countryCode, ['JE', 'GG', 'IM'])) {
             return '4';
-        } else if ('IE' === $countryCode) {
+        } elseif ('IE' === $countryCode) {
             return '5';
-        } else if (in_array($countryCode, ['BE', 'NL', 'LU'])) {
+        } elseif (in_array($countryCode, ['BE', 'NL', 'LU'])) {
             return '6';
-        } else if (in_array($countryCode, ['FR', 'DE', 'DK'])) {
+        } elseif (in_array($countryCode, ['FR', 'DE', 'DK'])) {
             return '7';
-        } else if (in_array($countryCode, ['IT', 'ES', 'PT', 'GR'])) {
+        } elseif (in_array($countryCode, ['IT', 'ES', 'PT', 'GR'])) {
             return '8';
-        } else if (in_array($countryCode, self::$euro)) {
+        } elseif (in_array($countryCode, self::$euro)) {
             return '9';
-        } else if (in_array($countryCode, self::$europeNonEu)) {
+        } elseif (in_array($countryCode, self::$europeNonEu)) {
             return '9_NON_EU';
-        } else if (in_array($countryCode, ['US', 'CA'])) {
+        } elseif (in_array($countryCode, ['US', 'CA'])) {
             return '10';
-        } else if (in_array($countryCode, self::$farEast)) {
+        } elseif (in_array($countryCode, self::$farEast)) {
             return '11';
-        } else if (in_array($countryCode, self::$australasia)) {
+        } elseif (in_array($countryCode, self::$australasia)) {
             return '11';
         }
 
@@ -206,7 +207,7 @@ class RoyalMailRates extends StaticRates
         $currentYear = key(array_slice(self::$rateYears, -1, 1, true));
 
         foreach (self::$rateYears as $year => $start) {
-            if (date('Y-m-d') > strtotime($start)) {
+            if (date('Y-m-d') >= $start) {
                 $currentYear = $year;
             }
         }
@@ -280,15 +281,15 @@ class RoyalMailRates extends StaticRates
         foreach ($boxPricing as $key => &$box) {
             if ($zone === 'EUR_1') {
                 $box['price'] = $box['price'][0];
-            } else if ($zone === 'EUR_2') {
+            } elseif ($zone === 'EUR_2') {
                 $box['price'] = $box['price'][1];
-            } else if ($zone === 'EUR_3' || $zone === 'EU') {
+            } elseif ($zone === 'EUR_3' || $zone === 'EU') {
                 $box['price'] = $box['price'][2];
-            } else if ($zone === '1') {
+            } elseif ($zone === '1') {
                 $box['price'] = $box['price'][3];
-            } else if ($zone === '2') {
+            } elseif ($zone === '2') {
                 $box['price'] = $box['price'][4];
-            } else if ($zone === '3') {
+            } elseif ($zone === '3') {
                 // Fallback to zone 1 for older prices.
                 $box['price'] = $box['price'][5] ?? $box['price'][3];
             } else {
@@ -308,39 +309,58 @@ class RoyalMailRates extends StaticRates
         $zone = self::getZone($countryCode);
 
         foreach ($boxPricing as $key => &$box) {
+            // A single price applies to every destination
+            if (!is_array($box['price'])) {
+                continue;
+            }
+
+            // Prices keyed by zone, with any separately priced countries overriding their zone
+            if (!array_key_exists(0, $box['price'])) {
+                $price = $box['price'][$countryCode] ?? $box['price'][$zone === 'EU' ? 'EUR_3' : $zone] ?? null;
+
+                if ($price === null) {
+                    unset($boxPricing[$key]);
+                } else {
+                    $box['price'] = $price;
+                }
+
+                continue;
+            }
+
+            // Older prices are positional arrays
             if ($zone === 'IE') {
                 $box['price'] = $box['price'][0];
-            } else if ($zone === 'FR') {
+            } elseif ($zone === 'FR') {
                 $box['price'] = $box['price'][1];
-            } else if ($zone === 'DE') {
+            } elseif ($zone === 'DE') {
                 $box['price'] = $box['price'][2];
-            } else if ($zone === 'ES') {
+            } elseif ($zone === 'ES') {
                 $box['price'] = $box['price'][3];
-            } else if ($zone === 'IT') {
+            } elseif ($zone === 'IT') {
                 $box['price'] = $box['price'][4];
-            } else if ($zone === 'CA') {
+            } elseif ($zone === 'CA') {
                 $box['price'] = $box['price'][5];
-            } else if ($zone === 'CN') {
+            } elseif ($zone === 'CN') {
                 $box['price'] = $box['price'][6];
-            } else if ($zone === 'JP') {
+            } elseif ($zone === 'JP') {
                 $box['price'] = $box['price'][7];
-            } else if ($zone === 'AU') {
+            } elseif ($zone === 'AU') {
                 $box['price'] = $box['price'][8];
-            } else if ($zone === 'NZ') {
+            } elseif ($zone === 'NZ') {
                 $box['price'] = $box['price'][9];
-            } else if ($zone === 'HK') {
+            } elseif ($zone === 'HK') {
                 $box['price'] = $box['price'][10];
-            } else if ($zone === 'EUR_1') {
+            } elseif ($zone === 'EUR_1') {
                 $box['price'] = $box['price'][11];
-            } else if ($zone === 'EUR_2') {
+            } elseif ($zone === 'EUR_2') {
                 $box['price'] = $box['price'][12];
-            } else if ($zone === 'EUR_3' || $zone === 'EU') {
+            } elseif ($zone === 'EUR_3' || $zone === 'EU') {
                 $box['price'] = $box['price'][13];
-            } else if ($zone === '1') {
+            } elseif ($zone === '1') {
                 $box['price'] = $box['price'][14];
-            } else if ($zone === '2') {
+            } elseif ($zone === '2') {
                 $box['price'] = $box['price'][15];
-            } else if ($zone === '3') {
+            } elseif ($zone === '3') {
                 // Fallback to zone 1 for older prices.
                 $box['price'] = $box['price'][16] ?? $box['price'][14];
             } else {

@@ -113,6 +113,31 @@ class FirstClassSigned extends RoyalMailRates
                     20000 => 1635,
                 ],
             ],
+            '2026-10' => [
+                self::LETTER => [
+                    100 => 380,
+                ],
+                self::LARGE_LETTER => [
+                    100 => 520,
+                    250 => 530,
+                    500 => 530,
+                    750 => 530,
+                ],
+                self::SMALL_PARCEL_WIDE => [
+                    2000 => 730,
+                ],
+                self::SMALL_PARCEL_DEEP => [
+                    2000 => 730,
+                ],
+                self::SMALL_PARCEL_BIGGER => [
+                    2000 => 730,
+                ],
+                self::MEDIUM_PARCEL => [
+                    2000 => 980,
+                    10000 => 1200,
+                    20000 => 1800,
+                ],
+            ],
         ];
 
         $boxes = [
@@ -162,12 +187,19 @@ class FirstClassSigned extends RoyalMailRates
 
         $boxPricing = self::getBoxPricing($boxes, $bands, 50);
 
+        // Tables before October 2025 hold the standard price, so add the Signed For fee. Later tables hold the full Signed For price.
         $signedForCost = self::getValueForYear([
             '2024' => 170,
+            '2024-10' => 170,
+            '2025' => 170,
+            '2025-10' => 0,
         ]);
 
         $signedForPackageCost = self::getValueForYear([
             '2024' => 140,
+            '2024-10' => 140,
+            '2025' => 140,
+            '2025-10' => 0,
         ]);
 
         foreach ($boxPricing as $key => &$box) {

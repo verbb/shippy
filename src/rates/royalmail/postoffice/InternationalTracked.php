@@ -94,9 +94,6 @@ class InternationalTracked extends RoyalMailRates
                 ],
             ],
             '2026' => [
-                self::LETTER => [
-                    100 => [810, 810, 810, 810, 810, 810],
-                ],
                 self::LARGE_LETTER => [
                     100 => [995, 995, 995, 1190, 1195, 1125],
                     250 => [1075, 1075, 1075, 1355, 1490, 1385],
