@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.1 - 2026-12-10
 
 ### Fixed
 - Fix Royal Mail, PostNL and Colissimo returning no rates when BoxPacker 4 is installed.
