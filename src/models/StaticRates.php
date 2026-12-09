@@ -74,9 +74,12 @@ class StaticRates
                 $volumePacker = new VolumePacker($box, $items);
                 $packedBox = $volumePacker->pack();
 
-                if ($packedBox->getItems()->count()) {
+                // BoxPacker 4 replaced `getItems()` and `getBox()` with public properties
+                $packedItems = method_exists($packedBox, 'getItems') ? $packedBox->getItems() : $packedBox->items;
+
+                if ($packedItems->count()) {
                     // Accumulate the price of each box from the carrier to handle multiple packages.
-                    $rate += $packedBox->getBox()->getPrice();
+                    $rate += $box->getPrice();
                     $packed = true;
 
                     // Quit looking through boxes that are suitable, we've got one.
