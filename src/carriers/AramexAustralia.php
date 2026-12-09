@@ -196,15 +196,21 @@ class AramexAustralia extends AbstractCarrier
                 return ['label' => base64_encode($response->getContent())];
             });
 
-            $labels[] = new Label([
-                'carrier' => $this,
-                'response' => $data,
-                'rate' => $rate,
-                'trackingNumber' => Arr::get($data, 'data.items.0.label'),
-                'labelId' => $consignmentId,
-                'labelData' => Arr::get($labelData, 'label', ''),
-                'labelMime' => 'application/pdf',
-            ]);
+            // A failed download returns an error body, not a PDF
+            if ($labelErrors = Arr::get($labelData, '__errors')) {
+                $data['__errors'] = array_merge($data['__errors'] ?? [], $labelErrors);
+                $data['__failures'] = array_merge($data['__failures'] ?? [], Arr::get($labelData, '__failures', []));
+            } else {
+                $labels[] = new Label([
+                    'carrier' => $this,
+                    'response' => $data,
+                    'rate' => $rate,
+                    'trackingNumber' => Arr::get($data, 'data.items.0.label'),
+                    'labelId' => $consignmentId,
+                    'labelData' => Arr::get($labelData, 'label', ''),
+                    'labelMime' => 'application/pdf',
+                ]);
+            }
         }
 
         return new LabelResponse([

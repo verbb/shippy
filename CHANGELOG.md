@@ -26,6 +26,7 @@
 - Fix Australia Post label errors being lost when shipments couldn’t be created.
 - Fix Australia Post labels failing when a label isn’t ready to download.
 - Fix New Zealand Post labels failing because label downloads weren’t authorised.
+- Fix Aramex Australia and Aramex New Zealand returning error responses as PDF labels when a label download failed.
 
 ## 1.4.0 - 2026-12-09
 
