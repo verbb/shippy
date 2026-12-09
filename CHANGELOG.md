@@ -1,12 +1,24 @@
 # Changelog
 
-## 1.3.0 - 2026-12-09
+## Unreleased
 
 ### Added
 - Add structured failures to rate, tracking and label responses. `getFailures()` returns a `Failure` model for each error, with its category (configuration, transport, HTTP, authentication, parse or carrier), carrier, operation, HTTP status code and original exception ([#12](https://github.com/verbb/shippy/issues/12)).
 - Add the `httpHandler` carrier setting, to send every request a carrier makes through your own Guzzle handler, such as for middleware or testing.
 - Add `canFetchRates()`, `canFetchTrackingStatus()`, `canCreateLabels()` and `getAvailableLabelFormats()` to carriers, which take each carrier's settings into account. Royal Mail only reports labels when Click & Drop labels are turned on and an API key is set.
 - Add the `handle` carrier setting, to keep rates and errors from several accounts with the same carrier apart.
+
+### Changed
+- Connection errors are no longer reported with a `500` status code in error messages, as no response was received.
+
+### Fixed
+- Fix carrier responses that couldn't be parsed as JSON or XML being treated as empty successful responses. They're now reported as errors.
+- Fix successful carrier responses always reporting a `200` status code.
+- Fix allowed service codes matching different codes that PHP compares as equal, such as `01` and `1`.
+
+## 1.3.0 - 2026-12-09
+
+### Added
 - Add Royal Mail static rates for the October 2026 price changes.
 - Add April 2026 Royal Mail Post Office rates for Parcelforce globalpriority Europe (Euro Priority) and globalpriority ROW (Global Priority), up to 10kg.
 - Add Royal Mail online rates for Parcelforce express10, expressAM, express24, express48, express48large, globalpriority Europe, globalpriority ROW, globalexpress and irelandexpress, from Parcelforce's October 2026 online prices. irelandexpress is only offered from Northern Ireland postcodes.
@@ -14,7 +26,6 @@
 - Add Royal Mail Post Office International Tracked Heavier rates for medium parcels up to 20kg.
 
 ### Changed
-- Connection errors are no longer reported with a `500` status code in error messages, as no response was received.
 - Royal Mail online International Tracked rates now include medium parcels up to 20kg, and International Tracked & Signed now only covers letters and large letters, matching Royal Mail's current services.
 - Royal Mail International Tracked and International Tracked & Signed rates are now offered to every destination, as Royal Mail now serves over 240 destinations. International Tracked Heavier is limited to 10kg for the Cayman Islands, Cuba and Gambia.
 - Royal Mail International Tracked rates now add £3.10 for cover up to £250 for each package worth more than the included £50, and aren't offered for packages worth more than £250, when compensation checks are on.
@@ -26,9 +37,6 @@
 - Rename the Royal Mail "Parcelforce Worldwide Euro Priority" service to "Parcelforce Worldwide Global Priority Europe", and "Parcelforce Worldwide Global Priority" to "Parcelforce Worldwide Global Priority Rest of World", matching Parcelforce's service names. Service handles are unchanged.
 
 ### Fixed
-- Fix carrier responses that couldn't be parsed as JSON or XML being treated as empty successful responses. They're now reported as errors.
-- Fix successful carrier responses always reporting a `200` status code.
-- Fix allowed service codes matching different codes that PHP compares as equal, such as `01` and `1`.
 - Fix Royal Mail Signed For rates adding the Signed For fee twice since the October 2025 rates.
 - Fix Royal Mail online International Tracked and International Tracked & Signed rates using the wrong zone's prices, and use Royal Mail's country-specific prices where they apply.
 - Fix incorrect April 2026 Royal Mail Post Office rates for 2nd Class, 2nd Class Signed For, Special Delivery, International Standard, International Economy and International Tracked & Signed.
