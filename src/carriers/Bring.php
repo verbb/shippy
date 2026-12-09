@@ -396,13 +396,21 @@ class Bring extends AbstractCarrier
             $errors = Arr::get($consignment, 'errors');
 
             if (!$errors) {
+                $trackingNumber = Arr::get($consignment, 'confirmation.consignmentNumber');
                 $labelFile = $this->_getLabelFile(Arr::get($consignment, 'confirmation.links.labels', ''));
+
+                // A failed download is reported rather than returned as the label
+                if (!isset($labelFile['data'])) {
+                    $data = $this->mergeResponseErrors($data, $labelFile, $trackingNumber);
+
+                    continue;
+                }
 
                 $labels[] = new Label([
                     'carrier' => $this,
                     'response' => $consignment,
                     'rate' => $rate,
-                    'trackingNumber' => Arr::get($consignment, 'confirmation.consignmentNumber'),
+                    'trackingNumber' => $trackingNumber,
                     'labelData' => Arr::get($labelFile, 'data', ''),
                     'labelMime' => Arr::get($labelFile, 'mime', 'application/pdf'),
                 ]);
@@ -447,9 +455,18 @@ class Bring extends AbstractCarrier
 
     private function _getLabelFile(string $url): array
     {
-        $response = ($this->createHttpClient())->request('GET', $url);
-        $content = $response->getBody()->__toString();
-        $contentType = $response->getHeaderLine('Content-Type');
+        $labelFile = $this->fetchLabelFile(new Request([
+            'method' => 'GET',
+            'endpoint' => $url,
+            'httpClient' => $this->createHttpClient(),
+        ]));
+
+        if (!isset($labelFile['content'])) {
+            return $labelFile;
+        }
+
+        $content = $labelFile['content'];
+        $contentType = $labelFile['contentType'];
 
         if (!$contentType && str_starts_with(ltrim($content), '^XA')) {
             $contentType = 'application/octet-stream';

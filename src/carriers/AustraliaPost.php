@@ -492,6 +492,14 @@ class AustraliaPost extends AbstractCarrier
 
                 $shipmentItemId = Arr::get($label, 'shipments.0.items.0.item_id');
                 $trackingNumber = Arr::get($trackingNumbers, $shipmentItemId);
+                $labelFile = $this->_fetchLabelFile($url);
+
+                // A failed download is reported rather than returned as the label
+                if (!isset($labelFile['content'])) {
+                    $data = $this->mergeResponseErrors($data, $labelFile, $trackingNumber ? (string)$trackingNumber : null);
+
+                    continue;
+                }
 
                 $labels[] = new Label([
                     'carrier' => $this,
@@ -499,7 +507,7 @@ class AustraliaPost extends AbstractCarrier
                     'rate' => $rate,
                     'trackingNumber' => $trackingNumber,
                     'labelId' => Arr::get($label, 'request_id'),
-                    'labelData' => $this->_getLabelData($url),
+                    'labelData' => base64_encode($labelFile['content']),
                     'labelMime' => $this->getLabelMime($labelFormat),
                 ]);
             }
@@ -573,8 +581,12 @@ class AustraliaPost extends AbstractCarrier
         };
     }
 
-    private function _getLabelData(string $url): string
+    private function _fetchLabelFile(string $url): array
     {
-        return base64_encode(($this->createHttpClient())->request('GET', $url)->getBody()->__toString());
+        return $this->fetchLabelFile(new Request([
+            'method' => 'GET',
+            'endpoint' => $url,
+            'httpClient' => $this->createHttpClient(),
+        ]));
     }
 }

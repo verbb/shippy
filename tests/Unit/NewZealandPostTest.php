@@ -24,13 +24,13 @@ class NewZealandPostTest extends TestCase
         $transport->queue(200, '%PDF-1.4');
 
         // Called directly, as `getLabels()` waits five seconds before checking the label status
-        $download = new ReflectionMethod(NewZealandPost::class, '_getLabelData');
+        $download = new ReflectionMethod(NewZealandPost::class, '_fetchLabelFile');
         $download->setAccessible(true);
-        $labelData = $download->invoke($carrier, 'https://api.uat.nzpost.co.nz/parcellabel/v3/labels/8MCD12345/consignment');
+        $labelFile = $download->invoke($carrier, 'https://api.uat.nzpost.co.nz/parcellabel/v3/labels/8MCD12345/consignment');
 
         $request = $transport->lastRequest();
         $this->assertSame('https://api.uat.nzpost.co.nz/parcellabel/v3/labels/8MCD12345/consignment', (string)$request->getUri());
         $this->assertSame('Bearer nz-token', $request->getHeaderLine('Authorization'));
-        $this->assertSame(base64_encode('%PDF-1.4'), $labelData);
+        $this->assertSame('%PDF-1.4', $labelFile['content']);
     }
 }

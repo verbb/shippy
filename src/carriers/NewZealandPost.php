@@ -398,12 +398,21 @@ class NewZealandPost extends AbstractCarrier
                         $labelUrl = Arr::get($data, "page_urls.$index", $labelUrl);
                     }
 
+                    $labelFile = $this->_fetchLabelFile($labelUrl);
+
+                    // A failed download is reported rather than returned as the label
+                    if (!isset($labelFile['content'])) {
+                        $data = $this->mergeResponseErrors($data, $labelFile, Arr::get($label, 'tracking_reference'));
+
+                        continue;
+                    }
+
                     $labels[] = new Label([
                         'carrier' => $this,
                         'response' => $data,
                         'rate' => $rate,
                         'trackingNumber' => Arr::get($label, 'tracking_reference'),
-                        'labelData' => $this->_getLabelData($labelUrl),
+                        'labelData' => base64_encode($labelFile['content']),
                         'labelMime' => $this->getLabelMime($labelFormat),
                     ]);
                 }
@@ -484,14 +493,18 @@ class NewZealandPost extends AbstractCarrier
         };
     }
 
-    private function _getLabelData(string $url): string
+    private function _fetchLabelFile(string $url): array
     {
-        return base64_encode(($this->createHttpClient())
-            ->request('GET', $url, [
+        return $this->fetchLabelFile(new Request([
+            'method' => 'GET',
+            'endpoint' => $url,
+            'httpClient' => $this->createHttpClient(),
+            'payload' => [
                 'headers' => [
                     'client_id' => $this->clientId,
                     'Authorization' => 'Bearer ' . $this->getAccessToken(),
                 ],
-            ])->getBody()->__toString());
+            ],
+        ]));
     }
 }

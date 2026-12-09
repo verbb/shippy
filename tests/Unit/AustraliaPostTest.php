@@ -4,6 +4,7 @@ namespace verbb\shippy\tests\Unit;
 use PHPUnit\Framework\TestCase;
 use verbb\shippy\carriers\AustraliaPost;
 use verbb\shippy\models\Address;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\Package;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\Shipment;
@@ -90,6 +91,44 @@ class AustraliaPostTest extends TestCase
         $this->assertSame('2JD541234567', $labels[0]->getTrackingNumber());
         $this->assertSame(base64_encode('%PDF-1.4'), $labels[0]->getLabelData());
         $this->assertSame(['Label request-2 has status PENDING.'], $response->getErrors());
+    }
+
+    public function testFailedLabelDownloadsAreReportedInsteadOfReturnedAsLabels(): void
+    {
+        $this->transport->queueJson([
+            'shipments' => [
+                [
+                    'shipment_id' => 'shipment-1',
+                    'items' => [
+                        ['item_id' => 'item-1', 'tracking_details' => ['consignment_id' => '2JD541234567']],
+                    ],
+                ],
+            ],
+        ], 201);
+
+        $this->transport->queueJson([
+            'labels' => [
+                [
+                    'request_id' => 'request-1',
+                    'status' => 'AVAILABLE',
+                    'url' => 'https://labels.test/request-1.pdf',
+                    'shipments' => [['shipment_id' => 'shipment-1', 'items' => [['item_id' => 'item-1']]]],
+                ],
+            ],
+        ]);
+
+        $this->transport->queue(404, 'Not Found');
+
+        $response = $this->carrier->getLabels($this->shipment(), $this->rate());
+
+        $this->assertSame([], $response->getLabels());
+        $this->assertCount(1, $response->getErrors());
+        $this->assertStringStartsWith('404 ', $response->getErrors()[0]);
+
+        $failure = $response->getFailures()[0];
+        $this->assertSame(Failure::CATEGORY_HTTP, $failure->getCategory());
+        $this->assertSame(Failure::OPERATION_LABELS, $failure->getOperation());
+        $this->assertSame('2JD541234567', $failure->getReference());
     }
 
     private function rate(): Rate

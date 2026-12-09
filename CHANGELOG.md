@@ -12,6 +12,8 @@
 
 ### Fixed
 - Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
+- Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
+- Fix empty label downloads being returned as labels.
 
 ## 1.4.1 - 2026-12-10
 

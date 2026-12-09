@@ -413,13 +413,20 @@ class CanadaPost extends AbstractCarrier
 
         // A failed request has no label link, so keep its errors rather than downloading nothing
         if ($labelUrl) {
+            $labelFile = $this->_fetchLabelFile($labelUrl, $labelMime);
+        }
+
+        // A failed download is reported rather than returned as the label
+        if ($labelUrl && !isset($labelFile['content'])) {
+            $data = $this->mergeResponseErrors($data, $labelFile, Arr::get($data, 'tracking-pin'));
+        } else if ($labelUrl) {
             $labels[] = new Label([
                 'carrier' => $this,
                 'response' => $data,
                 'rate' => $rate,
                 'trackingNumber' => Arr::get($data, 'tracking-pin'),
                 'labelId' => Arr::get($data, 'shipment-id'),
-                'labelData' => $this->_getLabelData($labelUrl, $labelMime),
+                'labelData' => base64_encode($labelFile['content']),
                 'labelMime' => $labelMime,
             ]);
         }
@@ -488,10 +495,13 @@ class CanadaPost extends AbstractCarrier
         return Arr::isAssoc($value) ? [$value] : $value;
     }
 
-    private function _getLabelData(string $url, string $labelMime): string
+    private function _fetchLabelFile(string $url, string $labelMime): array
     {
-        return base64_encode(($this->createHttpClient())
-            ->request('GET', $url, [
+        return $this->fetchLabelFile(new Request([
+            'method' => 'GET',
+            'endpoint' => $url,
+            'httpClient' => $this->createHttpClient(),
+            'payload' => [
                 'auth' => [
                     $this->username, $this->password,
                 ],
@@ -499,6 +509,7 @@ class CanadaPost extends AbstractCarrier
                     'Content-Type' => $labelMime,
                     'Accept' => $labelMime,
                 ],
-            ])->getBody()->__toString());
+            ],
+        ]));
     }
 }
