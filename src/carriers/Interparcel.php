@@ -231,7 +231,7 @@ class Interparcel extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://api.au.interparcel.com/',
             'headers' => [
                 'X-Interparcel-Auth' => $this->apiKey,

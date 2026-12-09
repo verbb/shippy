@@ -272,7 +272,7 @@ class Sendle extends AbstractCarrier
             $url = 'https://sandbox.sendle.com/api/';
         }
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
             'auth' => [$this->sendleId, $this->apiKey],
         ]);
@@ -305,7 +305,7 @@ class Sendle extends AbstractCarrier
 
     private function _getLabelData(string $url): string
     {
-        return base64_encode((new HttpClient())
+        return base64_encode(($this->createHttpClient())
             ->request('GET', $url, [
                 'auth' => [$this->sendleId, $this->apiKey],
             ])->getBody()->getContents());

@@ -323,7 +323,7 @@ class Aramex extends AbstractCarrier
             $url = 'https://ws.dev.aramex.net/';
         }
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
         ]);
     }

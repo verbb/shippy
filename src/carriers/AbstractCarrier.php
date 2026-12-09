@@ -82,6 +82,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     protected array $allowedServiceCodes = [];
     protected array $settings = [];
     protected ?string $handle = null;
+    protected mixed $httpHandler = null;
 
 
     // Public Methods
@@ -141,6 +142,17 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         return $this;
     }
 
+    public function getHttpHandler(): ?callable
+    {
+        return $this->httpHandler;
+    }
+
+    public function setHttpHandler(?callable $httpHandler): AbstractCarrier
+    {
+        $this->httpHandler = $httpHandler;
+        return $this;
+    }
+
     public function canFetchRates(): bool
     {
         return static::supportsRates();
@@ -184,6 +196,19 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 throw new InvalidRequestException("The $name parameter is required");
             }
         }
+    }
+
+    public function __sleep(): array
+    {
+        return array_values(array_diff(parent::__sleep(), ['httpHandler']));
+    }
+
+    public function toArray(): array
+    {
+        $vars = parent::toArray();
+        unset($vars['httpHandler']);
+
+        return $vars;
     }
 
     public function beforeFetchRates(Request $request): void
@@ -330,6 +355,16 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             'zpl', 'zpl2', 'zplii' => Label::FORMAT_ZPL,
             default => strtolower(trim($format)),
         };
+    }
+
+    protected function createHttpClient(array $config = []): HttpClient
+    {
+        // Route every request through the injected handler, such as for testing or request middleware
+        if ($this->httpHandler && !isset($config['handler'])) {
+            $config['handler'] = HttpClient::createHandlerStack($this->httpHandler);
+        }
+
+        return new HttpClient($config);
     }
 
     protected function fetchRates(Request $request, callable $callback): array

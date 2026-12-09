@@ -449,7 +449,7 @@ class DHLExpress extends AbstractCarrier
             $url = 'https://express.api.dhl.com/mydhlapi/test/';
         }
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
             'auth' => [$this->username, $this->password],
         ]);
@@ -457,7 +457,7 @@ class DHLExpress extends AbstractCarrier
 
     public function getTrackingHttpClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://api-eu.dhl.com/',
             'headers' => [
                 'DHL-API-Key' => $this->clientId,

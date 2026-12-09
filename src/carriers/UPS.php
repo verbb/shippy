@@ -534,7 +534,7 @@ class UPS extends AbstractCarrier
 
         $accessToken = $this->getAccessToken($url);
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
             'headers' => [
                 'Authorization' => 'Bearer ' . $accessToken,
@@ -554,7 +554,7 @@ class UPS extends AbstractCarrier
             return $cachedToken['token'];
         }
 
-        $authResponse = Json::decode((string)(new HttpClient())
+        $authResponse = Json::decode((string)($this->createHttpClient())
             ->request('POST', $url . "security/v1/oauth/token", [
                 'headers' => [
                     'Content-Type' => 'application/x-www-form-urlencoded',

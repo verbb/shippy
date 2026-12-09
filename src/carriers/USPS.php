@@ -562,7 +562,7 @@ class USPS extends AbstractCarrier
     {
         $domain = $this->getUseLegacyApi() ? 'api.usps.com' : 'apis.usps.com';
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => "https://$domain/",
             'headers' => [
                 'Authorization' => 'Bearer ' . $this->getAccessToken($domain),
@@ -580,7 +580,7 @@ class USPS extends AbstractCarrier
             return $cachedToken['token'];
         }
 
-        $authResponse = Json::decode((string)(new HttpClient())
+        $authResponse = Json::decode((string)($this->createHttpClient())
             ->request('POST', "https://$domain/oauth2/v3/token", [
                 'json' => [
                     'grant_type' => 'client_credentials',

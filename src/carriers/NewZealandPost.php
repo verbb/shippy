@@ -422,7 +422,7 @@ class NewZealandPost extends AbstractCarrier
             $url = 'https://api.uat.nzpost.co.nz/';
         }
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
             'headers' => [
                 'client_id' => $this->clientId,
@@ -441,7 +441,7 @@ class NewZealandPost extends AbstractCarrier
             return $cachedToken['token'];
         }
 
-        $authResponse = Json::decode((string)(new HttpClient())
+        $authResponse = Json::decode((string)($this->createHttpClient())
             ->request('POST', 'https://oauth.nzpost.co.nz/as/token.oauth2', [
                 'query' => [
                     'grant_type' => 'client_credentials',
@@ -484,7 +484,7 @@ class NewZealandPost extends AbstractCarrier
 
     private function _getLabelData(string $url): string
     {
-        return base64_encode((new HttpClient())
+        return base64_encode(($this->createHttpClient())
             ->request('GET', $url, [
                 'headers' => [
                     'client_id' => $this->clientId,

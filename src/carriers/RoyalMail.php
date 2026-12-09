@@ -407,7 +407,7 @@ class RoyalMail extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://api.royalmail.net/',
             'headers' => [
                 'X-Accept-RMG-Terms' => $this->acceptTerms ? 'yes' : 'no',
@@ -420,7 +420,7 @@ class RoyalMail extends AbstractCarrier
 
     public function getClickDropClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://api.parcel.royalmail.com/api/v1/',
             'headers' => [
                 'Authorization' => $this->clickAndDropApiKey,

@@ -402,7 +402,7 @@ class Bring extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://api.bring.com/',
             'headers' => [
                 'X-MyBring-API-Uid' => $this->username,
@@ -432,7 +432,7 @@ class Bring extends AbstractCarrier
 
     private function _getLabelFile(string $url): array
     {
-        $response = (new HttpClient())->request('GET', $url);
+        $response = ($this->createHttpClient())->request('GET', $url);
         $content = $response->getBody()->getContents();
         $contentType = $response->getHeaderLine('Content-Type');
 

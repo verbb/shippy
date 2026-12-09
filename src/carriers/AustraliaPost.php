@@ -512,7 +512,7 @@ class AustraliaPost extends AbstractCarrier
             $url = 'https://digitalapi.auspost.com.au/test/';
         }
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
             'headers' => [
                 'Authorization' => 'Basic ' . base64_encode($this->apiKey . ':' . $this->password),
@@ -524,7 +524,7 @@ class AustraliaPost extends AbstractCarrier
 
     public function getRatesHttpClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://digitalapi.auspost.com.au/',
             'headers' => [
                 'AUTH-KEY' => $this->apiKey,
@@ -568,6 +568,6 @@ class AustraliaPost extends AbstractCarrier
 
     private function _getLabelData(string $url): string
     {
-        return base64_encode((new HttpClient())->request('GET', $url)->getBody()->getContents());
+        return base64_encode(($this->createHttpClient())->request('GET', $url)->getBody()->getContents());
     }
 }

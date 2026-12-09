@@ -215,7 +215,7 @@ class AramexNewZealand extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://api.aramexconnect.co.nz',
             'headers' => [
                 'client_id' => $this->clientId,
@@ -234,7 +234,7 @@ class AramexNewZealand extends AbstractCarrier
             return $cachedToken['token'];
         }
 
-        $authResponse = Json::decode((string)(new HttpClient())
+        $authResponse = Json::decode((string)($this->createHttpClient())
             ->request('POST', 'https://identity.aramexconnect.co.nz/connect/token', [
                 'form_params' => [
                     'grant_type' => 'client_credentials',

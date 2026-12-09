@@ -157,7 +157,7 @@ class CouriersPlease extends AbstractCarrier
             $url = 'https://api-test.couriersplease.com.au/v2/';
         }
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
             'auth' => [$this->accountNumber, $this->apiKey],
         ]);

@@ -370,7 +370,7 @@ class FedEx extends AbstractCarrier
             $url = 'https://apis-sandbox.fedex.com/';
         }
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
             'headers' => [
                 'Authorization' => 'Bearer ' . $this->getAccessToken($url),
@@ -388,7 +388,7 @@ class FedEx extends AbstractCarrier
             return $cachedToken['token'];
         }
 
-        $authResponse = Json::decode((string)(new HttpClient())
+        $authResponse = Json::decode((string)($this->createHttpClient())
             ->request('POST', $url . 'oauth/token', [
                 'headers' => [
                     'Content-Type' => 'application/x-www-form-urlencoded',

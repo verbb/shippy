@@ -94,6 +94,6 @@ class PostNL extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        return new HttpClient();
+        return $this->createHttpClient();
     }
 }

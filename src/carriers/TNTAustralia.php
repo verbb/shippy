@@ -223,7 +223,7 @@ class TNTAustralia extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://www.tntexpress.com.au',
             'headers' => [
                 'Content-Type' => 'application/xml',

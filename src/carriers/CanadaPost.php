@@ -422,7 +422,7 @@ class CanadaPost extends AbstractCarrier
             $url = 'https://ct.soa-gw.canadapost.ca/';
         }
 
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => $url,
             'auth' => [
                 $this->username, $this->password,
@@ -464,7 +464,7 @@ class CanadaPost extends AbstractCarrier
 
     private function _getLabelData(string $url, string $labelMime): string
     {
-        return base64_encode((new HttpClient())
+        return base64_encode(($this->createHttpClient())
             ->request('GET', $url, [
                 'auth' => [
                     $this->username, $this->password,

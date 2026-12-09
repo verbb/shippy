@@ -222,7 +222,7 @@ class Fastway extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        return new HttpClient([
+        return $this->createHttpClient([
             'base_uri' => 'https://au.api.fastway.org/',
         ]);
     }

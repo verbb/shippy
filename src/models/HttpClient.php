@@ -8,6 +8,24 @@ use GuzzleHttp\Middleware;
 
 class HttpClient extends GuzzleClient
 {
+    // Static Methods
+    // =========================================================================
+
+    public static function createHandlerStack(?callable $handler = null): HandlerStack
+    {
+        $stack = HandlerStack::create($handler);
+
+        // Remove error handling truncation
+        // https://github.com/guzzle/guzzle/issues/2185#issuecomment-800293420
+        $stack->push(Middleware::httpErrors(new BodySummarizer(99999)), 'http_errors');
+
+        return $stack;
+    }
+
+
+    // Public Methods
+    // =========================================================================
+
     public function __construct(array $config = [])
     {
         $config = array_replace([
@@ -15,12 +33,8 @@ class HttpClient extends GuzzleClient
             'timeout' => 15,
         ], $config);
 
-        // Remove error handling truncation
-        // https://github.com/guzzle/guzzle/issues/2185#issuecomment-800293420
         if (!isset($config['handler'])) {
-            $stack = HandlerStack::create();
-            $stack->push(Middleware::httpErrors(new BodySummarizer(99999)), 'http_errors');
-            $config['handler'] = $stack;
+            $config['handler'] = self::createHandlerStack();
         }
 
         parent::__construct($config);
