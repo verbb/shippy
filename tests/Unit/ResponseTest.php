@@ -22,11 +22,23 @@ class ResponseTest extends TestCase
         $this->assertStringStartsWith('Unable to parse the XML response', $response->getParseError());
     }
 
-    public function testJsonScalarsAreNotTreatedAsData(): void
+    public function testEmptyXmlRootsAreEmptyRatherThanMalformed(): void
     {
-        $response = new Response(['content' => '"OK"']);
+        foreach (['<price-quotes xmlns="http://www.canadapost.ca/ws/ship/rate-v4"/>', '<rates></rates>', '<status>OK</status>'] as $content) {
+            $response = new Response(['content' => $content]);
 
-        $this->assertSame([], $response->json());
-        $this->assertSame('Unable to parse the JSON response: expected an object or list.', $response->getParseError());
+            $this->assertSame([], $response->xml(), $content);
+            $this->assertNull($response->getParseError(), $content);
+        }
+    }
+
+    public function testJsonWithoutStructureIsEmptyRatherThanMalformed(): void
+    {
+        foreach (['null', '"OK"'] as $content) {
+            $response = new Response(['content' => $content]);
+
+            $this->assertSame([], $response->json(), $content);
+            $this->assertNull($response->getParseError(), $content);
+        }
     }
 }

@@ -113,12 +113,7 @@ class Response extends Model
             return [];
         }
 
-        if (!is_array($data)) {
-            $this->parseError = "Unable to parse the {$format} response: expected an object or list.";
-
-            return [];
-        }
-
-        return $data;
+        // A valid document without any structure, such as an empty XML root element or JSON `null`, has nothing to read
+        return is_array($data) ? $data : [];
     }
 }
