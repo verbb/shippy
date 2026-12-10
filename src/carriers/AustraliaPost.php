@@ -55,7 +55,7 @@ class AustraliaPost extends AbstractCarrier
     {
         return $countryCode === 'AU';
     }
-    
+
     public static function getTrackingUrl(string $trackingNumber): ?string
     {
         return "https://auspost.com.au/track/track.html?id={$trackingNumber}";
@@ -169,6 +169,7 @@ class AustraliaPost extends AbstractCarrier
     public function setApiKey(?string $apiKey): AustraliaPost
     {
         $this->apiKey = $apiKey;
+
         return $this;
     }
 
@@ -180,6 +181,7 @@ class AustraliaPost extends AbstractCarrier
     public function setPassword(?string $password): AustraliaPost
     {
         $this->password = $password;
+
         return $this;
     }
 
@@ -191,6 +193,7 @@ class AustraliaPost extends AbstractCarrier
     public function setAccountNumber(?string $accountNumber): AustraliaPost
     {
         $this->accountNumber = $accountNumber;
+
         return $this;
     }
 
@@ -206,6 +209,7 @@ class AustraliaPost extends AbstractCarrier
     public function setUseShipmentPrices(bool $useShipmentPrices): AustraliaPost
     {
         $this->useShipmentPrices = $useShipmentPrices;
+
         return $this;
     }
 
@@ -296,8 +300,15 @@ class AustraliaPost extends AbstractCarrier
      */
     public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
     {
-        // Tracking uses the Shipping and Tracking API, which needs all of its credentials
-        $this->validate('apiKey', 'password', 'accountNumber');
+        $this->validate('apiKey');
+
+        // Tracking uses the Shipping and Tracking API, which needs all of its credentials. A Postage Assessment
+        // Calculator key alone is reported as a configuration failure, instead of throwing where it used not to.
+        if (!$this->_hasShippingCredentials()) {
+            return new TrackingResponse([
+                'response' => $this->createUnavailableResponseData(Failure::OPERATION_TRACKING, 'Australia Post tracking needs the Shipping and Tracking API key, password and account number.'),
+            ]);
+        }
 
         $trackingNumbers = array_map(function($trackingNumber) {
             return str_replace(' ', '', (string)$trackingNumber);

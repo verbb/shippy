@@ -418,6 +418,22 @@ class AustraliaPostTest extends TestCase
         $this->assertTrue($this->carrier->canFetchTrackingStatus());
         $this->assertTrue($this->carrier->canCreateLabels());
 
+        // A Postage Assessment Calculator key alone is a configuration failure, without a request
+        $response = $carrier->getTrackingStatus(['2JD541234567']);
+
+        $this->assertSame([], $response->getTracking());
+        $this->assertCount(1, $response->getErrors());
+        $this->assertSame(Failure::CATEGORY_CONFIGURATION, $response->getFailures()[0]->getCategory());
+        $this->assertSame(Failure::OPERATION_TRACKING, $response->getFailures()[0]->getOperation());
+        $this->assertSame([], $this->transport->requests());
+    }
+
+    public function testTrackingWithoutAnApiKeyThrows(): void
+    {
+        $carrier = new AustraliaPost([
+            'httpHandler' => $this->transport->handler(),
+        ]);
+
         $this->expectException(InvalidRequestException::class);
 
         $carrier->getTrackingStatus(['2JD541234567']);
