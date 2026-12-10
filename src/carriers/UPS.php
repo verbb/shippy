@@ -276,7 +276,7 @@ class UPS extends AbstractCarrier
                 'Shipment' => [
                     'Shipper' => $this->_getRateContact($shipment->getFrom()),
                     'ShipFrom' => $this->_getRateContact($shipment->getFrom()),
-                    'ShipTo' => $this->_getRateContact($shipment->getTo()),
+                    'ShipTo' => $this->_getShipToContact($this->_getRateContact($shipment->getTo()), $shipment->getTo()),
                     'NumOfPieces' => (string)count($shipment->getPackages()),
                     'Package' => $this->getPackages($shipment),
                     'TaxInformationIndicator' => 'Y',
@@ -520,7 +520,7 @@ class UPS extends AbstractCarrier
                 'Shipment' => [
                     'Shipper' => $this->getContact($shipment->getFrom()),
                     'ShipFrom' => $this->getContact($shipment->getFrom()),
-                    'ShipTo' => $this->getContact($shipment->getTo()),
+                    'ShipTo' => $this->_getShipToContact($this->getContact($shipment->getTo()), $shipment->getTo()),
                     'Package' => array_map(function($package, Package $shipmentPackage) {
                         // Rates uses `PackagingType`, labels uses `Packaging`
                         Arr::set($package, 'Packaging', Arr::pull($package, 'PackagingType'));
@@ -714,10 +714,6 @@ class UPS extends AbstractCarrier
             'CountryCode' => $address->getCountryCode(),
         ];
 
-        if ($address->isResidential()) {
-            $object['ResidentialAddressIndicator'] = true;
-        }
-
         return $object;
     }
 
@@ -844,6 +840,17 @@ class UPS extends AbstractCarrier
         }
 
         return self::EXTRA_SERVICE_NAMES[$serviceCode] ?? '';
+    }
+
+    private function _getShipToContact(array $contact, Address $address): array
+    {
+        // UPS only takes the residential flag for the recipient. It's an empty tag where any value is ignored, and
+        // UPS's examples send `Y`.
+        if ($address->isResidential()) {
+            $contact['Address']['ResidentialAddressIndicator'] = 'Y';
+        }
+
+        return $contact;
     }
 
     private function _getRateContact(Address $address): array

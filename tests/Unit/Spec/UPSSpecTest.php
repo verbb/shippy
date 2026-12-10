@@ -178,13 +178,13 @@ class UPSSpecTest extends TestCase
     private function shipments(): array
     {
         $package = fn() => new Package(['weight' => '3', 'width' => '10', 'length' => '20', 'height' => '5', 'price' => '50', 'weightUnit' => 'lb', 'dimensionUnit' => 'in']);
-        $store = new Address(['firstName' => 'Store', 'companyName' => 'Acme', 'phone' => '4045550100', 'email' => 'store@example.com', 'street1' => '1 Main St', 'city' => 'Atlanta', 'stateProvince' => 'GA', 'postalCode' => '30004', 'countryCode' => 'US']);
+        $store = new Address(['firstName' => 'Store', 'companyName' => 'Acme', 'phone' => '4045550100', 'email' => 'store@example.com', 'street1' => '1 Main St', 'city' => 'Atlanta', 'stateProvince' => 'GA', 'postalCode' => '30004', 'countryCode' => 'US', 'isResidential' => true]);
 
         return [
             'domestic' => new Shipment([
                 'currency' => 'USD',
                 'from' => $store,
-                'to' => new Address(['firstName' => 'Jane', 'lastName' => 'Buyer', 'phone' => '7045550100', 'street1' => '1 High St', 'street2' => 'Unit 2', 'city' => 'Charlotte', 'stateProvince' => 'NC', 'postalCode' => '28202', 'countryCode' => 'US']),
+                'to' => new Address(['firstName' => 'Jane', 'lastName' => 'Buyer', 'phone' => '7045550100', 'street1' => '1 High St', 'street2' => 'Unit 2', 'city' => 'Charlotte', 'stateProvince' => 'NC', 'postalCode' => '28202', 'countryCode' => 'US', 'isResidential' => true]),
                 'packages' => [$package()],
             ]),
             'two packages' => new Shipment([

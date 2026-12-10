@@ -356,6 +356,37 @@ class UPSTest extends TestCase
         $this->assertSame('01', $request['PaymentInformation']['ShipmentCharge']['Type']);
     }
 
+    public function testOnlyResidentialRecipientsAreFlagged(): void
+    {
+        $shipment = $this->shipment('US', 'US');
+        $shipment->getFrom()->setIsResidential(true);
+        $shipment->getTo()->setIsResidential(true);
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson($this->rateResponse(['03']));
+        $carrier->getRates($shipment);
+        $rateRequest = $this->lastPayload()['RateRequest']['Shipment'];
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['ShipmentResponse' => ['ShipmentResults' => []]]);
+        $carrier->getLabels($shipment, $this->rate($carrier, '03'));
+        $labelRequest = $this->lastPayload()['ShipmentRequest']['Shipment'];
+
+        foreach ([$rateRequest, $labelRequest] as $request) {
+            $this->assertSame('Y', $request['ShipTo']['Address']['ResidentialAddressIndicator']);
+            $this->assertArrayNotHasKey('ResidentialAddressIndicator', $request['Shipper']['Address']);
+            $this->assertArrayNotHasKey('ResidentialAddressIndicator', $request['ShipFrom']['Address']);
+        }
+
+        // A business recipient isn't flagged
+        $shipment->getTo()->setIsResidential(false);
+        $carrier = $this->carrier();
+        $this->transport->queueJson($this->rateResponse(['03']));
+        $carrier->getRates($shipment);
+
+        $this->assertArrayNotHasKey('ResidentialAddressIndicator', $this->lastPayload()['RateRequest']['Shipment']['ShipTo']['Address']);
+    }
+
     private function carrier(array $config = []): UPS
     {
         // Access tokens are cached per client ID, so each carrier needs its own to use its queued token
