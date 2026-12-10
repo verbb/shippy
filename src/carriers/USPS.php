@@ -617,16 +617,24 @@ class USPS extends AbstractCarrier
 
     private function _getTrackingStatus(array $trackingNumbers): TrackingResponse
     {
-        // Tracking 3.2 isn't offered on the legacy API
-        if ($this->getUseLegacyApi()) {
-            return $this->_getLegacyTrackingStatus($trackingNumbers);
-        }
-
         $responses = [];
+        $legacyResponses = [];
         $tracking = [];
 
+        // Tracking 3.2 isn't offered on the legacy API
+        if ($this->getUseLegacyApi()) {
+            $this->_fetchLegacyTracking($trackingNumbers, $legacyResponses, $tracking);
+
+            return new TrackingResponse([
+                'response' => $this->combineTrackingResponses($legacyResponses),
+                'tracking' => $tracking,
+            ]);
+        }
+
+        $trackingNumbersChunks = array_chunk($trackingNumbers, 35);
+
         // Tracking 3.2 accepts up to 35 tracking numbers per request
-        foreach (array_chunk($trackingNumbers, 35) as $trackingNumbersChunk) {
+        foreach ($trackingNumbersChunks as $chunkIndex => $trackingNumbersChunk) {
             $request = new Request([
                 'method' => 'POST',
                 'endpoint' => 'tracking/v3r2/tracking',
@@ -644,15 +652,30 @@ class USPS extends AbstractCarrier
             });
 
             // A failed request covers every number in the chunk
-            $responses[implode(', ', $trackingNumbersChunk)] = $data;
+            $chunkKey = implode(', ', $trackingNumbersChunk);
+            $responses[$chunkKey] = $data;
 
-            // Apps not yet enabled for Tracking 3.2 can keep using Tracking 3.0 until it's retired in July 2027
+            // Apps not yet enabled for Tracking 3.2 can keep using Tracking 3.0 until it's retired in July 2027. Earlier
+            // chunks keep their results, and this chunk and the rest are looked up on Tracking 3.0.
             if (in_array($statusCode, [401, 403], true)) {
-                return $this->_getLegacyTrackingStatus($trackingNumbers);
+                $this->_fetchLegacyTracking(array_merge(...array_slice($trackingNumbersChunks, $chunkIndex)), $legacyResponses, $tracking);
+
+                // When Tracking 3.0 fails too, the Tracking 3.2 error is the likelier cause, such as a Mailer ID the app
+                // isn't authorized to track
+                if (!$this->_hasErrors($legacyResponses)) {
+                    $responses[$chunkKey] = Arr::except($data, ['__errors', '__failures']);
+                }
+
+                break;
             }
 
-            // Successful responses are a list of tracking results, one for each tracking number
-            $trackingResults = array_filter($data, fn($trackingResult, $key) => is_int($key) && is_array($trackingResult), ARRAY_FILTER_USE_BOTH);
+            // Successful responses are a list of tracking results, one for each tracking number. USPS's examples also
+            // show a single result on its own.
+            if (Arr::has($data, 'trackingNumber')) {
+                $trackingResults = [Arr::except($data, ['__errors', '__failures'])];
+            } else {
+                $trackingResults = array_filter($data, fn($trackingResult, $key) => is_int($key) && is_array($trackingResult), ARRAY_FILTER_USE_BOTH);
+            }
 
             foreach ($trackingResults as $trackingResult) {
                 // Multi-status responses include failures for individual tracking numbers
@@ -672,17 +695,20 @@ class USPS extends AbstractCarrier
             }
         }
 
+        $response = $this->combineTrackingResponses($responses);
+
+        if ($legacyResponses) {
+            $response = $this->mergeResponseErrors($response, $this->combineTrackingResponses($legacyResponses));
+        }
+
         return new TrackingResponse([
-            'response' => $this->combineTrackingResponses($responses),
+            'response' => $response,
             'tracking' => $tracking,
         ]);
     }
 
-    private function _getLegacyTrackingStatus(array $trackingNumbers): TrackingResponse
+    private function _fetchLegacyTracking(array $trackingNumbers, array &$responses, array &$tracking): void
     {
-        $responses = [];
-        $tracking = [];
-
         foreach ($trackingNumbers as $trackingNumber) {
             $request = new Request([
                 'method' => 'GET',
@@ -694,29 +720,55 @@ class USPS extends AbstractCarrier
                 ],
             ]);
 
-            $data = $this->fetchTracking($request, function(Response $response) {
+            $statusCode = null;
+
+            $data = $this->fetchTracking($request, function(Response $response) use (&$statusCode) {
+                $statusCode = $response->getStatusCode();
+
                 return $response->json();
             });
 
             $responses[$trackingNumber] = $data;
 
+            // A failed lookup is still reported against its tracking number
+            if (!empty($data['__errors'])) {
+                $tracking[] = new Tracking([
+                    'carrier' => $this,
+                    'response' => $data,
+                    'trackingNumber' => (string)$trackingNumber,
+                    'status' => $statusCode === 404 ? Tracking::STATUS_NOT_FOUND : Tracking::STATUS_ERROR,
+                    'errors' => $data['__errors'],
+                ]);
+
+                continue;
+            }
+
             $tracking[] = $this->_parseTracking($data);
         }
+    }
 
-        return new TrackingResponse([
-            'response' => $this->combineTrackingResponses($responses),
-            'tracking' => $tracking,
-        ]);
+    private function _hasErrors(array $responses): bool
+    {
+        foreach ($responses as $response) {
+            if (!empty($response['__errors'])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private function _parseTracking(array $data): Tracking
     {
+        // Tracking 3.2 gives an expected delivery date, or a predicted one when there's no expectation
+        $estimatedDelivery = Arr::get($data, 'deliveryDateExpectation.expectedDeliveryDate') ?: Arr::get($data, 'deliveryDateExpectation.predictedDeliveryDate');
+
         return new Tracking([
             'carrier' => $this,
             'response' => $data,
             'trackingNumber' => Arr::get($data, 'trackingNumber', ''),
-            'status' => $this->_mapTrackingStatus(Arr::get($data, 'statusCategory', '')),
-            'estimatedDelivery' => null,
+            'status' => $this->_mapTrackingStatus((string)Arr::get($data, 'statusCategory', ''), (string)Arr::get($data, 'status', '')),
+            'estimatedDelivery' => $estimatedDelivery ?: null,
             'details' => array_map(function($detail) {
                 $location = array_filter([
                     Arr::get($detail, 'eventCity', ''),
@@ -735,13 +787,27 @@ class USPS extends AbstractCarrier
         ]);
     }
 
-    private function _mapTrackingStatus(string $status): string
+    private function _mapTrackingStatus(string $statusCategory, string $status = ''): string
     {
-        return match ($status) {
-            'Delivered' => Tracking::STATUS_DELIVERED,
-            'USPS in possession of item', 'Arrived at USPS Regional Facility', 'Departed USPS Regional Facility', 'Sorting Complete', 'Out for Delivery', 'Acceptance', 'Origin Post is Preparing Shipment', 'Processed Through Facility', 'Processed Through Sort Facility', 'Arrived at USPS Facility', 'Departed USPS Facility', 'Arrived at Unit', 'Notice Left' => Tracking::STATUS_IN_TRANSIT,
-            default => Tracking::STATUS_UNKNOWN,
-        };
+        // Status categories group the scan events in `status`, which are still matched when the category isn't known
+        foreach ([$statusCategory, $status] as $value) {
+            $mappedStatus = match (strtolower(trim($value))) {
+                'delivered' => Tracking::STATUS_DELIVERED,
+                'out for delivery' => Tracking::STATUS_OUT_FOR_DELIVERY,
+                'pre-shipment', 'pre shipment' => Tracking::STATUS_PRE_TRANSIT,
+                'available for pickup' => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
+                'return to sender' => Tracking::STATUS_RETURN_TO_SENDER,
+                'delivery attempt', 'alert' => Tracking::STATUS_FAILURE,
+                'accepted', 'in transit', 'in-transit', 'usps in possession of item', 'arrived at usps regional facility', 'departed usps regional facility', 'sorting complete', 'acceptance', 'origin post is preparing shipment', 'processed through facility', 'processed through sort facility', 'arrived at usps facility', 'departed usps facility', 'arrived at unit', 'notice left' => Tracking::STATUS_IN_TRANSIT,
+                default => null,
+            };
+
+            if ($mappedStatus) {
+                return $mappedStatus;
+            }
+        }
+
+        return Tracking::STATUS_UNKNOWN;
     }
 
     private function _isDestinationEntryRate(Rate $rate): bool

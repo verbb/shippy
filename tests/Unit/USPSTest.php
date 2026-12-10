@@ -346,6 +346,125 @@ class USPSTest extends TestCase
         $this->assertArrayNotHasKey('firm', $payload['fromAddress']);
     }
 
+    public function testTrackingMapsStatusCategoriesAndExpectedDelivery(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-tracking-status-', true));
+
+        $this->queueToken();
+
+        // From the USPS Tracking 3.2 examples, plus the other status categories
+        $this->transport->queueJson([
+            [
+                'trackingNumber' => '9400100000000000000001',
+                'status' => 'USPS in possession of item',
+                'statusCategory' => 'Accepted',
+                'deliveryDateExpectation' => ['expectedDeliveryDate' => '2026-12-14'],
+                'trackingEvents' => [],
+            ],
+            ['trackingNumber' => '9400100000000000000002', 'statusCategory' => 'Out for Delivery'],
+            ['trackingNumber' => '9400100000000000000003', 'statusCategory' => 'Pre-Shipment'],
+            ['trackingNumber' => '9400100000000000000004', 'statusCategory' => 'Available for Pickup'],
+            ['trackingNumber' => '9400100000000000000005', 'statusCategory' => 'Return to Sender'],
+            ['trackingNumber' => '9400100000000000000006', 'statusCategory' => 'Delivered'],
+            ['trackingNumber' => '9400100000000000000007', 'statusCategory' => 'In Transit'],
+        ]);
+
+        $response = $carrier->getTrackingStatus(array_map(fn($index) => '940010000000000000000' . $index, range(1, 7)));
+        $tracking = $response->getTracking();
+
+        $this->assertSame([
+            Tracking::STATUS_IN_TRANSIT,
+            Tracking::STATUS_OUT_FOR_DELIVERY,
+            Tracking::STATUS_PRE_TRANSIT,
+            Tracking::STATUS_AVAILABLE_FOR_PICKUP,
+            Tracking::STATUS_RETURN_TO_SENDER,
+            Tracking::STATUS_DELIVERED,
+            Tracking::STATUS_IN_TRANSIT,
+        ], array_map(fn(Tracking $item) => $item->getStatus(), $tracking));
+
+        $this->assertSame('2026-12-14', $tracking[0]->getEstimatedDelivery()?->format('Y-m-d'));
+    }
+
+    public function testTrackingReadsASingleTrackingObject(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-tracking-single-', true));
+
+        $this->queueToken();
+        $this->transport->queueJson(['trackingNumber' => '9400100000000000000001', 'statusCategory' => 'Delivered', 'trackingEvents' => []]);
+
+        $response = $carrier->getTrackingStatus(['9400100000000000000001']);
+
+        $this->assertCount(1, $response->getTracking());
+        $this->assertSame('9400100000000000000001', $response->getTracking()[0]->getTrackingNumber());
+        $this->assertSame(Tracking::STATUS_DELIVERED, $response->getTracking()[0]->getStatus());
+    }
+
+    public function testLegacyTrackingReportsAFailedNumberWithItsNumberAndStatus(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-legacy-tracking-', true), ['useLegacyApi' => true]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['error' => ['code' => '404', 'message' => 'Not found']], 404);
+        $this->transport->queueJson(['trackingNumber' => '9400100000000000000002', 'statusCategory' => 'Delivered', 'trackingEvents' => []]);
+
+        $response = $carrier->getTrackingStatus(['9400100000000000000001', '9400100000000000000002']);
+        $tracking = $response->getTracking();
+
+        $this->assertCount(2, $tracking);
+        $this->assertSame('9400100000000000000001', $tracking[0]->getTrackingNumber());
+        $this->assertSame(Tracking::STATUS_NOT_FOUND, $tracking[0]->getStatus());
+        $this->assertNotEmpty($tracking[0]->getErrors());
+        $this->assertSame(Tracking::STATUS_DELIVERED, $tracking[1]->getStatus());
+    }
+
+    public function testTrackingFallbackKeepsTheTracking32ErrorWhenTracking30AlsoFails(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-tracking-fallback-', true), ['isProduction' => true]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['error' => ['code' => '403', 'message' => 'Not authorized for this Mailer ID.']], 403);
+        $this->transport->queueJson(['error' => ['code' => '401', 'message' => 'Access to Tracking 3.0 is closed.']], 401);
+
+        $response = $carrier->getTrackingStatus(['9400100000000000000001']);
+        $errors = implode("\n", $response->getErrors());
+
+        $this->assertStringContainsString('tracking/v3r2/tracking', $errors);
+        $this->assertStringContainsString('tracking/v3/tracking/9400100000000000000001', $errors);
+        $this->assertCount(1, $response->getTracking());
+    }
+
+    public function testTrackingFallbackDropsTheTracking32ErrorWhenTracking30Succeeds(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-tracking-fallback-ok-', true), ['isProduction' => true]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['error' => ['code' => '403', 'message' => 'Not enabled for Tracking 3.2.']], 403);
+        $this->transport->queueJson(['trackingNumber' => '9400100000000000000001', 'statusCategory' => 'Delivered', 'trackingEvents' => []]);
+
+        $response = $carrier->getTrackingStatus(['9400100000000000000001']);
+
+        $this->assertSame([], $response->getErrors());
+        $this->assertSame(Tracking::STATUS_DELIVERED, $response->getTracking()[0]->getStatus());
+    }
+
+    public function testTrackingFallbackKeepsResultsFromEarlierChunks(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-tracking-fallback-chunks-', true), ['isProduction' => true]);
+        $trackingNumbers = array_map(fn($index) => sprintf('9400100000000000%06d', $index), range(1, 36));
+
+        $this->queueToken();
+        $this->transport->queueJson(array_map(fn($number) => ['trackingNumber' => $number, 'statusCategory' => 'Delivered'], array_slice($trackingNumbers, 0, 35)), 200);
+        $this->transport->queueJson(['error' => ['code' => '403', 'message' => 'Not authorized for this Mailer ID.']], 403);
+        $this->transport->queueJson(['trackingNumber' => $trackingNumbers[35], 'statusCategory' => 'Delivered', 'trackingEvents' => []]);
+
+        $response = $carrier->getTrackingStatus($trackingNumbers);
+
+        // Only the number from the failed chunk is looked up again
+        $this->assertCount(4, $this->transport->requests());
+        $this->assertCount(36, $response->getTracking());
+        $this->assertSame([], $response->getErrors());
+    }
+
     public function testServiceCodesMatchTheMailClassesUSPSReturns(): void
     {
         $serviceCodes = USPS::getServiceCodes()['US'];

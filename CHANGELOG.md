@@ -52,7 +52,11 @@
 - Fix Colissimo Economique Outre-mer parcels between 20 and 30 kg getting the 20 kg price.
 - Fix PostNL rate classes failing to load on case-sensitive file systems when used before `PostNLRates`.
 - Fix USPS labels rounding weight and dimensions to whole pounds and inches, which could label a 0.4 lb parcel at 1 lb.
+- Fix most USPS tracking statuses being unknown and out for delivery parcels showing as in transit. Tracking now includes USPS’s expected delivery date.
+- Fix USPS tracking returning nothing when USPS returns a single result instead of a list.
 - Fix the USPS `PRIORITY_MAIL__SP` service being named “PMOD DSCF Single-piece” instead of “Priority Mail Single-piece”.
+- Fix failed USPS Tracking 3.0 lookups having no tracking number and an unknown status, instead of a not found or error status.
+- Fix the USPS Tracking 3.2 error being lost when Tracking 3.0 also failed, and earlier results being looked up again on Tracking 3.0.
 - Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
 - Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
 - Fix empty label downloads being returned as labels.
