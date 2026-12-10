@@ -50,6 +50,12 @@ class RoyalMailRates extends StaticRates
 
     protected static array $europeNonEu = ['AL', 'AD', 'AM', 'AZ', 'BY', 'BA', 'GE', 'IS', 'LI', 'MD', 'MC', 'ME', 'MK', 'NO', 'RU', 'SM', 'RS', 'CH', 'TR', 'UA', 'GB', 'VA',];
 
+    // Jersey, Guernsey and the Isle of Man aren't in any Royal Mail international zone, and get UK services
+    protected static array $crownDependencies = ['JE', 'GG', 'IM'];
+
+    // The date prices are looked up for, as `Y-m-d`. Today when not set.
+    protected static ?string $currentDate = null;
+
     protected static array $rateYears = [
         '2019' => '2019-03-25',
         '2020' => '2020-03-23',
@@ -125,7 +131,7 @@ class RoyalMailRates extends StaticRates
             $rateClass = new $className();
 
             // Call the generic `getRates` method on the resolved class
-            if ($rateBoxes = $rateClass::getRates($shipment->getTo()->getCountryCode())) {
+            if ($rateBoxes = $rateClass::getRates(self::getRateCountryCode($serviceCode, $shipment->getTo()->getCountryCode()))) {
                 foreach ($rateBoxes as $key => &$rateBox) {
                     $rateBox['currency'] = 'GBP';
 
@@ -155,6 +161,24 @@ class RoyalMailRates extends StaticRates
 
     // Protected Methods
     // =========================================================================
+
+    /**
+     * The country a service's prices are looked up for. Royal Mail's own services price the Crown Dependencies as
+     * UK addresses, while Parcelforce prices them in their own zone.
+     */
+    protected static function getRateCountryCode(string $serviceCode, string $countryCode): string
+    {
+        if (!str_starts_with($serviceCode, 'parcelforce-') && in_array($countryCode, self::$crownDependencies, true)) {
+            return 'GB';
+        }
+
+        return $countryCode;
+    }
+
+    protected static function getCurrentDate(): string
+    {
+        return self::$currentDate ?? date('Y-m-d');
+    }
 
     protected static function getAllEuropeanCountries(): array
     {
@@ -215,7 +239,7 @@ class RoyalMailRates extends StaticRates
         $currentYear = key(array_slice(self::$rateYears, -1, 1, true));
 
         foreach (self::$rateYears as $year => $start) {
-            if (date('Y-m-d') >= $start) {
+            if (self::getCurrentDate() >= $start) {
                 $currentYear = $year;
             }
         }
@@ -227,20 +251,24 @@ class RoyalMailRates extends StaticRates
     {
         $start = self::$rateYears[$year] ?? null;
 
-        return $start !== null && date('Y-m-d') >= $start;
+        return $start !== null && self::getCurrentDate() >= $start;
     }
 
     protected static function getValueForYear($array)
     {
-        // Get the pricing as applicable
-        $year = self::getRateYear();
+        $value = null;
 
-        // Is there a rate for this year?
-        $value = $array[$year] ?? null;
+        // Use the newest band that has started, so a table without the current year's prices keeps its latest
+        // earlier ones, and a band added ahead of its start date isn't used early
+        foreach (self::$rateYears as $year => $start) {
+            if (self::getCurrentDate() >= $start && isset($array[$year]) && $array[$year] !== []) {
+                $value = $array[$year];
+            }
+        }
 
-        // Try and find any previous years
-        if (!$value) {
-            $value = end($array);
+        // Before any of the table's bands has started, use its earliest
+        if ($value === null) {
+            $value = reset($array);
         }
 
         return $value;

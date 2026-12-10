@@ -8,6 +8,7 @@ use verbb\shippy\exceptions\InvalidRequestException;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
+use verbb\shippy\models\Package;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Request;
@@ -99,6 +100,8 @@ class RoyalMail extends AbstractCarrier
     protected bool $checkCompensation = true;
     protected bool $includeVat = true;
     protected bool $useClickAndDropLabels = false;
+    protected array $clickAndDropServiceCodes = [];
+    protected bool $includeReturnsLabel = true;
 
 
     // Public Methods
@@ -200,6 +203,33 @@ class RoyalMail extends AbstractCarrier
         return $this;
     }
 
+    public function getClickAndDropServiceCodes(): array
+    {
+        return $this->clickAndDropServiceCodes;
+    }
+
+    /**
+     * @param array $clickAndDropServiceCodes Your Click & Drop account's service codes, keyed by Shippy service code
+     */
+    public function setClickAndDropServiceCodes(array $clickAndDropServiceCodes): RoyalMail
+    {
+        $this->clickAndDropServiceCodes = $clickAndDropServiceCodes;
+
+        return $this;
+    }
+
+    public function isIncludeReturnsLabel(): bool
+    {
+        return $this->includeReturnsLabel;
+    }
+
+    public function setIncludeReturnsLabel(bool $includeReturnsLabel): RoyalMail
+    {
+        $this->includeReturnsLabel = $includeReturnsLabel;
+
+        return $this;
+    }
+
     /**
      * @throws InvalidRequestException
      */
@@ -241,7 +271,22 @@ class RoyalMail extends AbstractCarrier
             ]);
 
             $data = $this->fetchTracking($request, function(Response $response) {
-                return $response->json();
+                $json = $response->json();
+
+                // Errors come with an HTTP error status, and describe what went wrong
+                if (!Arr::get($json, 'mailPieces')) {
+                    foreach (Arr::get($json, 'errors', []) ?? [] as $error) {
+                        if (is_array($error) && ($message = Arr::get($error, 'errorDescription'))) {
+                            $json['__errors'][] = implode(': ', array_filter([Arr::get($error, 'errorCode'), $message]));
+                        }
+                    }
+
+                    if (empty($json['__errors']) && ($message = Arr::get($json, 'moreInformation'))) {
+                        $json['__errors'][] = (string)$message;
+                    }
+                }
+
+                return $json;
             });
 
             $responses[$trackingNumber] = $data;
@@ -287,66 +332,60 @@ class RoyalMail extends AbstractCarrier
                 throw new InvalidRequestException('The clickAndDropApiKey parameter is required');
             }
 
-            $payload = [
-                'items' => [
-                    [
-                        'recipient' => [
-                            'address' => [
-                                'fullName' => $shipment->getTo()->getFullName(),
-                                'companyName' => $shipment->getTo()->getCompanyName(),
-                                'addressLine1' => $shipment->getTo()->getStreet1(),
-                                'addressLine2' => $shipment->getTo()->getStreet2(),
-                                'addressLine3' => $shipment->getTo()->getStreet3(),
-                                'city' => $shipment->getTo()->getCity(),
-                                'county' => $shipment->getTo()->getStateProvince(),
-                                'postcode' => $shipment->getTo()->getPostalCode(),
-                                'countryCode' => $shipment->getTo()->getCountryCode(),
-                            ],
-                            'phoneNumber' => $shipment->getTo()->getPhone(),
-                            'emailAddress' => $shipment->getTo()->getEmail(),
-                        ],
-                        'sender' => [
-                            'tradingName' => $shipment->getFrom()->getCompanyName(),
-                            'phoneNumber' => $shipment->getFrom()->getPhone(),
-                            'emailAddress' => $shipment->getFrom()->getEmail(),
-                        ],
-                        'billing' => [
-                            'address' => [
-                                'fullName' => $shipment->getFrom()->getFullName(),
-                                'companyName' => $shipment->getFrom()->getCompanyName(),
-                                'addressLine1' => $shipment->getFrom()->getStreet1(),
-                                'addressLine2' => $shipment->getFrom()->getStreet2(),
-                                'addressLine3' => $shipment->getFrom()->getStreet3(),
-                                'city' => $shipment->getFrom()->getCity(),
-                                'county' => $shipment->getFrom()->getStateProvince(),
-                                'postcode' => $shipment->getFrom()->getPostalCode(),
-                                'countryCode' => $shipment->getFrom()->getCountryCode(),
-                            ],
-                            'phoneNumber' => $shipment->getFrom()->getPhone(),
-                            'emailAddress' => $shipment->getFrom()->getEmail(),
-                        ],
-                        'packages' => array_map(function($package) {
-                            return [
-                                'weightInGrams' => (int)$package->getWeight(0),
-                                'packageFormatIdentifier' => 'parcel',
-                                'dimensions' => [
-                                    'heightInMms' => (int)$package->getHeight(0),
-                                    'widthInMms' => (int)$package->getWidth(0),
-                                    'depthInMms' => (int)$package->getLength(0),
-                                ],
-                            ];
-                        }, $shipment->getPackages()),
-                        'orderDate' => (new DateTime())->format('c'),
-                        'subtotal' => 0,
-                        'shippingCostCharged' => 0,
-                        'total' => 0,
-                        'label' => [
-                            'includeLabelInResponse' => true,
-                            'includeCN' => true,
-                            'includeReturnsLabel' => true,
-                        ],
+            $countryCode = $shipment->getTo()->getCountryCode();
+
+            // Billing details are only needed for address book recipients, so they're left to the label options
+            $order = [
+                'recipient' => [
+                    'address' => [
+                        'fullName' => $shipment->getTo()->getFullName(),
+                        'companyName' => $shipment->getTo()->getCompanyName(),
+                        'addressLine1' => $shipment->getTo()->getStreet1(),
+                        'addressLine2' => $shipment->getTo()->getStreet2(),
+                        'addressLine3' => $shipment->getTo()->getStreet3(),
+                        'city' => $shipment->getTo()->getCity(),
+                        'county' => $shipment->getTo()->getStateProvince(),
+                        'postcode' => $this->_formatPostcode($shipment->getTo()->getPostalCode(), $countryCode),
+                        'countryCode' => $countryCode,
                     ],
+                    'phoneNumber' => $shipment->getTo()->getPhone(),
+                    'emailAddress' => $shipment->getTo()->getEmail(),
                 ],
+                'sender' => [
+                    'tradingName' => $shipment->getFrom()->getCompanyName(),
+                    'phoneNumber' => $shipment->getFrom()->getPhone(),
+                    'emailAddress' => $shipment->getFrom()->getEmail(),
+                ],
+                'packages' => array_map(function($package) use ($rate, $countryCode) {
+                    return [
+                        'weightInGrams' => (int)$package->getWeight(0),
+                        'packageFormatIdentifier' => $this->_getPackageFormat($package, $rate->getServiceCode(), $countryCode),
+                        'dimensions' => [
+                            'heightInMms' => (int)$package->getHeight(0),
+                            'widthInMms' => (int)$package->getWidth(0),
+                            'depthInMms' => (int)$package->getLength(0),
+                        ],
+                    ];
+                }, array_values($shipment->getPackages())),
+                'orderDate' => (new DateTime())->format('c'),
+                'subtotal' => 0,
+                'shippingCostCharged' => 0,
+                'total' => 0,
+                'label' => [
+                    'includeLabelInResponse' => true,
+                    'includeCN' => true,
+                    'includeReturnsLabel' => $this->includeReturnsLabel,
+                ],
+            ];
+
+            // Click & Drop service codes depend on the account, so they're only sent when mapped
+            if ($serviceCode = $this->clickAndDropServiceCodes[$rate->getServiceCode()] ?? null) {
+                $order['postageDetails']['serviceCode'] = (string)$serviceCode;
+            }
+
+            // Label options are Click & Drop order fields, and replace the order's own
+            $payload = [
+                'items' => [array_replace_recursive($order, $options)],
             ];
 
             $request = new Request([
@@ -359,6 +398,11 @@ class RoyalMail extends AbstractCarrier
 
             $data = $this->fetchLabels($request, function(Response $response) {
                 $json = $response->json();
+
+                // A request Click & Drop can't process at all returns an error message
+                if (is_string($message = Arr::get($json, 'message')) && $message !== '') {
+                    $json['__errors'][] = implode(': ', array_filter([Arr::get($json, 'code'), $message, Arr::get($json, 'details')]));
+                }
 
                 // Click & Drop returns orders it couldn't create, and labels it couldn't generate, with a successful response
                 foreach (Arr::get($json, 'failedOrders', []) ?? [] as $failedOrder) {
@@ -389,13 +433,20 @@ class RoyalMail extends AbstractCarrier
                     continue;
                 }
 
-                $trackingNumber = Arr::get($order, 'trackingNumber');
+                // Each package has its own tracking number, but the order has one label file for all of them, so
+                // they're kept on the label's response, with the order's number first
+                $trackingNumbers = array_values(array_unique(array_filter(array_map('strval', array_merge(
+                    [Arr::get($order, 'trackingNumber')],
+                    array_column(Arr::get($order, 'packages', []) ?? [], 'trackingNumber'),
+                )))));
+
+                $order['trackingNumbers'] = $trackingNumbers;
 
                 $labels[] = new Label([
                     'carrier' => $this,
                     'response' => $order,
                     'rate' => $rate,
-                    'trackingNumber' => $trackingNumber,
+                    'trackingNumber' => $trackingNumbers[0] ?? '',
                     'labelId' => Arr::get($order, 'orderIdentifier'),
                     'labelData' => Arr::get($order, 'label'),
                     'labelMime' => 'application/pdf',
@@ -441,7 +492,7 @@ class RoyalMail extends AbstractCarrier
         return $this->createHttpClient([
             'base_uri' => 'https://api.parcel.royalmail.com/api/v1/',
             'headers' => [
-                'Authorization' => $this->clickAndDropApiKey,
+                'Authorization' => $this->_getClickAndDropAuthorization(),
                 'Accept' => 'application/json',
             ],
         ]);
@@ -450,6 +501,79 @@ class RoyalMail extends AbstractCarrier
 
     // Private Methods
     // =========================================================================
+
+    private function _getClickAndDropAuthorization(): string
+    {
+        $key = trim((string)$this->clickAndDropApiKey);
+
+        // Click & Drop uses the Bearer scheme. Keys already entered with the prefix are sent as they are.
+        if ($key === '' || preg_match('/^Bearer\s/i', $key)) {
+            return $key;
+        }
+
+        return 'Bearer ' . $key;
+    }
+
+    /**
+     * Formats a UK, Channel Islands or Isle of Man postcode with its usual space, which Shippy's addresses remove.
+     */
+    private function _formatPostcode(string $postcode, string $countryCode): string
+    {
+        $compact = strtoupper(str_replace(' ', '', $postcode));
+
+        if (in_array($countryCode, ['GB', 'JE', 'GG', 'IM'], true) && preg_match('/^[A-Z]{1,2}[0-9][A-Z0-9]?[0-9][A-Z]{2}$/', $compact)) {
+            return substr($compact, 0, -3) . ' ' . substr($compact, -3);
+        }
+
+        return $postcode;
+    }
+
+    /**
+     * The Click & Drop package format for a package, from Royal Mail's size and weight limits for each format.
+     */
+    private function _getPackageFormat(Package $package, string $serviceCode, string $countryCode): string
+    {
+        $formats = ['undefined', 'letter', 'largeLetter', 'smallParcel', 'mediumParcel', 'largeParcel', 'parcel', 'documents'];
+
+        // A package can name its Click & Drop format
+        if (in_array($package->getPackageType(), $formats, true)) {
+            return $package->getPackageType();
+        }
+
+        // Parcelforce services only take parcels
+        if (str_starts_with($serviceCode, 'parcelforce-')) {
+            return 'parcel';
+        }
+
+        $dimensions = [(float)$package->getLength(), (float)$package->getWidth(), (float)$package->getHeight()];
+        rsort($dimensions);
+        $weight = (float)$package->getWeight();
+
+        $fits = function(array $limits, int $maxWeight) use ($dimensions, $weight): bool {
+            return $weight <= $maxWeight && $dimensions[0] <= $limits[0] && $dimensions[1] <= $limits[1] && $dimensions[2] <= $limits[2];
+        };
+
+        if ($fits([240, 165, 5], 100)) {
+            return 'letter';
+        }
+
+        if ($fits([353, 250, 25], 750)) {
+            return 'largeLetter';
+        }
+
+        // Small and medium parcels are UK formats. Bigger parcels, and parcels sent abroad, are booked as parcels.
+        if (in_array($countryCode, ['GB', 'JE', 'GG', 'IM'], true)) {
+            if ($fits([450, 350, 160], 2000)) {
+                return 'smallParcel';
+            }
+
+            if ($fits([610, 460, 460], 20000)) {
+                return 'mediumParcel';
+            }
+        }
+
+        return 'parcel';
+    }
 
     private function _mapTrackingStatus(string $status): string
     {

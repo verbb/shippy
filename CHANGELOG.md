@@ -17,6 +17,8 @@
 - Add the `rateType` setting to FedEx, which quotes your account rate (`ACCOUNT`, the default) or FedEx’s list rate (`LIST`).
 - Add the `trackingClientId` and `trackingClientSecret` settings to FedEx, for the keys of a separate FedEx Track API project. Tracking uses the `clientId` and `clientSecret` when they aren’t set.
 - Add the `freightClass` and `subPackagingType` settings to FedEx Freight. Freight class 50 is still the default.
+- Add the `clickAndDropServiceCodes` setting to Royal Mail, which maps Shippy service codes to your Click & Drop account’s service codes, so Click & Drop labels are booked on the service the rate was for. It’s empty by default, and labels for a service that isn’t mapped are sent without one, as before.
+- Add the `includeReturnsLabel` setting to Royal Mail. It’s on by default, and Click & Drop labels stop asking for a returns label when it’s off.
 - Add the `requireSignature` setting to UPS, which asks for a signature (`required`) or an adult signature (`adult`) on delivery. It’s off by default. Stores that already pass it, such as through Postie’s Require Signature setting, will see UPS’s signature charge in their rates.
 - Add the USPS Media Mail and Library Mail single-piece, Priority Mail Cubic Soft Pack Tier 2, USPS Marketing Mail Parcels 3-Digit and USPS Marketing Mail Heavy Printed Matter service codes, which USPS returns but Shippy didn’t list.
 
@@ -100,6 +102,11 @@
 - PostNL Pakket rates now use the cheaper Klein pakket price for domestic parcels up to 3 kg and 34 x 28 x 15 cm.
 - PostNL Betaalservice no longer returns rates, because PostNL no longer offers cash on delivery at consumer prices. The service code still works.
 - PostNL and Colissimo rates now have the `EUR` currency.
+- Royal Mail now quotes Jersey, Guernsey and the Isle of Man its UK services at UK prices, as Royal Mail doesn’t include them in its international zones. They were quoted International Standard, Tracked and Economy at World Zone 1 prices. Parcelforce prices for them don’t change. **Prices change for these destinations, so check your shipping markups.**
+- Royal Mail Click & Drop labels now send the API key with the `Bearer` prefix Click & Drop requires. Keys entered with the prefix are sent as they are.
+- Royal Mail Click & Drop labels now book each package as a letter, large letter, small parcel or medium parcel from its size and weight, instead of always as a parcel. Parcels sent abroad and Parcelforce packages are still booked as parcels. Click & Drop’s price can change for small items.
+- Royal Mail Click & Drop labels no longer send the store’s address as the order’s billing details, which Click & Drop only needs for address book recipients. Pass `billing` as a label option if your account needs it.
+- Royal Mail Click & Drop labels now send UK, Channel Islands and Isle of Man postcodes with their space, such as `NR21 0AA`.
 - TNT Australia now honours `isProduction`. When it’s off, rates use TNT’s UAT environment (`uat.tntexpress.com.au`), which returns test prices. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test prices.**
 - TNT Australia now rounds package dimensions up to whole centimetres, as TNT requires, and sends weights to the gram instead of rounding them to the nearest kilogram. Prices can change.
 - TNT Australia’s shipping date is now the next working day in the collection address’s time zone, and moves to the following working day when TNT reports it’s a public holiday in the collection state.
@@ -163,6 +170,10 @@
 - Fix New Zealand Post requests being sent with an empty access token when New Zealand Post doesn’t return one, instead of reporting why.
 - Fix PostNL returning no rates for Norway, Switzerland, Greece, Cyprus, Malta and the other countries in PostNL’s former EUR3 zone.
 - Fix PostNL rate classes failing to load on case-sensitive file systems when used before `PostNLRates`.
+- Fix Royal Mail label options being ignored. They’re now added to the Click & Drop order, so you can send fields such as `orderReference` and `postageDetails`.
+- Fix Royal Mail Click & Drop labels for orders with several packages losing every package’s tracking number except the order’s. The label response’s `trackingNumbers` has every package’s number, and the label uses the first package’s number when the order has none.
+- Fix Royal Mail tracking errors, such as an unrecognised tracking number, only reporting a shortened HTTP error instead of Royal Mail’s error code and description. Click & Drop requests it can’t process now report its message too.
+- Fix Royal Mail price tables without the current year’s prices using prices from a band that hasn’t started yet. No current price changes.
 - Fix TNT Australia rates always failing, as TNT moved its Rated Transit Time service to `api.tntexpress.com.au` and the old address returns 404.
 - Fix TNT Australia errors, such as a wrong login or an invalid suburb and postcode, returning no rates without an error.
 - Fix TNT Australia returning no rates when TNT offers only one service.

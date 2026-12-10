@@ -1,0 +1,5 @@
+{
+    "code": "InvalidRequest",
+    "message": "The request body could not be parsed",
+    "details": "items is required"
+}

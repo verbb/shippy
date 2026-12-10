@@ -1,0 +1,34 @@
+{
+    "successCount": 0,
+    "errorsCount": 1,
+    "createdOrders": [],
+    "failedOrders": [
+        {
+            "order": {
+                "recipient": {
+                    "address": {
+                        "addressLine1": "1 High Street",
+                        "city": "Glasgow",
+                        "countryCode": "GB"
+                    }
+                },
+                "orderDate": "2026-12-10T09:29:00Z",
+                "subtotal": 0,
+                "shippingCostCharged": 0,
+                "total": 0
+            },
+            "errors": [
+                {
+                    "errorCode": 21,
+                    "errorMessage": "The service code is not valid for this account",
+                    "fields": [
+                        {
+                            "fieldName": "postageDetails.serviceCode",
+                            "value": "XXX"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

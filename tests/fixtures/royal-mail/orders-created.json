@@ -1,0 +1,27 @@
+{
+    "successCount": 1,
+    "errorsCount": 0,
+    "createdOrders": [
+        {
+            "orderIdentifier": 1001,
+            "orderReference": "ORDER-1001",
+            "createdOn": "2026-12-10T09:30:00Z",
+            "orderDate": "2026-12-10T09:29:00Z",
+            "trackingNumber": "TT123456785GB",
+            "packages": [
+                {
+                    "packageNumber": 1,
+                    "trackingNumber": "TT123456785GB"
+                },
+                {
+                    "packageNumber": 2,
+                    "trackingNumber": "TT123456799GB"
+                }
+            ],
+            "label": "JVBERi0xLjQKJcOkw7zDtsOfCg==",
+            "labelErrors": [],
+            "generatedDocuments": ["Label"]
+        }
+    ],
+    "failedOrders": []
+}

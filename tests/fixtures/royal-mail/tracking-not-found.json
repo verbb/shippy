@@ -1,0 +1,13 @@
+{
+    "httpCode": "404",
+    "httpMessage": "Not Found",
+    "moreInformation": "Barcode reference not recognised",
+    "errors": [
+        {
+            "errorCode": "E1142",
+            "errorDescription": "Barcode reference AB123456789GB isn't recognised",
+            "errorCause": "A mail item with that barcode cannot be located",
+            "errorResolution": "Check barcode and resubmit"
+        }
+    ]
+}
