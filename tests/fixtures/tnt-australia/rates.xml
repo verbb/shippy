@@ -1,0 +1,156 @@
+<?xml version="1.0"?>
+<response>
+<ratedTransitTimeResponse>
+<ratedProducts>
+<ratedProduct>
+<product>
+<code>EX10</code>
+<description>10:00 Express</description>
+<bookingCutOffTime>16:00:00</bookingCutOffTime>
+<collectionCutOffTime>16:00:00</collectionCutOffTime>
+</product>
+<quote currency="AUD">
+<price>72.17</price>
+</quote>
+<estimatedDeliveryDateTime>2026-12-14T10:00:00</estimatedDeliveryDateTime>
+</ratedProduct>
+<ratedProduct>
+<product>
+<code>EX12</code>
+<description>FedEx Priority Express</description>
+<bookingCutOffTime>16:00:00</bookingCutOffTime>
+<collectionCutOffTime>16:00:00</collectionCutOffTime>
+</product>
+<quote currency="AUD">
+<price>54.12</price>
+</quote>
+<estimatedDeliveryDateTime>2026-12-14T12:00:00</estimatedDeliveryDateTime>
+</ratedProduct>
+<ratedProduct>
+<product>
+<code>712</code>
+<description>FedEx First</description>
+<bookingCutOffTime>16:00:00</bookingCutOffTime>
+<collectionCutOffTime>16:00:00</collectionCutOffTime>
+</product>
+<quote currency="AUD">
+<price>102.24</price>
+</quote>
+<estimatedDeliveryDateTime>2026-12-14T09:00:00</estimatedDeliveryDateTime>
+</ratedProduct>
+<ratedProduct>
+<product>
+<code>717B</code>
+<description>Technology Express - Sensitive Express</description>
+<bookingCutOffTime>16:00:00</bookingCutOffTime>
+<collectionCutOffTime>16:00:00</collectionCutOffTime>
+</product>
+<quote currency="AUD">
+<price>45.36</price>
+</quote>
+<estimatedDeliveryDateTime>2026-12-14T17:00:00</estimatedDeliveryDateTime>
+</ratedProduct>
+<ratedProduct>
+<product>
+<code>73</code>
+<description>ONFC Satchel</description>
+<bookingCutOffTime>16:00:00</bookingCutOffTime>
+<collectionCutOffTime>16:00:00</collectionCutOffTime>
+</product>
+<quote currency="AUD">
+<price>35.89</price>
+</quote>
+<estimatedDeliveryDateTime>2026-12-14T17:00:00</estimatedDeliveryDateTime>
+</ratedProduct>
+<ratedProduct>
+<product>
+<code>75</code>
+<description>FedEx Priority</description>
+<bookingCutOffTime>16:00:00</bookingCutOffTime>
+<collectionCutOffTime>16:00:00</collectionCutOffTime>
+</product>
+<quote currency="AUD">
+<price>28.67</price>
+</quote>
+<estimatedDeliveryDateTime>2026-12-14T17:00:00</estimatedDeliveryDateTime>
+</ratedProduct>
+<ratedProduct>
+<product>
+<code>76</code>
+<description>FedEx Road Express</description>
+<bookingCutOffTime>16:00:00</bookingCutOffTime>
+<collectionCutOffTime>16:00:00</collectionCutOffTime>
+</product>
+<quote currency="AUD">
+<price>34.83</price>
+</quote>
+<estimatedDeliveryDateTime>2026-12-14T17:00:00</estimatedDeliveryDateTime>
+</ratedProduct>
+</ratedProducts>
+<brokenRules>
+<brokenRule>
+<code>475</code>
+<description>Due to the weekend/public holidays within your delivery period, the delivery date is later than the service standard.</description>
+<parameters>
+<parameter name="productCode">
+<value>EX10</value>
+</parameter>
+</parameters>
+</brokenRule>
+<brokenRule>
+<code>475</code>
+<description>Due to the weekend/public holidays within your delivery period, the delivery date is later than the service standard.</description>
+<parameters>
+<parameter name="productCode">
+<value>EX12</value>
+</parameter>
+</parameters>
+</brokenRule>
+<brokenRule>
+<code>475</code>
+<description>Due to the weekend/public holidays within your delivery period, the delivery date is later than the service standard.</description>
+<parameters>
+<parameter name="productCode">
+<value>712</value>
+</parameter>
+</parameters>
+</brokenRule>
+<brokenRule>
+<code>475</code>
+<description>Due to the weekend/public holidays within your delivery period, the delivery date is later than the service standard.</description>
+<parameters>
+<parameter name="productCode">
+<value>717B</value>
+</parameter>
+</parameters>
+</brokenRule>
+<brokenRule>
+<code>475</code>
+<description>Due to the weekend/public holidays within your delivery period, the delivery date is later than the service standard.</description>
+<parameters>
+<parameter name="productCode">
+<value>73</value>
+</parameter>
+</parameters>
+</brokenRule>
+<brokenRule>
+<code>475</code>
+<description>Due to the weekend/public holidays within your delivery period, the delivery date is later than the service standard.</description>
+<parameters>
+<parameter name="productCode">
+<value>75</value>
+</parameter>
+</parameters>
+</brokenRule>
+<brokenRule>
+<code>475</code>
+<description>Due to the weekend/public holidays within your delivery period, the delivery date is later than the service standard.</description>
+<parameters>
+<parameter name="productCode">
+<value>76</value>
+</parameter>
+</parameters>
+</brokenRule>
+</brokenRules>
+</ratedTransitTimeResponse>
+</response>

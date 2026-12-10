@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<response>
+<ratedTransitTimeResponse>
+<brokenRules>
+<brokenRule>
+<code>591</code>
+<description>The Receiver/Destination Suburb and Postcode (Auckland/1010) are invalid.   Please check your details and try again.</description>
+</brokenRule>
+</brokenRules>
+</ratedTransitTimeResponse>
+</response>

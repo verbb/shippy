@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<response>
+<ratedTransitTimeResponse>
+<brokenRules>
+<brokenRule>
+<code>474</code>
+<description>26/01/2027 collection date falls on a weekend or on a public holiday in the collection state. For collection on weekends and public holidays please call 13 11 50.</description>
+</brokenRule>
+</brokenRules>
+</ratedTransitTimeResponse>
+</response>

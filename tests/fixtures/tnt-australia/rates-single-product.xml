@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<response>
+<ratedTransitTimeResponse>
+<ratedProducts>
+<ratedProduct>
+<product>
+<code>EX10</code>
+<description>10:00 Express</description>
+<bookingCutOffTime>16:00:00</bookingCutOffTime>
+<collectionCutOffTime>16:00:00</collectionCutOffTime>
+</product>
+<quote currency="AUD">
+<price>72.17</price>
+</quote>
+<estimatedDeliveryDateTime>2026-12-14T10:00:00</estimatedDeliveryDateTime>
+</ratedProduct>
+</ratedProducts>
+</ratedTransitTimeResponse>
+</response>

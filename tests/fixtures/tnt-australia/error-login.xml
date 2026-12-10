@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<response>
+	<error>
+		<code>004</code>
+		<description>Username and password combination is incorrect.</description>
+	</error>
+	</response>
