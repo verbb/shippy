@@ -11,6 +11,7 @@ use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
+use verbb\shippy\models\Package;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Request;
@@ -273,10 +274,10 @@ class UPS extends AbstractCarrier
                     'Code' => $this->getPickupType() ?: '01',
                 ],
                 'Shipment' => [
-                    'Shipper' => $this->getContact($shipment->getFrom()),
-                    'ShipFrom' => $this->getContact($shipment->getFrom()),
-                    'ShipTo' => $this->getContact($shipment->getTo()),
-                    'NumOfPieces' => count($shipment->getPackages()),
+                    'Shipper' => $this->_getRateContact($shipment->getFrom()),
+                    'ShipFrom' => $this->_getRateContact($shipment->getFrom()),
+                    'ShipTo' => $this->_getRateContact($shipment->getTo()),
+                    'NumOfPieces' => (string)count($shipment->getPackages()),
                     'Package' => $this->getPackages($shipment),
                     'TaxInformationIndicator' => 'Y',
                 ],
@@ -293,11 +294,14 @@ class UPS extends AbstractCarrier
                 'NegotiatedRatesIndicator' => 'Y',
             ];
 
+            // Rating takes a list of charges, where Shipping takes a single charge
             $payload['RateRequest']['Shipment']['PaymentDetails'] = [
                 'ShipmentCharge' => [
-                    'Type' => '01',
-                    'BillShipper' => [
-                        'AccountNumber' => $this->accountNumber,
+                    [
+                        'Type' => '01',
+                        'BillShipper' => [
+                            'AccountNumber' => $this->accountNumber,
+                        ],
                     ],
                 ],
             ];
@@ -517,13 +521,17 @@ class UPS extends AbstractCarrier
                     'Shipper' => $this->getContact($shipment->getFrom()),
                     'ShipFrom' => $this->getContact($shipment->getFrom()),
                     'ShipTo' => $this->getContact($shipment->getTo()),
-                    'NumOfPieces' => count($shipment->getPackages()),
-                    'Package' => array_map(function($package) {
+                    'Package' => array_map(function($package, Package $shipmentPackage) {
                         // Rates uses `PackagingType`, labels uses `Packaging`
                         Arr::set($package, 'Packaging', Arr::pull($package, 'PackagingType'));
 
+                        // Shipping takes whole numbers for dimensions, which is also how UPS rounds them for billing
+                        $package['Dimensions']['Length'] = $shipmentPackage->getLength(0);
+                        $package['Dimensions']['Width'] = $shipmentPackage->getWidth(0);
+                        $package['Dimensions']['Height'] = $shipmentPackage->getHeight(0);
+
                         return $package;
-                    }, $this->getPackages($shipment)),
+                    }, $this->getPackages($shipment), $shipment->getPackages()),
                     'Service' => [
                         'Code' => $rate->getServiceCode(),
                     ],
@@ -836,6 +844,16 @@ class UPS extends AbstractCarrier
         }
 
         return self::EXTRA_SERVICE_NAMES[$serviceCode] ?? '';
+    }
+
+    private function _getRateContact(Address $address): array
+    {
+        // Rating has no phone or email fields, which only labels use
+        $contact = $this->getContact($address);
+
+        unset($contact['Phone'], $contact['EMailAddress']);
+
+        return $contact;
     }
 
     private function _getGoodsDescription(Shipment $shipment): string

@@ -59,6 +59,8 @@ Shippy doesn't send customs forms (a commercial invoice) with UPS labels.
 
 A shipment with several packages returns one label for each package, each with its own tracking number. They share the shipment's identification number as their label ID.
 
+Label requests send package dimensions rounded to the nearest whole number, as UPS's Shipping API expects. Rates use dimensions to two decimal places, and UPS rounds them the same way for billing.
+
 ## Label Formats
 UPS creates labels as GIF images by default. You can request another output type with the carrier-independent label options. Shippy selects 4 × 6 stock for printer-command formats automatically.
 

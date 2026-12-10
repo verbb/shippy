@@ -4,6 +4,7 @@ namespace verbb\shippy\tests\Unit\Spec;
 use PHPUnit\Framework\TestCase;
 use verbb\shippy\carriers\UPS;
 use verbb\shippy\models\Address;
+use verbb\shippy\models\Label;
 use verbb\shippy\models\Package;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\Shipment;
@@ -34,26 +35,50 @@ class UPSSpecTest extends TestCase
     {
         $spec = Spec::load('ups/Rating.json', self::SOURCE);
 
-        foreach ($this->shipments() as $name => $shipment) {
+        $errors = [];
+
+        foreach ($this->shipments() as $shipment) {
             $carrier = $this->carrier();
             $this->transport->queueJson(['RateResponse' => ['Response' => ['ResponseStatus' => ['Code' => '1']], 'RatedShipment' => []]]);
             $carrier->getRates($shipment);
 
-            $this->assertRequestMatchesSpec($spec, $this->transport->lastRequest(), $this->knownRateMismatches($name));
+            $errors = array_merge($errors, $spec->validateRequest($this->transport->lastRequest()));
+            $this->assertRequestMatchesSpec($spec, $this->transport->lastRequest(), $this->knownRateMismatches());
         }
+
+        $this->assertKnownMismatchesStillOccur($this->knownRateMismatches(), $errors);
     }
 
     public function testShipRequestsMatchTheSpec(): void
     {
         $spec = Spec::load('ups/Shipping.json', self::SOURCE);
 
-        foreach ($this->shipments() as $name => $shipment) {
+        $errors = [];
+
+        foreach ($this->shipments() as $shipment) {
             $carrier = $this->carrier();
             $this->transport->queueFixture('ups/ship-two-packages.json');
             $carrier->getLabels($shipment, new Rate(['carrier' => $carrier, 'serviceCode' => '03', 'serviceName' => 'UPS Ground', 'rate' => '10.00']));
 
-            $this->assertRequestMatchesSpec($spec, $this->transport->requests()[1], $this->knownShipMismatches($name));
+            $errors = array_merge($errors, $spec->validateRequest($this->transport->requests()[1]));
+            $this->assertRequestMatchesSpec($spec, $this->transport->requests()[1], $this->knownShipMismatches());
         }
+
+        $this->assertKnownMismatchesStillOccur($this->knownShipMismatches(), $errors);
+    }
+
+    public function testThermalLabelRequestsMatchTheSpec(): void
+    {
+        $spec = Spec::load('ups/Shipping.json', self::SOURCE);
+        $carrier = $this->carrier();
+
+        $this->transport->queueFixture('ups/ship-two-packages.json');
+        $carrier->getLabels($this->shipments()['domestic'], new Rate(['carrier' => $carrier, 'serviceCode' => '03', 'serviceName' => 'UPS Ground', 'rate' => '10.00']), ['format' => Label::FORMAT_ZPL]);
+
+        // ZPL labels send the `LabelStockSize` the spec requires
+        $known = array_values(array_diff($this->knownShipMismatches(), ['$.ShipmentRequest.LabelSpecification.LabelStockSize: is required.']));
+
+        $this->assertRequestMatchesSpec($spec, $this->transport->requests()[1], $known);
     }
 
     public function testTrackRequestMatchesTheSpec(): void
@@ -86,45 +111,52 @@ class UPSSpecTest extends TestCase
     }
 
     /**
-     * Requests Shippy sends today that the spec doesn't allow, listed so new mismatches fail and fixed ones can be
-     * removed. These are reported, not fixed, in this test.
+     * Rules in UPS's Rating spec that UPS's own examples, field descriptions or real requests show it doesn't enforce.
+     * Shippy leaves these requests as they are, so only a new mismatch fails.
      */
-    private function knownRateMismatches(string $shipment): array
+    private function knownRateMismatches(): array
     {
         return [
+            // The spec requires `Request.RequestOption` but doesn't define it, because the option is the `{requestoption}`
+            // path (`Shop`). UPS's examples send only an optional `TransactionReference`, and rate requests without
+            // `Request` returned rates in production (verbb/postie#129).
             '$.RateRequest.Request: is required.',
-            '$.RateRequest.Shipment.Shipper.Phone: is not defined in the spec.',
-            '$.RateRequest.Shipment.Shipper.EMailAddress: is not defined in the spec.',
-            '$.RateRequest.Shipment.ShipFrom.Phone: is not defined in the spec.',
-            '$.RateRequest.Shipment.ShipFrom.EMailAddress: is not defined in the spec.',
-            '$.RateRequest.Shipment.ShipTo.Phone: is not defined in the spec.',
-            '$.RateRequest.Shipment.NumOfPieces: expected string, got 1.',
-            '$.RateRequest.Shipment.NumOfPieces: expected string, got 2.',
+
+            // UPS's own "Rate with Dry Ice" example leaves out the weight unit's description, and the verbb/postie#129
+            // production request returned rates without either description.
             '$.RateRequest.Shipment.Package[0].Dimensions.UnitOfMeasurement.Description: is required.',
             '$.RateRequest.Shipment.Package[0].PackageWeight.UnitOfMeasurement.Description: is required.',
             '$.RateRequest.Shipment.Package[1].Dimensions.UnitOfMeasurement.Description: is required.',
             '$.RateRequest.Shipment.Package[1].PackageWeight.UnitOfMeasurement.Description: is required.',
-            '$.RateRequest.Shipment.PaymentDetails.ShipmentCharge: expected array, got an object.',
+
+            // The Rating spec says the shipper's state code length "is not validated", and the Shipping spec accepts up
+            // to 5 characters for the same addresses.
             '$.RateRequest.Shipment.ShipTo.Address.StateProvinceCode: "NSW" is longer than 2 characters.',
         ];
     }
 
-    private function knownShipMismatches(string $shipment): array
+    /**
+     * Rules in UPS's Shipping spec that UPS's own examples or field descriptions contradict.
+     */
+    private function knownShipMismatches(): array
     {
-        $known = [
+        return [
+            // Most of UPS's Shipping examples, such as "Multi-Piece Shipping" and "Billing Third Party", send
+            // `ShipFrom.EMailAddress`.
             '$.ShipmentRequest.Shipment.ShipFrom.EMailAddress: is not defined in the spec.',
-            '$.ShipmentRequest.Shipment.NumOfPieces: is not defined in the spec.',
+
+            // Every one of UPS's Shipping examples sends `ShipmentCharge` as a single object.
             '$.ShipmentRequest.Shipment.PaymentInformation.ShipmentCharge: expected array, got an object.',
+
+            // `LabelStockSize` is only for EPL2, ZPL and SPL labels, by its own description, and Shippy sends it for
+            // those. These requests are for GIF labels, which most of UPS's examples send without it.
             '$.ShipmentRequest.LabelSpecification.LabelStockSize: is required.',
         ];
+    }
 
-        foreach ([0, 1] as $index) {
-            $known[] = "\$.ShipmentRequest.Shipment.Package[{$index}].Dimensions.Length: \"20.00\" is longer than 3 characters.";
-            $known[] = "\$.ShipmentRequest.Shipment.Package[{$index}].Dimensions.Width: \"10.00\" is longer than 3 characters.";
-            $known[] = "\$.ShipmentRequest.Shipment.Package[{$index}].Dimensions.Height: \"5.00\" is longer than 3 characters.";
-        }
-
-        return $known;
+    private function assertKnownMismatchesStillOccur(array $known, array $errors): void
+    {
+        $this->assertSame([], array_values(array_diff($known, $errors)), 'These known mismatches no longer occur, so remove them from the list.');
     }
 
     private function carrier(): UPS

@@ -302,6 +302,60 @@ class UPSTest extends TestCase
         $this->assertArrayNotHasKey('Description', $this->lastPayload()['ShipmentRequest']['Shipment']);
     }
 
+    public function testRateRequestsUseTheRatingApiShapes(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueJson($this->rateResponse(['03']));
+
+        $shipment = $this->shipment('US', 'US', 2);
+        $shipment->getFrom()->setPhone('4045550100');
+        $shipment->getFrom()->setEmail('store@example.com');
+        $shipment->getTo()->setPhone('7045550100');
+        $shipment->getTo()->setEmail('customer@example.com');
+
+        $carrier->getRates($shipment);
+
+        $request = $this->lastPayload()['RateRequest']['Shipment'];
+
+        // The piece count is a string, and the payment details a list of charges
+        $this->assertSame('2', $request['NumOfPieces']);
+        $this->assertSame([['Type' => '01', 'BillShipper' => ['AccountNumber' => 'A1B2C3']]], $request['PaymentDetails']['ShipmentCharge']);
+
+        // Rating has no phone or email fields
+        foreach (['Shipper', 'ShipFrom', 'ShipTo'] as $contact) {
+            $this->assertArrayNotHasKey('Phone', $request[$contact]);
+            $this->assertArrayNotHasKey('EMailAddress', $request[$contact]);
+        }
+
+        // Rating still takes dimensions to two decimal places
+        $this->assertSame('20.00', $request['Package'][0]['Dimensions']['Length']);
+    }
+
+    public function testLabelRequestsUseTheShippingApiShapes(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['ShipmentResponse' => ['ShipmentResults' => []]]);
+
+        $shipment = $this->shipment('US', 'US', 2);
+        $shipment->getTo()->setPhone('7045550100');
+        $shipment->getPackages()[0]->setLength('19.6');
+        $shipment->getPackages()[0]->setWidth('10.4');
+        $shipment->getPackages()[0]->setHeight('0.5');
+
+        $carrier->getLabels($shipment, $this->rate($carrier, '03'));
+
+        $request = $this->lastPayload()['ShipmentRequest']['Shipment'];
+
+        // Shipping has no shipment piece count, and takes dimensions as whole numbers
+        $this->assertArrayNotHasKey('NumOfPieces', $request);
+        $this->assertSame(['Length' => '20', 'Width' => '10', 'Height' => '1'], array_intersect_key($request['Package'][0]['Dimensions'], array_flip(['Length', 'Width', 'Height'])));
+        $this->assertSame(['Length' => '20', 'Width' => '10', 'Height' => '5'], array_intersect_key($request['Package'][1]['Dimensions'], array_flip(['Length', 'Width', 'Height'])));
+
+        // Labels still send the phone number and a single charge
+        $this->assertSame(['Number' => '7045550100'], $request['ShipTo']['Phone']);
+        $this->assertSame('01', $request['PaymentInformation']['ShipmentCharge']['Type']);
+    }
+
     private function carrier(array $config = []): UPS
     {
         // Access tokens are cached per client ID, so each carrier needs its own to use its queued token
