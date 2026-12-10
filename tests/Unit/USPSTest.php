@@ -346,6 +346,94 @@ class USPSTest extends TestCase
         $this->assertArrayNotHasKey('firm', $payload['fromAddress']);
     }
 
+    public function testInternationalLabelSendsTheInternationalLabelShape(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-international-', true));
+        $rate = new Rate(['carrier' => $carrier, 'serviceCode' => 'PRIORITY_MAIL_INTERNATIONAL__SP']);
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'customsForm is required.']], 400);
+
+        $carrier->getLabels($this->shipment('CA'), $rate);
+
+        $this->assertSame('https://apis-tem.usps.com/international-labels/v3/international-label', (string)$this->transport->lastRequest()->getUri());
+
+        $payload = $this->lastJson();
+
+        // International labels take the destination as an international address, with the country
+        $this->assertSame([
+            'firstName' => 'Jane',
+            'lastName' => 'Customer',
+            'streetAddress' => '111 Wellington St',
+            'secondaryAddress' => '',
+            'city' => 'Ottawa',
+            'province' => 'ON',
+            'postalCode' => 'K1A0A9',
+            'country' => 'Canada',
+            'countryISOAlpha2Code' => 'CA',
+        ], $payload['toAddress']);
+
+        // The origin is still a US address
+        $this->assertSame('DC', $payload['fromAddress']['state']);
+        $this->assertSame('20260', $payload['fromAddress']['ZIPCode']);
+
+        // International labels don't take the domestic image options
+        $this->assertSame(['imageType' => 'PDF', 'labelType' => '4X6LABEL', 'suppressPostage' => false], $payload['imageInfo']);
+        $this->assertSame('PRIORITY_MAIL_INTERNATIONAL', $payload['packageDescription']['mailClass']);
+    }
+
+    public function testDomesticLabelKeepsTheDomesticLabelShape(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-domestic-', true));
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid ZIP Code.']], 400);
+
+        $carrier->getLabels($this->shipment(), $this->rate($carrier));
+
+        $payload = $this->lastJson();
+        $this->assertSame('20500', $payload['toAddress']['ZIPCode']);
+        $this->assertSame('DC', $payload['toAddress']['state']);
+        $this->assertArrayNotHasKey('country', $payload['toAddress']);
+        $this->assertTrue($payload['imageInfo']['shipInfo']);
+        $this->assertSame('NONE', $payload['imageInfo']['receiptOption']);
+    }
+
+    public function testInternationalLabelReadsTheInternationalTrackingNumber(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-international-success-', true));
+        $rate = new Rate(['carrier' => $carrier, 'serviceCode' => 'PRIORITY_MAIL_INTERNATIONAL__SP']);
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+
+        // International label metadata names the tracking number `internationalTrackingNumber`
+        $boundary = 'usps-boundary';
+        $body = implode("\r\n", [
+            "--$boundary",
+            'Content-Type: application/json',
+            '',
+            json_encode(['internationalTrackingNumber' => 'EZ000012162US', 'SKU' => 'IEXX0XXXXX', 'postage' => 64.6]),
+            "--$boundary",
+            'Content-Type: application/pdf',
+            '',
+            'JVBERi0xLjQK',
+            "--$boundary--",
+            '',
+        ]);
+
+        $this->transport->queue(201, $body, ['Content-Type' => "multipart/form-data; boundary=\"$boundary\""]);
+
+        $response = $carrier->getLabels($this->shipment('CA'), $rate);
+
+        $this->assertSame([], $response->getErrors());
+        $this->assertCount(1, $response->getLabels());
+        $this->assertSame('EZ000012162US', $response->getLabels()[0]->getTrackingNumber());
+        $this->assertSame('IEXX0XXXXX', $response->getLabels()[0]->getLabelId());
+    }
+
     public function testTrackingMapsStatusCategoriesAndExpectedDelivery(): void
     {
         $carrier = $this->carrier(uniqid('usps-tracking-status-', true));

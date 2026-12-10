@@ -104,17 +104,14 @@ class USPSSpecTest extends TestCase
             return [];
         }
 
-        // International labels are sent the domestic label's shape
         return [
+            // International labels need a customs form, which is a separate project. USPS rejects them until then.
             '$.customsForm: is required.',
-            '$.imageInfo.shipInfo: is not allowed.',
-            '$.imageInfo.receiptOption: is not allowed.',
-            '$.imageInfo.suppressMailDate: is not allowed.',
-            '$.imageInfo.returnLabel: is not allowed.',
-            '$.toAddress.country: is required.',
-            '$.toAddress.countryISOAlpha2Code: is required.',
-            '$.toAddress.state: is not defined in the spec.',
-            '$.toAddress.ZIPCode: is not defined in the spec.',
+
+            // The spec is too strict. `InternationalPackageDescription` extends `PackageDescription`, which defines
+            // these fields, but its second `allOf` branch sets `additionalProperties: false` without listing them,
+            // while also requiring `length`, `width`, `height` and `weight`. USPS's own "3.0 International Label"
+            // example (USPS/api-examples Postman collection) sends all six.
             '$.packageDescription.weightUOM: is not allowed.',
             '$.packageDescription.dimensionsUOM: is not allowed.',
             '$.packageDescription.length: is not allowed.',

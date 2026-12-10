@@ -384,17 +384,26 @@ class USPS extends AbstractCarrier
             (float)$shipment->getTotalHeight($this),
         );
 
+        $isDomestic = self::isDomestic($shipment->getTo()->getCountryCode());
+
+        // International labels take fewer image options than domestic labels
+        $imageInfo = $isDomestic ? [
+            'imageType' => $labelFormat,
+            'labelType' => Arr::get($options, 'labelType', '4X6LABEL'),
+            'shipInfo' => true,
+            'receiptOption' => 'NONE',
+            'suppressPostage' => false,
+            'suppressMailDate' => false,
+            'returnLabel' => false,
+        ] : [
+            'imageType' => $labelFormat,
+            'labelType' => Arr::get($options, 'labelType', '4X6LABEL'),
+            'suppressPostage' => false,
+        ];
+
         $payload = [
-            'imageInfo' => [
-                'imageType' => $labelFormat,
-                'labelType' => Arr::get($options, 'labelType', '4X6LABEL'),
-                'shipInfo' => true,
-                'receiptOption' => 'NONE',
-                'suppressPostage' => false,
-                'suppressMailDate' => false,
-                'returnLabel' => false,
-            ],
-            'toAddress' => $this->_getLabelAddress($shipment->getTo()),
+            'imageInfo' => $imageInfo,
+            'toAddress' => $this->_getLabelAddress($shipment->getTo(), !$isDomestic),
             'fromAddress' => $this->_getLabelAddress($shipment->getFrom()),
             'packageDescription' => [
                 'mailClass' => $mailClass,
@@ -467,7 +476,7 @@ class USPS extends AbstractCarrier
             ]);
         }
 
-        if (self::isDomestic($shipment->getTo()->getCountryCode())) {
+        if ($isDomestic) {
             $endpoint = 'labels/v3/label';
         } else {
             $endpoint = 'international-labels/v3/international-label';
@@ -512,8 +521,9 @@ class USPS extends AbstractCarrier
 
         $labels = [];
 
-        // Failed requests have no label to build, and their errors are already in the response
-        if ($trackingNumber = Arr::get($data, 'data.trackingNumber')) {
+        // Failed requests have no label to build, and their errors are already in the response. International label
+        // responses name the tracking number `internationalTrackingNumber`.
+        if ($trackingNumber = Arr::get($data, 'data.trackingNumber') ?: Arr::get($data, 'data.internationalTrackingNumber')) {
             $labels[] = new Label([
                 'carrier' => $this,
                 'response' => $data,
@@ -826,7 +836,7 @@ class USPS extends AbstractCarrier
         return $dimensions;
     }
 
-    private function _getLabelAddress(Address $address): array
+    private function _getLabelAddress(Address $address, bool $international = false): array
     {
         $labelAddress = [
             'firstName' => $address->getFirstName(),
@@ -834,9 +844,18 @@ class USPS extends AbstractCarrier
             'streetAddress' => $address->getStreet1(),
             'secondaryAddress' => $address->getStreet2(),
             'city' => $address->getCity(),
-            'state' => $address->getStateProvince(),
-            'ZIPCode' => $address->getPostalCode(),
         ];
+
+        // International addresses have a province, postal code and country, rather than a state and ZIP code
+        if ($international) {
+            $labelAddress['province'] = $address->getStateProvince();
+            $labelAddress['postalCode'] = $address->getPostalCode();
+            $labelAddress['country'] = $address->getCountryName();
+            $labelAddress['countryISOAlpha2Code'] = $address->getCountryCode();
+        } else {
+            $labelAddress['state'] = $address->getStateProvince();
+            $labelAddress['ZIPCode'] = $address->getPostalCode();
+        }
 
         // USPS takes a business name of up to 50 characters, which addresses it when there's no person's name
         if ($companyName = trim($address->getCompanyName())) {

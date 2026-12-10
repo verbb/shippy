@@ -174,6 +174,8 @@
 - Fix the USPS `PRIORITY_MAIL__SP` service being named “PMOD DSCF Single-piece” instead of “Priority Mail Single-piece”.
 - Fix failed USPS Tracking 3.0 lookups having no tracking number and an unknown status, instead of a not found or error status.
 - Fix the USPS Tracking 3.2 error being lost when Tracking 3.0 also failed, and earlier results being looked up again on Tracking 3.0.
+- Fix USPS international labels being sent with a domestic address and domestic image options, so the destination country was missing. International labels also need a customs form, which Shippy doesn’t send yet.
+- Fix USPS international labels being reported as having no tracking number, because USPS returns it as `internationalTrackingNumber`.
 
 ### Deprecated
 - Deprecate the Sendle carrier. Sendle closed its API in January 2026, so every request now returns a configuration failure.
