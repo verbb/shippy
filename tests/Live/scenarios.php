@@ -87,6 +87,9 @@ return [
         'oversize' => [['weight' => '30', 'length' => '120', 'width' => '60', 'height' => '60', 'price' => '200']],
         // Freight carriers only quote pallets. Not in any group, so parcel carriers never quote them
         'pallet' => [['weight' => '250', 'length' => '120', 'width' => '100', 'height' => '120', 'price' => '1500']],
+        // A small parcel with a description of its contents, for carriers whose international labels need one.
+        // Not in any group, so a profile picks it by name, such as `intl-gb-goods`
+        'goods' => [['weight' => '0.5', 'length' => '20', 'width' => '15', 'height' => '5', 'price' => '25', 'description' => 'Cotton T-shirts']],
     ],
 
     // Named groups of scenario globs. `core` is the default
