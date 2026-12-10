@@ -95,7 +95,7 @@ Shippy supports the following carriers and features.
 | Fastway             | ☑️ | ☑️ |    |
 | FedEx               | ☑️ | ☑️ | ☑️ |
 | FedEx Freight       | ☑️ | ☑️ | ☑️ |
-| Interparcel         | ☑️ | ☑️ | ☑️ |
+| Interparcel         | ☑️ | ☑️ |    |
 | New Zealand Post    | ☑️ | ☑️ | ☑️ |
 | PostNL              | ☑️ |    |    |
 | Royal Mail          | ☑️ | ☑️ | ☑️ |

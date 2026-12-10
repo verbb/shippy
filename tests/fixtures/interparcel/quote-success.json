@@ -1,0 +1,27 @@
+{
+    "status": 0,
+    "services": [
+        {
+            "id": "DXEXP",
+            "carrier": "DX",
+            "name": "Express",
+            "service": "DX Express",
+            "serviceLevel": "express",
+            "price": 17.99,
+            "currency": "GBP",
+            "taxable": true,
+            "includedCover": 20,
+            "maxCover": 1000,
+            "printerNeeded": false,
+            "restrictions": {
+                "maximumWeight": 20,
+                "maximumLength": 95
+            },
+            "pickupType": "collection",
+            "delivery": {
+                "daysFrom": 0,
+                "daysTo": 0
+            }
+        }
+    ]
+}

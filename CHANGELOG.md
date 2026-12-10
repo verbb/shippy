@@ -51,6 +51,9 @@
 - Canada Post labels are now picked up from the sender’s postal code, which Canada Post prices them from, instead of Canada Post’s Montreal sample postal code `H2B1A0`. The `requestedShippingPoint` label option still overrides it. Label prices can change.
 - Canada Post tracking numbers Canada Post can’t find now return a tracking result with the not found status, alongside their error.
 - Canada Post’s `DOM.LIB` service is now named Library Materials, and `USA.TP.LVM` is named Tracked Packet - USA (LVM), as Canada Post names them.
+- Interparcel rates now use Interparcel’s service codes, such as `CPRO` for Couriers Please Road, as their service code.
+- Interparcel package dimensions are now sent in whole centimetres, rounded up, as Interparcel requires. Prices can change for parcels with part-centimetre dimensions.
+- Interparcel shipments that are booked but not yet collected now have the pre-transit tracking status instead of in transit.
 
 ### Fixed
 - Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.
@@ -82,6 +85,10 @@
 - Fix Canada Post labels printing “Sender” as the sender’s company, and leaving out the sender’s phone, the second address line, and the destination’s company and phone. Names and addresses are now trimmed to Canada Post’s length limits.
 - Fix Canada Post labels failing for dimensions with more than one decimal place, such as parcels measured in inches.
 - Fix Canada Post error messages not being reported with their code and description.
+- Fix Interparcel rates and tracking always failing since Interparcel retired its `api.au.interparcel.com` API. Shippy now uses Interparcel’s current API at `api.interparcel.com`, with version 3 quotes and version 1 tracking.
+- Fix Interparcel’s “All” option (`*`) and blank values being sent as courier, service level and pickup type filters. They now return every option, and service levels are sent in lower case, so `sameDay` matches Interparcel’s `sameday`.
+- Fix Interparcel errors, such as an invalid address or an API key that isn’t authorised for the server’s IP address, being lost. Rates now return them as errors, and tracking numbers Interparcel can’t find return the not found status with Interparcel’s message.
+- Fix Interparcel’s out for delivery tracking status being unknown, and tracking events having no status.
 - Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
 - Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
 - Fix empty label downloads being returned as labels.
