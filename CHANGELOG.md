@@ -10,6 +10,7 @@
 - Add the `useShipmentPrices` setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel. It’s off by default, and rates are named by their product ID when it’s on.
 
 ### Changed
+- USPS now honours `isProduction`. When it’s off, rates, payment authorisation and labels use USPS’s Testing Environment for Mailers (`apis-tem.usps.com`) instead of production. Shippy used to send every request to production, so labels created with `isProduction` off were real and charged to your USPS account. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test rates and labels.** Tracking always uses production, as USPS has no test environment for it.
 - Australia Post Postage Assessment Calculator rates now quote each package on its own and add the prices together, instead of quoting every package as one combined parcel. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
 - Australia Post Shipping and Tracking rates are now the total price for every package, instead of the first package’s price. Prices change for shipments with more than one package, and a product is only offered when it can carry every package.
 - Australia Post labels now fire the `beforeFetchLabels` and `afterFetchLabels` events instead of the rate events, and their failures have the `labels` operation.

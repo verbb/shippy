@@ -146,6 +146,8 @@ class USPS extends AbstractCarrier
 
     private static array $accessTokenCache = [];
 
+    private bool $_useProductionHost = false;
+
 
     // Public Methods
     // =========================================================================
@@ -348,65 +350,14 @@ class USPS extends AbstractCarrier
 
         $trackingNumbers = array_map(fn($trackingNumber) => str_replace(' ', '', $trackingNumber), $trackingNumbers);
 
-        // Tracking 3.2 isn't offered on the legacy API
-        if ($this->getUseLegacyApi()) {
-            return $this->_getLegacyTrackingStatus($trackingNumbers);
+        // USPS has no test environment for tracking, so it always uses production
+        $this->_useProductionHost = true;
+
+        try {
+            return $this->_getTrackingStatus($trackingNumbers);
+        } finally {
+            $this->_useProductionHost = false;
         }
-
-        $responses = [];
-        $tracking = [];
-
-        // Tracking 3.2 accepts up to 35 tracking numbers per request
-        foreach (array_chunk($trackingNumbers, 35) as $trackingNumbersChunk) {
-            $request = new Request([
-                'method' => 'POST',
-                'endpoint' => 'tracking/v3r2/tracking',
-                'payload' => [
-                    'json' => array_map(fn($trackingNumber) => ['trackingNumber' => $trackingNumber], $trackingNumbersChunk),
-                ],
-            ]);
-
-            $statusCode = null;
-
-            $data = $this->fetchTracking($request, function(Response $response) use (&$statusCode) {
-                $statusCode = $response->getStatusCode();
-
-                return $response->json();
-            });
-
-            // A failed request covers every number in the chunk
-            $responses[implode(', ', $trackingNumbersChunk)] = $data;
-
-            // Apps not yet enabled for Tracking 3.2 can keep using Tracking 3.0 until it's retired in July 2027
-            if (in_array($statusCode, [401, 403], true)) {
-                return $this->_getLegacyTrackingStatus($trackingNumbers);
-            }
-
-            // Successful responses are a list of tracking results, one for each tracking number
-            $trackingResults = array_filter($data, fn($trackingResult, $key) => is_int($key) && is_array($trackingResult), ARRAY_FILTER_USE_BOTH);
-
-            foreach ($trackingResults as $trackingResult) {
-                // Multi-status responses include failures for individual tracking numbers
-                if (Arr::has($trackingResult, 'error')) {
-                    $tracking[] = new Tracking([
-                        'carrier' => $this,
-                        'response' => $trackingResult,
-                        'trackingNumber' => Arr::get($trackingResult, 'trackingNumber', ''),
-                        'status' => (string)Arr::get($trackingResult, 'statusCode') === '404' ? Tracking::STATUS_NOT_FOUND : Tracking::STATUS_ERROR,
-                        'errors' => [Arr::get($trackingResult, 'error.message', 'Unknown error')],
-                    ]);
-
-                    continue;
-                }
-
-                $tracking[] = $this->_parseTracking($trackingResult);
-            }
-        }
-
-        return new TrackingResponse([
-            'response' => $this->combineTrackingResponses($responses),
-            'tracking' => $tracking,
-        ]);
     }
 
     /**
@@ -593,7 +544,7 @@ class USPS extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        $domain = $this->getUseLegacyApi() ? 'api.usps.com' : 'apis.usps.com';
+        $domain = $this->_getDomain();
 
         return $this->createHttpClient([
             'base_uri' => "https://$domain/",
@@ -662,6 +613,79 @@ class USPS extends AbstractCarrier
 
     // Private Methods
     // =========================================================================
+
+    private function _getDomain(): string
+    {
+        // USPS's Testing Environment for Mailers (TEM) takes the same credentials as production
+        if (!$this->isProduction() && !$this->_useProductionHost) {
+            return 'apis-tem.usps.com';
+        }
+
+        return $this->getUseLegacyApi() ? 'api.usps.com' : 'apis.usps.com';
+    }
+
+    private function _getTrackingStatus(array $trackingNumbers): TrackingResponse
+    {
+        // Tracking 3.2 isn't offered on the legacy API
+        if ($this->getUseLegacyApi()) {
+            return $this->_getLegacyTrackingStatus($trackingNumbers);
+        }
+
+        $responses = [];
+        $tracking = [];
+
+        // Tracking 3.2 accepts up to 35 tracking numbers per request
+        foreach (array_chunk($trackingNumbers, 35) as $trackingNumbersChunk) {
+            $request = new Request([
+                'method' => 'POST',
+                'endpoint' => 'tracking/v3r2/tracking',
+                'payload' => [
+                    'json' => array_map(fn($trackingNumber) => ['trackingNumber' => $trackingNumber], $trackingNumbersChunk),
+                ],
+            ]);
+
+            $statusCode = null;
+
+            $data = $this->fetchTracking($request, function(Response $response) use (&$statusCode) {
+                $statusCode = $response->getStatusCode();
+
+                return $response->json();
+            });
+
+            // A failed request covers every number in the chunk
+            $responses[implode(', ', $trackingNumbersChunk)] = $data;
+
+            // Apps not yet enabled for Tracking 3.2 can keep using Tracking 3.0 until it's retired in July 2027
+            if (in_array($statusCode, [401, 403], true)) {
+                return $this->_getLegacyTrackingStatus($trackingNumbers);
+            }
+
+            // Successful responses are a list of tracking results, one for each tracking number
+            $trackingResults = array_filter($data, fn($trackingResult, $key) => is_int($key) && is_array($trackingResult), ARRAY_FILTER_USE_BOTH);
+
+            foreach ($trackingResults as $trackingResult) {
+                // Multi-status responses include failures for individual tracking numbers
+                if (Arr::has($trackingResult, 'error')) {
+                    $tracking[] = new Tracking([
+                        'carrier' => $this,
+                        'response' => $trackingResult,
+                        'trackingNumber' => Arr::get($trackingResult, 'trackingNumber', ''),
+                        'status' => (string)Arr::get($trackingResult, 'statusCode') === '404' ? Tracking::STATUS_NOT_FOUND : Tracking::STATUS_ERROR,
+                        'errors' => [Arr::get($trackingResult, 'error.message', 'Unknown error')],
+                    ]);
+
+                    continue;
+                }
+
+                $tracking[] = $this->_parseTracking($trackingResult);
+            }
+        }
+
+        return new TrackingResponse([
+            'response' => $this->combineTrackingResponses($responses),
+            'tracking' => $tracking,
+        ]);
+    }
 
     private function _getLegacyTrackingStatus(array $trackingNumbers): TrackingResponse
     {

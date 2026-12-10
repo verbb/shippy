@@ -8,6 +8,7 @@ use verbb\shippy\models\Failure;
 use verbb\shippy\models\Package;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\Shipment;
+use verbb\shippy\models\Tracking;
 use verbb\shippy\tests\Support\FakeTransport;
 
 class USPSTest extends TestCase
@@ -139,16 +140,120 @@ class USPSTest extends TestCase
         $this->assertSame(implode(', ', array_slice($trackingNumbers, 0, 35)), $response->getFailures()[0]->getReference());
     }
 
-    private function carrier(string $clientId): USPS
+    public function testSandboxModeUsesTheTestEnvironmentForRatesAndLabels(): void
     {
-        return new USPS([
+        $carrier = $this->carrier(uniqid('usps-tem-', true));
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => []]);
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid ZIP Code.']], 400);
+
+        $carrier->getRates($this->shipment());
+        $carrier->getLabels($this->shipment(), $this->rate($carrier));
+
+        $this->assertSame([
+            'https://apis-tem.usps.com/oauth2/v3/token',
+            'https://apis-tem.usps.com/prices/v3/base-rates-list/search',
+            'https://apis-tem.usps.com/payments/v3/payment-authorization',
+            'https://apis-tem.usps.com/labels/v3/label',
+        ], $this->requestedUrls());
+    }
+
+    public function testSandboxModeUsesTheTestEnvironmentForInternationalRates(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-tem-intl-', true));
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => []]);
+
+        $carrier->getRates($this->shipment('CA'));
+
+        $this->assertSame([
+            'https://apis-tem.usps.com/oauth2/v3/token',
+            'https://apis-tem.usps.com/international-prices/v3/base-rates-list/search',
+        ], $this->requestedUrls());
+    }
+
+    public function testProductionModeUsesTheProductionEnvironment(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-production-', true), ['isProduction' => true]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => []]);
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid ZIP Code.']], 400);
+        $this->transport->queueJson([['trackingNumber' => '9400100000000000000001', 'statusCategory' => 'Delivered']]);
+
+        $carrier->getRates($this->shipment());
+        $carrier->getLabels($this->shipment(), $this->rate($carrier));
+        $carrier->getTrackingStatus(['9400100000000000000001']);
+
+        $this->assertSame([
+            'https://apis.usps.com/oauth2/v3/token',
+            'https://apis.usps.com/prices/v3/base-rates-list/search',
+            'https://apis.usps.com/payments/v3/payment-authorization',
+            'https://apis.usps.com/labels/v3/label',
+            'https://apis.usps.com/tracking/v3r2/tracking',
+        ], $this->requestedUrls());
+    }
+
+    public function testLegacyApiUsesItsHostInProductionAndTheTestEnvironmentInSandbox(): void
+    {
+        $production = $this->carrier(uniqid('usps-legacy-production-', true), ['isProduction' => true, 'useLegacyApi' => true]);
+        $sandbox = $this->carrier(uniqid('usps-legacy-sandbox-', true), ['useLegacyApi' => true]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => []]);
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => []]);
+
+        $production->getRates($this->shipment());
+        $sandbox->getRates($this->shipment());
+
+        $this->assertSame([
+            'https://api.usps.com/oauth2/v3/token',
+            'https://api.usps.com/prices/v3/base-rates-list/search',
+            'https://apis-tem.usps.com/oauth2/v3/token',
+            'https://apis-tem.usps.com/prices/v3/base-rates-list/search',
+        ], $this->requestedUrls());
+    }
+
+    public function testSandboxModeTracksOnProductionBecauseTrackingHasNoTestEnvironment(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-tem-tracking-', true));
+
+        $this->queueToken();
+        $this->transport->queueJson([['trackingNumber' => '9400100000000000000001', 'statusCategory' => 'Delivered']]);
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => []]);
+
+        $carrier->getTrackingStatus(['9400100000000000000001']);
+        $carrier->getRates($this->shipment());
+
+        $this->assertSame([
+            'https://apis.usps.com/oauth2/v3/token',
+            'https://apis.usps.com/tracking/v3r2/tracking',
+            'https://apis-tem.usps.com/oauth2/v3/token',
+            'https://apis-tem.usps.com/prices/v3/base-rates-list/search',
+        ], $this->requestedUrls());
+    }
+
+    private function carrier(string $clientId, array $config = []): USPS
+    {
+        return new USPS(array_merge([
             'clientId' => $clientId,
             'clientSecret' => 'test-secret',
             'accountNumber' => '1000000000',
             'customerRegistrationId' => '12345678',
             'mailerId' => '900000000',
             'httpHandler' => $this->transport->handler(),
-        ]);
+        ], $config));
+    }
+
+    private function requestedUrls(): array
+    {
+        return array_map(fn($request) => (string)$request->getUri()->withQuery(''), $this->transport->requests());
     }
 
     private function queueToken(): void
@@ -161,11 +266,15 @@ class USPSTest extends TestCase
         return new Rate(['carrier' => $carrier, 'serviceCode' => 'USPS_GROUND_ADVANTAGE__SP']);
     }
 
-    private function shipment(): Shipment
+    private function shipment(string $countryCode = 'US'): Shipment
     {
+        $to = $countryCode === 'US'
+            ? new Address(['firstName' => 'Jane', 'lastName' => 'Customer', 'street1' => '1600 Pennsylvania Ave NW', 'city' => 'Washington', 'stateProvince' => 'DC', 'postalCode' => '20500', 'countryCode' => 'US'])
+            : new Address(['firstName' => 'Jane', 'lastName' => 'Customer', 'street1' => '111 Wellington St', 'city' => 'Ottawa', 'stateProvince' => 'ON', 'postalCode' => 'K1A 0A9', 'countryCode' => $countryCode]);
+
         $shipment = new Shipment([
             'from' => new Address(['firstName' => 'Store', 'lastName' => 'Owner', 'street1' => '475 L Enfant Plz SW', 'city' => 'Washington', 'stateProvince' => 'DC', 'postalCode' => '20260', 'countryCode' => 'US']),
-            'to' => new Address(['firstName' => 'Jane', 'lastName' => 'Customer', 'street1' => '1600 Pennsylvania Ave NW', 'city' => 'Washington', 'stateProvince' => 'DC', 'postalCode' => '20500', 'countryCode' => 'US']),
+            'to' => $to,
         ]);
 
         $shipment->addPackage(new Package([
