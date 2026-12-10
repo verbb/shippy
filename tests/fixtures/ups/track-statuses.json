@@ -1,0 +1,85 @@
+{
+    "trackResponse": {
+        "shipment": [
+            {
+                "inquiryNumber": "1ZTEST000000000010",
+                "package": [
+                    {
+                        "trackingNumber": "1ZTEST000000000010",
+                        "activity": [
+                            {
+                                "location": {
+                                    "address": {
+                                        "city": "Charlotte",
+                                        "stateProvince": "NC",
+                                        "countryCode": "US"
+                                    }
+                                },
+                                "status": {
+                                    "type": "I",
+                                    "description": "Out For Delivery Today",
+                                    "code": "OT",
+                                    "statusCode": "021"
+                                },
+                                "date": "20240423",
+                                "time": "091519"
+                            },
+                            {
+                                "location": {
+                                    "address": {
+                                        "countryCode": "US"
+                                    }
+                                },
+                                "status": {
+                                    "type": "M",
+                                    "description": "Shipper created a label, UPS has not received the package yet.",
+                                    "code": "MP",
+                                    "statusCode": "003"
+                                },
+                                "date": "20240421",
+                                "time": "120000"
+                            }
+                        ]
+                    },
+                    {
+                        "trackingNumber": "1ZTEST000000000011",
+                        "currentStatus": {
+                            "type": "M",
+                            "code": "MP",
+                            "description": "Shipper created a label, UPS has not received the package yet."
+                        },
+                        "activity": []
+                    },
+                    {
+                        "trackingNumber": "1ZTEST000000000012",
+                        "activity": [
+                            {
+                                "status": {
+                                    "type": "U",
+                                    "description": "The delivery date has been updated.",
+                                    "code": "FS"
+                                },
+                                "date": "20240425",
+                                "time": "101500"
+                            }
+                        ]
+                    },
+                    {
+                        "trackingNumber": "1ZTEST000000000013",
+                        "activity": [
+                            {
+                                "status": {
+                                    "type": "MV",
+                                    "description": "Shipment label voided",
+                                    "code": "MV"
+                                },
+                                "date": "20240422",
+                                "time": "080000"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

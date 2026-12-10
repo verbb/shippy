@@ -328,11 +328,31 @@ class UPS extends AbstractCarrier
                 'endpoint' => "api/track/v1/details/{$trackingNumber}",
             ]);
 
-            $data = $this->fetchTracking($request, function(Response $response) {
+            $statusCode = null;
+
+            $data = $this->fetchTracking($request, function(Response $response) use (&$statusCode) {
+                $statusCode = $response->getStatusCode();
+
                 return $response->json();
             });
 
             $responses[$trackingNumber] = $data;
+
+            // The Track API answers an unknown tracking number with a 404 and an error
+            if ($statusCode === 404) {
+                $error = Arr::get($data, 'response.errors.0', []);
+
+                $tracking[] = new Tracking([
+                    'carrier' => $this,
+                    'response' => $data,
+                    'trackingNumber' => $trackingNumber,
+                    'status' => Tracking::STATUS_NOT_FOUND,
+                    'statusDetail' => implode(': ', array_filter([Arr::get($error, 'code'), Arr::get($error, 'message')])),
+                    'details' => [],
+                ]);
+
+                continue;
+            }
 
             // Handle the new response structure
             $shipments = Arr::get($data, 'trackResponse.shipment', []);
@@ -358,10 +378,10 @@ class UPS extends AbstractCarrier
                     // Parse activity/tracking details
                     $activities = Arr::get($package, 'activity', []);
 
-                    // get current status from the latest (first) activity, which can be missing
-                    $latestActivity = $activities[0] ?? [];
-                    $status = $this->_mapTrackingStatus(Arr::get($latestActivity, 'status.type', ''));
-                    $statusDetail = Arr::get($latestActivity, 'status.description', '');
+                    // Get the current status from the latest (first) activity, or the package's own status without any
+                    $currentStatus = Arr::get($activities, '0.status', Arr::get($package, 'currentStatus', []));
+                    $status = $this->_mapTrackingStatus(Arr::get($currentStatus, 'type', ''), Arr::get($currentStatus, 'code', ''));
+                    $statusDetail = Arr::get($currentStatus, 'description', '');
 
                     $details = array_map(function($activity) {
                         $location = '';
@@ -392,7 +412,7 @@ class UPS extends AbstractCarrier
                             'location' => $location,
                             'description' => $description,
                             'date' => $dateTime,
-                            'status' => $this->_mapTrackingStatus(Arr::get($activity, 'status.type', '')),
+                            'status' => $this->_mapTrackingStatus(Arr::get($activity, 'status.type', ''), Arr::get($activity, 'status.code', '')),
                             'statusDetail' => Arr::get($activity, 'status.description', '')
                         ]);
                     }, $activities);
@@ -722,11 +742,18 @@ class UPS extends AbstractCarrier
     // Private Methods
     // =========================================================================
 
-    private function _mapTrackingStatus(string $status): string
+    private function _mapTrackingStatus(string $type, string $code = ''): string
     {
-        return match ($status) {
-            'I', 'P', 'M' => Tracking::STATUS_IN_TRANSIT,
+        // UPS reports out for delivery as an "I" activity with the "OT" code
+        if ($type === 'I' && $code === 'OT') {
+            return Tracking::STATUS_OUT_FOR_DELIVERY;
+        }
+
+        return match ($type) {
+            'M' => Tracking::STATUS_PRE_TRANSIT,
+            'I', 'P', 'U' => Tracking::STATUS_IN_TRANSIT,
             'D' => Tracking::STATUS_DELIVERED,
+            'MV' => Tracking::STATUS_CANCELLED,
             'X' => Tracking::STATUS_ERROR,
             default => Tracking::STATUS_UNKNOWN,
         };

@@ -35,6 +35,8 @@
 - PostNL and Colissimo rates now have the `EUR` currency.
 - Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
 - Binary responses, such as label files, are logged as their size rather than their content.
+- UPS tracking now reports a label that UPS hasn’t received yet as pre-transit instead of in transit, and adds out for delivery and cancelled (voided) statuses.
+- UPS tracking numbers UPS can’t find now return a tracking result with the not found status, alongside their error.
 
 ### Fixed
 - Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.

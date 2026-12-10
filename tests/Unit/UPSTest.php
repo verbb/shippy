@@ -101,6 +101,44 @@ class UPSTest extends TestCase
         $this->assertSame(Failure::CATEGORY_PARSE, $response->getFailures()[0]->getCategory());
     }
 
+    public function testTrackingStatusTypesAreMapped(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('ups/track-statuses.json', 200, ['Content-Type' => 'application/json']);
+
+        $tracking = $carrier->getTrackingStatus(['1ZTEST000000000010'])->getTracking();
+
+        $this->assertCount(4, $tracking);
+
+        // Out for delivery is an "I" activity with the "OT" code
+        $this->assertSame(Tracking::STATUS_OUT_FOR_DELIVERY, $tracking[0]->getStatus());
+        $this->assertSame(Tracking::STATUS_PRE_TRANSIT, $tracking[0]->getDetails()[1]->getStatus());
+
+        // Without any activity, the package's current status is used
+        $this->assertSame(Tracking::STATUS_PRE_TRANSIT, $tracking[1]->getStatus());
+
+        $this->assertSame(Tracking::STATUS_IN_TRANSIT, $tracking[2]->getStatus());
+        $this->assertSame(Tracking::STATUS_CANCELLED, $tracking[3]->getStatus());
+    }
+
+    public function testTrackingNumberNotFoundHasNotFoundStatus(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('ups/track-not-found.json', 404, ['Content-Type' => 'application/json']);
+
+        $response = $carrier->getTrackingStatus(['1ZTEST000000000099']);
+
+        $tracking = $response->getTracking();
+        $this->assertCount(1, $tracking);
+        $this->assertSame('1ZTEST000000000099', $tracking[0]->getTrackingNumber());
+        $this->assertSame(Tracking::STATUS_NOT_FOUND, $tracking[0]->getStatus());
+        $this->assertSame('TW0001: Tracking Information Not Found', $tracking[0]->getStatusDetail());
+
+        // The request's own failure is still reported
+        $this->assertCount(1, $response->getFailures());
+        $this->assertSame(404, $response->getFailures()[0]->getStatusCode());
+    }
+
     private function carrier(array $config = []): UPS
     {
         // Access tokens are cached per client ID, so each carrier needs its own to use its queued token
