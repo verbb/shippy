@@ -239,6 +239,129 @@ class USPSTest extends TestCase
         ], $this->requestedUrls());
     }
 
+    public function testLabelPackageKeepsDecimalWeightAndDimensions(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-weight-', true));
+        $shipment = $this->shipment();
+        $shipment->setPackages([new Package([
+            'length' => '6.5', 'width' => '11.25', 'height' => '2.4', 'weight' => '0.4',
+            'dimensionUnit' => 'in', 'weightUnit' => 'lb',
+        ])]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid ZIP Code.']], 400);
+
+        $carrier->getLabels($shipment, $this->rate($carrier));
+
+        $package = $this->lastJson()['packageDescription'];
+        $this->assertSame(0.4, $package['weight']);
+
+        // USPS takes the longest side as the length and the next longest as the width
+        $this->assertSame(11.25, $package['length']);
+        $this->assertSame(6.5, $package['width']);
+        $this->assertSame(2.4, $package['height']);
+    }
+
+    public function testRateRequestSendsTheLongestSideAsTheLength(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-rate-dimensions-', true));
+        $shipment = $this->shipment();
+        $shipment->setPackages([new Package([
+            'length' => '4', 'width' => '18', 'height' => '9', 'weight' => '2',
+            'dimensionUnit' => 'in', 'weightUnit' => 'lb',
+        ])]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => []]);
+
+        $carrier->getRates($shipment);
+
+        $payload = $this->lastJson();
+        $this->assertEquals([18, 9, 4], [$payload['length'], $payload['width'], $payload['height']]);
+    }
+
+    public function testRatesReturnOneRatePerServiceCodePreferringTheStandardEntry(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-rates-', true));
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => [
+            $this->rateOption('USPS_GROUND_ADVANTAGE', 'SP', 5.10, 'DESTINATION_DELIVERY_UNIT', 'USPS Ground Advantage Machinable DDU Single-piece'),
+            $this->rateOption('USPS_GROUND_ADVANTAGE', 'SP', 7.45, 'NONE', 'USPS Ground Advantage Machinable Single-piece'),
+            $this->rateOption('USPS_GROUND_ADVANTAGE', 'SP', 7.95, 'NONE', 'USPS Ground Advantage Nonstandard Single-piece', 'NONSTANDARD'),
+            $this->rateOption('PRIORITY_MAIL', 'O1', 30.20, 'DESTINATION_SECTIONAL_CENTER_FACILITY', 'PMOD DSCF Full Tray Box'),
+            $this->rateOption('PRIORITY_MAIL', 'O1', 28.10, 'DESTINATION_SECTIONAL_CENTER_FACILITY', 'PMOD DSCF Full Tray Box'),
+        ]]);
+
+        $response = $carrier->getRates($this->shipment());
+
+        $rates = [];
+
+        foreach ($response->getRates() as $rate) {
+            $rates[$rate->getServiceCode()] = [$rate->getRate(), $rate->getServiceName()];
+        }
+
+        $this->assertSame([
+            'USPS_GROUND_ADVANTAGE__SP' => ['7.45', 'USPS Ground Advantage Machinable Single-piece'],
+            // A service only offered with destination entry keeps its cheapest rate
+            'PRIORITY_MAIL__O1' => ['28.1', 'PMOD DSCF Full Tray Box'],
+        ], $rates);
+    }
+
+    public function testLabelUsesTheProcessingCategoryAndEntryFacilityOfTheQuotedRate(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-rate-', true));
+        $rate = new Rate([
+            'carrier' => $carrier,
+            'serviceCode' => 'USPS_GROUND_ADVANTAGE__SP',
+            'response' => $this->rateOption('USPS_GROUND_ADVANTAGE', 'SP', 7.95, 'NONE', 'USPS Ground Advantage Nonstandard Single-piece', 'NONSTANDARD'),
+        ]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid ZIP Code.']], 400);
+
+        $carrier->getLabels($this->shipment(), $rate);
+
+        $package = $this->lastJson()['packageDescription'];
+        $this->assertSame('NONSTANDARD', $package['processingCategory']);
+        $this->assertSame('NONE', $package['destinationEntryFacilityType']);
+    }
+
+    public function testLabelSendsTheCompanyAsTheFirm(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-firm-', true));
+        $shipment = $this->shipment();
+        $shipment->getTo()->setCompanyName('Acme Widgets');
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid ZIP Code.']], 400);
+
+        $carrier->getLabels($shipment, $this->rate($carrier));
+
+        $payload = $this->lastJson();
+        $this->assertSame('Acme Widgets', $payload['toAddress']['firm']);
+        $this->assertArrayNotHasKey('firm', $payload['fromAddress']);
+    }
+
+    public function testServiceCodesMatchTheMailClassesUSPSReturns(): void
+    {
+        $serviceCodes = USPS::getServiceCodes()['US'];
+
+        // Returned by the Domestic Prices API in December 2026
+        foreach (['MEDIA_MAIL__SP', 'LIBRARY_MAIL__SP', 'PRIORITY_MAIL__P6', 'MARKETING_MAIL_PARCELS__PR', 'MARKETING_MAIL_PARCELS__NP', 'MARKETING_MAIL_PARCELS__PN', 'MARKETING_MAIL_PARCELS__NN', 'MARKETING_MAIL_PARCELS__3D'] as $serviceCode) {
+            $this->assertArrayHasKey($serviceCode, $serviceCodes);
+        }
+
+        // `SA` and `USPS_MARKETING_MAIL` aren't USPS mail classes, so these never matched a rate
+        foreach (array_keys($serviceCodes) as $serviceCode) {
+            $this->assertStringStartsNotWith('SA__', $serviceCode);
+            $this->assertStringStartsNotWith('USPS_MARKETING_MAIL__', $serviceCode);
+        }
+    }
+
     private function carrier(string $clientId, array $config = []): USPS
     {
         return new USPS(array_merge([
@@ -254,6 +377,28 @@ class USPSTest extends TestCase
     private function requestedUrls(): array
     {
         return array_map(fn($request) => (string)$request->getUri()->withQuery(''), $this->transport->requests());
+    }
+
+    private function lastJson(): array
+    {
+        return json_decode((string)$this->transport->lastRequest()->getBody(), true);
+    }
+
+    private function rateOption(string $mailClass, string $rateIndicator, float $price, string $entryFacility, string $description, string $processingCategory = 'MACHINABLE'): array
+    {
+        return [
+            'totalBasePrice' => $price,
+            'rates' => [[
+                'mailClass' => $mailClass,
+                'priceType' => 'COMMERCIAL',
+                'rateIndicator' => $rateIndicator,
+                'processingCategory' => $processingCategory,
+                'destinationEntryFacilityType' => $entryFacility,
+                'description' => $description,
+                'price' => $price,
+                'fees' => [],
+            ]],
+        ];
     }
 
     private function queueToken(): void

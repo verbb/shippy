@@ -5,6 +5,7 @@ use DateTime;
 use Illuminate\Support\Arr;
 use verbb\shippy\exceptions\InvalidRequestException;
 use verbb\shippy\helpers\Json;
+use verbb\shippy\models\Address;
 use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
@@ -65,9 +66,10 @@ class USPS extends AbstractCarrier
                 'PRIORITY_MAIL__FB' => 'Priority Mail Medium Flat Rate Box',
                 'PRIORITY_MAIL__PL' => 'Priority Mail Large Flat Rate Box',
                 'PRIORITY_MAIL__PM' => 'Priority Mail Large Flat Rate Box APO/FPO/DPO',
-                'PRIORITY_MAIL__SP' => 'PMOD DSCF Single-piece',
+                'PRIORITY_MAIL__SP' => 'Priority Mail Single-piece',
                 'PRIORITY_MAIL__CP' => 'Priority Mail Cubic Non-Soft Pack Tier 1',
                 'PRIORITY_MAIL__P5' => 'Priority Mail Cubic Soft Pack Tier 1',
+                'PRIORITY_MAIL__P6' => 'Priority Mail Cubic Soft Pack Tier 2',
                 'PRIORITY_MAIL__O1' => 'PMOD DSCF Full Tray Box',
                 'PRIORITY_MAIL__O2' => 'PMOD DSCF Half Tray Box',
                 'PRIORITY_MAIL__O3' => 'PMOD DSCF Extended Managed Mail Tray Box',
@@ -84,25 +86,19 @@ class USPS extends AbstractCarrier
                 'USPS_GROUND_ADVANTAGE__P5' => 'USPS Ground Advantage Cubic Soft Pack Tier 1',
                 'USPS_GROUND_ADVANTAGE__P6' => 'USPS Ground Advantage Cubic Soft Pack Tier 2',
 
-                'SA__N5' => 'USPS Marketing Mail Nonprofit Parcels DSCF Nonprofit 5-digit',
-                'SA__ND' => 'USPS Marketing Mail Nonprofit Parcels Nonprofit NDC',
-                'SA__NT' => 'USPS Marketing Mail Nonprofit Parcels DSCF Nonprofit SCF',
-                'SA__NM' => 'USPS Marketing Mail Nonprofit Parcels Nonprofit Mixed NDC',
-
-                'USPS_MARKETING_MAIL__NT' => 'USPS Marketing Mail Parcels DSCF Nonprofit SCF',
-                'USPS_MARKETING_MAIL__N5' => 'USPS Marketing Mail Parcels DSCF Nonprofit 5-digit',
-                'USPS_MARKETING_MAIL__BM' => 'USPS Marketing Mail Parcels NDC',
-                'USPS_MARKETING_MAIL__ND' => 'USPS Marketing Mail Parcels Nonprofit NDC',
-                'USPS_MARKETING_MAIL__3D' => 'USPS Marketing Mail Parcels DSCF 3-Digit',
-                'USPS_MARKETING_MAIL__5D' => 'USPS Marketing Mail Parcels DSCF 5-digit',
-                'USPS_MARKETING_MAIL__MB' => 'USPS Marketing Mail Parcels Mixed NDC',
-                'USPS_MARKETING_MAIL__NM' => 'USPS Marketing Mail Parcels Nonprofit Mixed NDC',
+                'MARKETING_MAIL_PARCELS__PR' => 'USPS Marketing Mail Heavy Printed Matter Commercial Presorted',
+                'MARKETING_MAIL_PARCELS__NP' => 'USPS Marketing Mail Heavy Printed Matter Commercial Nonpresorted',
+                'MARKETING_MAIL_PARCELS__PN' => 'USPS Marketing Mail Heavy Printed Matter Nonprofit Presorted',
+                'MARKETING_MAIL_PARCELS__NN' => 'USPS Marketing Mail Heavy Printed Matter Nonprofit Nonpresorted',
+                'MARKETING_MAIL_PARCELS__3D' => 'USPS Marketing Mail Parcels 3-Digit',
 
                 'BOUND_PRINTED_MATTER__PR' => 'Bound Printed Matter DSCF Presorted',
 
+                'LIBRARY_MAIL__SP' => 'Library Mail Single-piece',
                 'LIBRARY_MAIL__BA' => 'Library Mail Basic',
                 'LIBRARY_MAIL__5D' => 'Library Mail 5-digit',
 
+                'MEDIA_MAIL__SP' => 'Media Mail Single-piece',
                 'MEDIA_MAIL__BA' => 'Media Mail Basic',
                 'MEDIA_MAIL__5D' => 'Media Mail 5-digit',
             ],
@@ -251,15 +247,20 @@ class USPS extends AbstractCarrier
 
         $box = $shipment->getPackages()[0] ?? null;
 
+        // Use values for a single box, then multiple afterwards, due to lack of API support for multi-boxes
+        [$length, $width, $height] = $this->_getDimensions(
+            max((float)$box?->getLength(2), 0.1),
+            max((float)$box?->getWidth(2), 0.1),
+            max((float)$box?->getHeight(2), 0.1),
+        );
+
         $payload = [
             'originZIPCode' => $shipment->getFrom()->getPostalCode(),
             'mailingDate' => $shipDate,
             'priceType' => $this->priceType ?: 'COMMERCIAL',
-
-            // Use values for a single box, then multiple afterwards, due to lack of API support for multi-boxes
-            'length' => max((float)$box?->getLength(2), 0.1),
-            'width' => max((float)$box?->getWidth(2), 0.1),
-            'height' => max((float)$box?->getHeight(2), 0.1),
+            'length' => $length,
+            'width' => $width,
+            'height' => $height,
             'weight' => max((float)$box?->getWeight(2), 0.1),
         ];
 
@@ -309,15 +310,11 @@ class USPS extends AbstractCarrier
 
             $mailClass = Arr::get($shippingRate, 'rates.0.mailClass', '');
             $rateIndicator = Arr::get($shippingRate, 'rates.0.rateIndicator', '');
-            $processingCategory = Arr::get($shippingRate, 'rates.0.processingCategory', '');
 
             // Store a few things as the "service code" to give more options for services and handle labels
             $serviceCode = implode('__', [$mailClass, $rateIndicator]);
 
-            // Different service codes can produce the same price, so no need to duplicate them (machinable vs standard)
-            $rateKey = implode('__', [$mailClass, $rateIndicator, $rate]);
-
-            $processedRates[$rateKey][] = new Rate([
+            $processedRates[$serviceCode][] = new Rate([
                 'carrier' => $this,
                 'response' => $shippingRate,
                 'serviceName' => $serviceName,
@@ -326,13 +323,14 @@ class USPS extends AbstractCarrier
             ]);
         }
 
-        // There will be lots of rates per `mailClass`, so just return the cheapest for each
-        foreach ($processedRates as $serviceCode => $serviceProcessedRates) {
+        // USPS returns several options for each service code, such as machinable and nonstandard, or dropped off at a
+        // destination facility. Return one for each, preferring options that don't need a destination entry drop-off.
+        foreach ($processedRates as $serviceProcessedRates) {
             usort($serviceProcessedRates, function(Rate $a, Rate $b) {
-                return $a->getRate() <=> $b->getRate();
+                return [$this->_isDestinationEntryRate($a), (float)$a->getRate()] <=> [$this->_isDestinationEntryRate($b), (float)$b->getRate()];
             });
 
-            $rates[] = $serviceProcessedRates[0] ?? [];
+            $rates[] = $serviceProcessedRates[0];
         }
 
         return new RateResponse([
@@ -371,11 +369,20 @@ class USPS extends AbstractCarrier
         $shipDate = (new DateTime())->modify('+1 day')->format('Y-m-d');
         $labelFormat = (string)Arr::get($options, 'labelFormat', 'PDF');
 
-        // The service code will contain `mailClass`, `rateIndicator` and `processingCategory` but provide fallbacks
-        $serviceCode = explode('__', $rate->getServiceCode());
+        // The service code holds the `mailClass` and `rateIndicator`. A rate from `getRates()` also holds the processing
+        // category and destination entry facility it was quoted for, so the label matches the quote.
+        $serviceCode = explode('__', (string)$rate->getServiceCode());
         $mailClass = $serviceCode[0] ?? '';
         $rateIndicator = $serviceCode[1] ?? 'SP';
-        $processingCategory = $serviceCode[2] ?? 'MACHINABLE';
+        $processingCategory = Arr::get($rate->getResponse(), 'rates.0.processingCategory') ?: ($serviceCode[2] ?? 'MACHINABLE');
+        $destinationEntryFacilityType = Arr::get($rate->getResponse(), 'rates.0.destinationEntryFacilityType') ?: 'NONE';
+
+        // Every package goes on one label
+        [$length, $width, $height] = $this->_getDimensions(
+            (float)$shipment->getTotalLength($this),
+            (float)$shipment->getTotalWidth($this),
+            (float)$shipment->getTotalHeight($this),
+        );
 
         $payload = [
             'imageInfo' => [
@@ -387,24 +394,8 @@ class USPS extends AbstractCarrier
                 'suppressMailDate' => false,
                 'returnLabel' => false,
             ],
-            'toAddress' => [
-                'firstName' => $shipment->getTo()->getFirstName(),
-                'lastName' => $shipment->getTo()->getLastName(),
-                'streetAddress' => $shipment->getTo()->getStreet1(),
-                'secondaryAddress' => $shipment->getTo()->getStreet2(),
-                'city' => $shipment->getTo()->getCity(),
-                'state' => $shipment->getTo()->getStateProvince(),
-                'ZIPCode' => $shipment->getTo()->getPostalCode(),
-            ],
-            'fromAddress' => [
-                'firstName' => $shipment->getFrom()->getFirstName(),
-                'lastName' => $shipment->getFrom()->getLastName(),
-                'streetAddress' => $shipment->getFrom()->getStreet1(),
-                'secondaryAddress' => $shipment->getFrom()->getStreet2(),
-                'city' => $shipment->getFrom()->getCity(),
-                'state' => $shipment->getFrom()->getStateProvince(),
-                'ZIPCode' => $shipment->getFrom()->getPostalCode(),
-            ],
+            'toAddress' => $this->_getLabelAddress($shipment->getTo()),
+            'fromAddress' => $this->_getLabelAddress($shipment->getFrom()),
             'packageDescription' => [
                 'mailClass' => $mailClass,
                 'rateIndicator' => $rateIndicator,
@@ -412,11 +403,11 @@ class USPS extends AbstractCarrier
                 'dimensionsUOM' => self::getDimensionUnit($shipment),
                 'processingCategory' => $processingCategory,
                 'mailingDate' => $shipDate,
-                'destinationEntryFacilityType' => 'NONE',
-                'length' => (float)$shipment->getTotalLength($this, 0),
-                'width' => (float)$shipment->getTotalWidth($this, 0),
-                'height' => (float)$shipment->getTotalHeight($this, 0),
-                'weight' => (float)$shipment->getTotalWeight($this, 0),
+                'destinationEntryFacilityType' => $destinationEntryFacilityType,
+                'length' => $length,
+                'width' => $width,
+                'height' => $height,
+                'weight' => (float)$shipment->getTotalWeight($this),
             ],
         ];
 
@@ -753,6 +744,41 @@ class USPS extends AbstractCarrier
         };
     }
 
+    private function _isDestinationEntryRate(Rate $rate): bool
+    {
+        $entryFacilityType = Arr::get($rate->getResponse(), 'rates.0.destinationEntryFacilityType');
+
+        return $entryFacilityType && $entryFacilityType !== 'NONE';
+    }
+
+    private function _getDimensions(float $length, float $width, float $height): array
+    {
+        // USPS measures the longest side as the length and the next longest as the width
+        $dimensions = [$length, $width, $height];
+        rsort($dimensions);
+
+        return $dimensions;
+    }
+
+    private function _getLabelAddress(Address $address): array
+    {
+        $labelAddress = [
+            'firstName' => $address->getFirstName(),
+            'lastName' => $address->getLastName(),
+            'streetAddress' => $address->getStreet1(),
+            'secondaryAddress' => $address->getStreet2(),
+            'city' => $address->getCity(),
+            'state' => $address->getStateProvince(),
+            'ZIPCode' => $address->getPostalCode(),
+        ];
+
+        // USPS takes a business name of up to 50 characters, which addresses it when there's no person's name
+        if ($companyName = trim($address->getCompanyName())) {
+            $labelAddress['firm'] = mb_substr($companyName, 0, 50);
+        }
+
+        return $labelAddress;
+    }
     private function _parseMultipartResponse(string $data, string $boundary): array
     {
         $parsed = [];

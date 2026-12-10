@@ -8,9 +8,13 @@
 - Add an optional `maxDimensionsSum` limit to static rate boxes, for carriers that limit a parcel’s length + width + height.
 - Add `ColissimoRates::ZONE_UK`, for Colissimo’s United Kingdom prices.
 - Add the `useShipmentPrices` setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel. It’s off by default, and rates are named by their product ID when it’s on.
+- Add the USPS Media Mail and Library Mail single-piece, Priority Mail Cubic Soft Pack Tier 2, USPS Marketing Mail Parcels 3-Digit and USPS Marketing Mail Heavy Printed Matter service codes, which USPS returns but Shippy didn’t list.
 
 ### Changed
 - USPS now honours `isProduction`. When it’s off, rates, payment authorisation and labels use USPS’s Testing Environment for Mailers (`apis-tem.usps.com`) instead of production. Shippy used to send every request to production, so labels created with `isProduction` off were real and charged to your USPS account. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test rates and labels.** Tracking always uses production, as USPS has no test environment for it.
+- USPS rates now return one rate for each service code, preferring the standard rate over one that needs a drop-off at a destination facility, such as DDU or DSCF. Some services were listed more than once at different prices, and the cheapest could be a destination entry price that the label wouldn’t match. Prices change for these services.
+- USPS rate and label requests now send a package’s longest side as its length and the next longest as its width, as USPS requires. Prices can change for packages measured in another order.
+- USPS labels now use the processing category and destination entry facility of the rate from `getRates()`, instead of always machinable with no destination entry, and send the company name as the firm.
 - Australia Post Postage Assessment Calculator rates now quote each package on its own and add the prices together, instead of quoting every package as one combined parcel. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
 - Australia Post Shipping and Tracking rates are now the total price for every package, instead of the first package’s price. Prices change for shipments with more than one package, and a product is only offered when it can carry every package.
 - Australia Post labels now fire the `beforeFetchLabels` and `afterFetchLabels` events instead of the rate events, and their failures have the `labels` operation.
@@ -47,6 +51,8 @@
 - Fix Colissimo zone B and C parcels between 10 and 20 kg having no rates.
 - Fix Colissimo Economique Outre-mer parcels between 20 and 30 kg getting the 20 kg price.
 - Fix PostNL rate classes failing to load on case-sensitive file systems when used before `PostNLRates`.
+- Fix USPS labels rounding weight and dimensions to whole pounds and inches, which could label a 0.4 lb parcel at 1 lb.
+- Fix the USPS `PRIORITY_MAIL__SP` service being named “PMOD DSCF Single-piece” instead of “Priority Mail Single-piece”.
 - Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
 - Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
 - Fix empty label downloads being returned as labels.
@@ -55,6 +61,9 @@
 - Deprecate the Sendle carrier. Sendle closed its API in January 2026, so every request now returns a configuration failure.
 - Deprecate the UPS Freight carrier. UPS stopped supporting its freight APIs on 1 May 2024, so every request now returns a configuration failure.
 - Deprecate the Fastway carrier, which is now Aramex Australia. Use the Aramex Australia carrier instead. Fastway rates, which have never worked, now return a configuration failure.
+
+### Removed
+- Remove the USPS `SA__` and `USPS_MARKETING_MAIL__` service codes. They aren’t USPS mail classes, so they never returned a rate. USPS Marketing Mail rates use the `MARKETING_MAIL_PARCELS__` codes.
 
 ## 1.4.1 - 2026-12-10
 
