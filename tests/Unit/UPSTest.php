@@ -206,6 +206,102 @@ class UPSTest extends TestCase
         $this->assertSame('Jane Citizen', $payload['ShipTo']['AttentionName']);
     }
 
+    public function testSignatureIsNotRequestedByDefault(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueJson($this->rateResponse(['03']));
+
+        $carrier->getRates($this->shipment('US', 'US'));
+
+        $payload = $this->lastPayload()['RateRequest']['Shipment'];
+        $this->assertArrayNotHasKey('ShipmentServiceOptions', $payload);
+        $this->assertArrayNotHasKey('PackageServiceOptions', $payload['Package'][0]);
+    }
+
+    public function testSignatureIsRequestedPerPackageWithinTheUnitedStates(): void
+    {
+        $carrier = $this->carrier(['requireSignature' => 'required']);
+        $this->transport->queueJson($this->rateResponse(['03']));
+
+        $carrier->getRates($this->shipment('US', 'PR', 2));
+
+        $payload = $this->lastPayload()['RateRequest']['Shipment'];
+        $this->assertSame('2', $payload['Package'][0]['PackageServiceOptions']['DeliveryConfirmation']['DCISType']);
+        $this->assertSame('2', $payload['Package'][1]['PackageServiceOptions']['DeliveryConfirmation']['DCISType']);
+        $this->assertArrayNotHasKey('ShipmentServiceOptions', $payload);
+
+        $carrier = $this->carrier(['requireSignature' => 'adult', 'accountNumber' => 'A1B2C3']);
+        $this->transport->queueJson(['ShipmentResponse' => ['ShipmentResults' => []]]);
+
+        $carrier->getLabels($this->shipment('US', 'US'), $this->rate($carrier, '03'));
+
+        $payload = $this->lastPayload()['ShipmentRequest']['Shipment'];
+        $this->assertSame('3', $payload['Package'][0]['PackageServiceOptions']['DeliveryConfirmation']['DCISType']);
+    }
+
+    public function testSignatureIsRequestedPerShipmentOutsideTheUnitedStates(): void
+    {
+        $carrier = $this->carrier(['requireSignature' => 'adult']);
+        $this->transport->queueJson($this->rateResponse(['11']));
+
+        $carrier->getRates($this->shipment('AU', 'AU'));
+
+        $payload = $this->lastPayload()['RateRequest']['Shipment'];
+        $this->assertSame('2', $payload['ShipmentServiceOptions']['DeliveryConfirmation']['DCISType']);
+        $this->assertArrayNotHasKey('PackageServiceOptions', $payload['Package'][0]);
+
+        $carrier = $this->carrier(['requireSignature' => 'required', 'accountNumber' => 'A1B2C3']);
+        $this->transport->queueJson(['ShipmentResponse' => ['ShipmentResults' => []]]);
+
+        $carrier->getLabels($this->shipment('US', 'CA'), $this->rate($carrier, '11'));
+
+        $payload = $this->lastPayload()['ShipmentRequest']['Shipment'];
+        $this->assertSame('1', $payload['ShipmentServiceOptions']['DeliveryConfirmation']['DCISType']);
+    }
+
+    public function testIncludeInsuranceSendsTheDeclaredValue(): void
+    {
+        $carrier = $this->carrier(['includeInsurance' => true]);
+        $this->transport->queueJson($this->rateResponse(['03']));
+
+        $carrier->getRates($this->shipment('US', 'US'));
+
+        $declaredValue = $this->lastPayload()['RateRequest']['Shipment']['Package'][0]['PackageServiceOptions']['DeclaredValue'];
+        $this->assertSame(['CurrencyCode' => 'USD', 'MonetaryValue' => '50'], $declaredValue);
+    }
+
+    public function testCrossBorderLabelsDescribeTheirGoods(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['ShipmentResponse' => ['ShipmentResults' => []]]);
+
+        $shipment = $this->shipment('US', 'CA', 2);
+        $shipment->getPackages()[0]->setDescription('Cotton t-shirts');
+        $shipment->getPackages()[1]->setContent('Ceramic mugs and other kitchen homewares for testing');
+
+        $carrier->getLabels($shipment, $this->rate($carrier, '11'));
+
+        $this->assertSame('Cotton t-shirts, Ceramic mugs and other kitchen ho', $this->lastPayload()['ShipmentRequest']['Shipment']['Description']);
+
+        // Domestic labels, and packages without a description, are sent as before
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['ShipmentResponse' => ['ShipmentResults' => []]]);
+
+        $shipment = $this->shipment('US', 'US');
+        $shipment->getPackages()[0]->setDescription('Cotton t-shirts');
+
+        $carrier->getLabels($shipment, $this->rate($carrier, '03'));
+
+        $this->assertArrayNotHasKey('Description', $this->lastPayload()['ShipmentRequest']['Shipment']);
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['ShipmentResponse' => ['ShipmentResults' => []]]);
+
+        $carrier->getLabels($this->shipment('US', 'CA'), $this->rate($carrier, '11'));
+
+        $this->assertArrayNotHasKey('Description', $this->lastPayload()['ShipmentRequest']['Shipment']);
+    }
+
     private function carrier(array $config = []): UPS
     {
         // Access tokens are cached per client ID, so each carrier needs its own to use its queued token

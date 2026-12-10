@@ -25,6 +25,9 @@ class UPS extends AbstractCarrier
     // Constants
     // =========================================================================
 
+    public const SIGNATURE_REQUIRED = 'required';
+    public const SIGNATURE_ADULT = 'adult';
+
     // Codes UPS returns that aren't in a region's list, from the Shipping API's service codes
     private const EXTRA_SERVICE_NAMES = [
         '17' => 'UPS Worldwide Economy DDU',
@@ -39,8 +42,9 @@ class UPS extends AbstractCarrier
         'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
     ];
 
-    // UPS's limit for contact names
+    // UPS's limits for contact names and the description of goods
     private const NAME_LENGTH = 35;
+    private const DESCRIPTION_LENGTH = 50;
 
 
     // Static Methods
@@ -155,6 +159,7 @@ class UPS extends AbstractCarrier
     protected ?string $clientSecret = null;
     protected ?string $accountNumber = null;
     protected ?string $pickupType = '01';
+    protected ?string $requireSignature = null;
     protected bool $includeInsurance = false;
     protected bool $addDeclaredValue = false;
     protected string $apiVersion = 'v2409';
@@ -218,6 +223,20 @@ class UPS extends AbstractCarrier
         return $this;
     }
 
+    public function getRequireSignature(): ?string
+    {
+        return $this->requireSignature;
+    }
+
+    /**
+     * Requests a signature on delivery, which UPS charges for. Use `required` or `adult`, or `null` for none.
+     */
+    public function setRequireSignature(?string $requireSignature): UPS
+    {
+        $this->requireSignature = $requireSignature;
+        return $this;
+    }
+
     public function getIncludeInsurance(): bool
     {
         return $this->includeInsurance;
@@ -263,6 +282,8 @@ class UPS extends AbstractCarrier
                 ],
             ],
         ];
+
+        $payload['RateRequest']['Shipment'] = $this->_addDeliveryConfirmation($payload['RateRequest']['Shipment'], $shipment);
 
         // Use for negotiated rates, but not compulsary
         if ($this->accountNumber) {
@@ -525,6 +546,14 @@ class UPS extends AbstractCarrier
         ];
 
         $payload['ShipmentRequest']['Shipment']['Shipper']['ShipperNumber'] = $this->accountNumber;
+        $payload['ShipmentRequest']['Shipment'] = $this->_addDeliveryConfirmation($payload['ShipmentRequest']['Shipment'], $shipment);
+
+        // UPS requires a description of goods when the shipment crosses a border
+        if ($shipment->getFrom()->getCountryCode() !== $shipment->getTo()->getCountryCode()) {
+            if ($description = $this->_getGoodsDescription($shipment)) {
+                $payload['ShipmentRequest']['Shipment']['Description'] = $description;
+            }
+        }
 
         $request = new Request([
             'endpoint' => "api/shipments/$this->apiVersion/ship",
@@ -730,7 +759,8 @@ class UPS extends AbstractCarrier
                 ],
             ];
 
-            if ($this->getAddDeclaredValue()) {
+            // UPS insures parcels up to their declared value
+            if ($this->getAddDeclaredValue() || $this->getIncludeInsurance()) {
                 $providerPackage['PackageServiceOptions'] = [
                     'DeclaredValue' => [
                         'CurrencyCode' => $shipment->getCurrency(),
@@ -806,6 +836,43 @@ class UPS extends AbstractCarrier
         }
 
         return self::EXTRA_SERVICE_NAMES[$serviceCode] ?? '';
+    }
+
+    private function _getGoodsDescription(Shipment $shipment): string
+    {
+        $descriptions = [];
+
+        foreach ($shipment->getPackages() as $package) {
+            $description = trim($package->getDescription() ?: $package->getContent());
+
+            if ($description !== '') {
+                $descriptions[] = $description;
+            }
+        }
+
+        return mb_substr(implode(', ', array_unique($descriptions)), 0, self::DESCRIPTION_LENGTH);
+    }
+
+    private function _addDeliveryConfirmation(array $shipmentPayload, Shipment $shipment): array
+    {
+        $adult = $this->requireSignature === self::SIGNATURE_ADULT;
+
+        if (!$adult && $this->requireSignature !== self::SIGNATURE_REQUIRED) {
+            return $shipmentPayload;
+        }
+
+        // UPS confirms delivery per package within the US and Puerto Rico, and per shipment everywhere else
+        $domestic = ['US', 'PR'];
+
+        if (in_array($shipment->getFrom()->getCountryCode(), $domestic, true) && in_array($shipment->getTo()->getCountryCode(), $domestic, true)) {
+            foreach ($shipmentPayload['Package'] as $key => $package) {
+                $shipmentPayload['Package'][$key]['PackageServiceOptions']['DeliveryConfirmation']['DCISType'] = $adult ? '3' : '2';
+            }
+        } else {
+            $shipmentPayload['ShipmentServiceOptions']['DeliveryConfirmation']['DCISType'] = $adult ? '2' : '1';
+        }
+
+        return $shipmentPayload;
     }
 
     private function _getWeightUnit(Shipment $shipment): string

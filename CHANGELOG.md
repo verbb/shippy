@@ -9,6 +9,7 @@
 - Add `ColissimoRates::ZONE_UK`, for Colissimo’s United Kingdom prices.
 - Add the `useShipmentPrices` setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel. It’s off by default, and rates are named by their product ID when it’s on.
 - Add the USPS Media Mail and Library Mail single-piece, Priority Mail Cubic Soft Pack Tier 2, USPS Marketing Mail Parcels 3-Digit and USPS Marketing Mail Heavy Printed Matter service codes, which USPS returns but Shippy didn’t list.
+- Add the `requireSignature` setting to UPS, which asks for a signature (`required`) or an adult signature (`adult`) on delivery. It’s off by default. Stores that already pass it, such as through Postie’s Require Signature setting, will see UPS’s signature charge in their rates.
 
 ### Changed
 - USPS now honours `isProduction`. When it’s off, rates, payment authorisation and labels use USPS’s Testing Environment for Mailers (`apis-tem.usps.com`) instead of production. Shippy used to send every request to production, so labels created with `isProduction` off were real and charged to your USPS account. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test rates and labels.** Tracking always uses production, as USPS has no test environment for it.
@@ -35,6 +36,8 @@
 - PostNL and Colissimo rates now have the `EUR` currency.
 - Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
 - Binary responses, such as label files, are logged as their size rather than their content.
+- UPS `includeInsurance` now sends each package’s price as its declared value, the same as `addDeclaredValue`. It had no effect before, so rates change for stores that turned it on.
+- UPS labels for shipments that cross a border now send the packages’ description, or their content, as the description of goods UPS requires.
 - UPS tracking now reports a label that UPS hasn’t received yet as pre-transit instead of in transit, and adds out for delivery and cancelled (voided) statuses.
 - UPS tracking numbers UPS can’t find now return a tracking result with the not found status, alongside their error.
 - UPS addresses now send the company name as the contact name, with the person’s name as the attention name, trimmed to UPS’s 35-character limit.
