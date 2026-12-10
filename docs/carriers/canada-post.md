@@ -60,6 +60,8 @@ $labelResponse = $shipment->getLabels($rate, [
 ]);
 ```
 
+Canada Post requires the recipient's phone number on labels to the United States and other countries. If the recipient's address has no phone number, Shippy returns a configuration failure without sending the shipment to Canada Post. Labels within Canada don't need one.
+
 ## Label Formats
 Canada Post creates labels as PDFs by default. You can request ZPL II output with the carrier-independent label options.
 

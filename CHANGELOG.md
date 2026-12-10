@@ -58,6 +58,7 @@
 - Canada Post labels now create a shipment with its own label for each package, instead of one shipment with every package’s weight. If a package fails, labels for the remaining packages aren’t created.
 - Canada Post labels are now picked up from the sender’s postal code, which Canada Post prices them from, instead of Canada Post’s Montreal sample postal code `H2B1A0`. The `requestedShippingPoint` label option still overrides it. Label prices can change.
 - Canada Post labels now send their options as `true` and `false`, as Canada Post’s schema requires, instead of `1` and `0`.
+- Canada Post labels to the United States and other countries now return a configuration failure without sending the shipment when the recipient has no phone number, which Canada Post requires on these labels. Labels within Canada are unchanged.
 - Canada Post tracking numbers Canada Post can’t find now return a tracking result with the not found status, alongside their error.
 - Canada Post’s `DOM.LIB` service is now named Library Materials, and `USA.TP.LVM` is named Tracked Packet - USA (LVM), as Canada Post names them.
 - Update Colissimo rates to La Poste’s public prices from 1 January 2027, replacing the 2018 prices. Most prices rise and some fall, so check your shipping markups.

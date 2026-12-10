@@ -540,6 +540,56 @@ XML);
         $this->assertStringStartsWith('Server: ', $response->getErrors()[0]);
     }
 
+    /**
+     * @dataProvider labelsOutsideCanadaProvider
+     */
+    public function testLabelsOutsideCanadaNeedTheRecipientsPhone(string $toPostalCode, string $toCountryCode): void
+    {
+        $response = $this->carrier->getLabels($this->shipment('K1A0B1', $toPostalCode, $toCountryCode), $this->rate());
+
+        $this->assertSame([], $response->getLabels());
+        $this->assertSame(['Canada Post needs the recipient’s phone number for labels sent outside Canada.'], $response->getErrors());
+        $this->assertSame(Failure::CATEGORY_CONFIGURATION, $response->getFailures()[0]->getCategory());
+        $this->assertSame(Failure::OPERATION_LABELS, $response->getFailures()[0]->getOperation());
+        $this->assertSame([], $this->transport->requests());
+    }
+
+    /**
+     * @dataProvider labelsOutsideCanadaProvider
+     */
+    public function testLabelsOutsideCanadaSendTheRecipientsPhone(string $toPostalCode, string $toCountryCode): void
+    {
+        $this->queueShipment();
+
+        $shipment = $this->shipment('K1A0B1', $toPostalCode, $toCountryCode);
+        $shipment->getTo()->setPhone('212-555-0142');
+
+        $response = $this->carrier->getLabels($shipment, $this->rate());
+
+        $this->assertCount(1, $response->getLabels());
+        $this->assertSame([], $response->getErrors());
+        $this->assertStringContainsString('<client-voice-number>212-555-0142</client-voice-number>', (string)$this->transport->requests()[0]->getBody());
+    }
+
+    public function labelsOutsideCanadaProvider(): array
+    {
+        return [
+            'United States' => ['10001', 'US'],
+            'International' => ['SW1A 1AA', 'GB'],
+        ];
+    }
+
+    public function testDomesticLabelsDoNotNeedTheRecipientsPhone(): void
+    {
+        $this->queueShipment();
+
+        $response = $this->carrier->getLabels($this->shipment(), $this->rate());
+
+        $this->assertCount(1, $response->getLabels());
+        $this->assertSame([], $response->getErrors());
+        $this->assertStringNotContainsString('<client-voice-number>', (string)$this->transport->requests()[0]->getBody());
+    }
+
     private function priceQuotes(array $quotes): string
     {
         $xml = '';

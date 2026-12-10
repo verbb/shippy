@@ -365,7 +365,7 @@ class CanadaPost extends AbstractCarrier
 
         $packages = $shipment->getPackagesForCarrier($this);
 
-        if ($error = $this->_validatePackages($packages, Failure::OPERATION_LABELS)) {
+        if ($error = $this->_validatePackages($packages, Failure::OPERATION_LABELS) ?? $this->_validateRecipientPhone($shipment)) {
             return new LabelResponse([
                 'response' => $error,
             ]);
@@ -593,8 +593,26 @@ class CanadaPost extends AbstractCarrier
             return null;
         }
 
-        $message = 'Canada Post needs at least one package.';
+        return $this->_getConfigurationError($operation, 'Canada Post needs at least one package.');
+    }
 
+    /**
+     * Canada Post requires the recipient's phone number on US and international labels, so a label without one isn't
+     * sent rather than sent with a placeholder number.
+     */
+    private function _validateRecipientPhone(Shipment $shipment): ?array
+    {
+        $to = $shipment->getTo();
+
+        if ($to->getCountryCode() === 'CA' || trim($to->getPhone()) !== '') {
+            return null;
+        }
+
+        return $this->_getConfigurationError(Failure::OPERATION_LABELS, 'Canada Post needs the recipient’s phone number for labels sent outside Canada.');
+    }
+
+    private function _getConfigurationError(string $operation, string $message): array
+    {
         return [
             '__errors' => [$message],
             '__failures' => [
