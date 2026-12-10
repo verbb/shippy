@@ -12,6 +12,9 @@
 - Add the `requireSignature` setting to UPS, which asks for a signature (`required`) or an adult signature (`adult`) on delivery. It’s off by default. Stores that already pass it, such as through Postie’s Require Signature setting, will see UPS’s signature charge in their rates.
 - Add the `transmitShipment` label option to Canada Post, which transmits each shipment as it’s created instead of adding it to a group. It’s off by default.
 
+- Add MyDHL API tracking to DHL Express. When `clientId` isn’t set, tracking uses the MyDHL `username` and `password`, instead of failing because the Shipment Tracking - Unified key is missing.
+- Add the `productType` and `domesticProductType` settings to Aramex. `productType` is the express product rates are quoted for (`PPX`, the default), and `domesticProductType` quotes shipments within one country as that domestic product. It isn’t set by default, so domestic shipments are quoted as before.
+- Add the Aramex `PPX`, `DPX` and `GPX` service codes.
 ### Changed
 - USPS now honours `isProduction`. When it’s off, rates, payment authorisation and labels use USPS’s Testing Environment for Mailers (`apis-tem.usps.com`) instead of production. Shippy used to send every request to production, so labels created with `isProduction` off were real and charged to your USPS account. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test rates and labels.** Tracking always uses production, as USPS has no test environment for it.
 - USPS rates now return one rate for each service code, preferring the standard rate over one that needs a drop-off at a destination facility, such as DDU or DSCF. Some services were listed more than once at different prices, and the cheapest could be a destination entry price that the label wouldn’t match. Prices change for these services.
@@ -55,6 +58,22 @@
 - Interparcel package dimensions are now sent in whole centimetres, rounded up, as Interparcel requires. Prices can change for parcels with part-centimetre dimensions.
 - Interparcel shipments that are booked but not yet collected now have the pre-transit tracking status instead of in transit.
 
+- DHL Express rates and labels now send package weights and dimensions to three decimal places, instead of rounding them to whole kilograms and centimetres with a 1 kg minimum. Prices can change for parcels that aren’t a whole number of kilograms.
+- DHL Express rates and labels no longer send the `3BX` packaging type, which DHL reserves for packaging agreed with DHL.
+- DHL Express rates now use the price in your billing currency (`BILLC`), instead of whichever price DHL lists first.
+- DHL Express requests now send the MyDHL API version they’re written for (`x-version: 3.4.1`).
+- DHL Express addresses now always send the postal code, which DHL requires even when it’s blank, and the third address line. Addresses and contacts are trimmed to DHL’s length limits.
+- DHL Express label contacts now use the company name as the person’s name when there isn’t one, and the other way around, and leave out a blank email or phone.
+- DHL Express tracking now has the latest event’s description, and each event has its own status.
+- Aramex Australia now uses aramexConnect’s current addresses (`api.aramexconnect.com.au` and `identity.aramexconnect.com.au`, with the `ac-api-au` scope), which replaced the Fastway addresses it used.
+- Aramex Australia and Aramex New Zealand now send package weights and dimensions as numbers, and the receiver’s email when the address has one.
+- Aramex Australia and Aramex New Zealand tracking now has the latest scan’s description, and each scan has its own status and location.
+- Aramex rates now have the product as their service code and name, such as `PPX` (Priority Parcel Express), instead of a blank one.
+- Aramex now leaves out a blank `source`, and sends it as a number, as Aramex requires.
+- Aramex tracking now returns a result for every tracking number, in the order they were given, and each event has its own status.
+- CouriersPlease rates now include CouriersPlease’s fuel surcharge and 10% GST, as CouriersPlease’s quote documentation requires. They were the freight charge alone. **CouriersPlease prices rise, so check your shipping markups.**
+- CouriersPlease rates now send package weights to two decimal places, instead of rounding them to whole kilograms, and round dimensions up to whole centimetres. Prices can change.
+- CouriersPlease requests now ask for JSON responses, as CouriersPlease requires.
 ### Fixed
 - Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.
 - Fix blank UPS service names for shipments from the European Union, and for services such as UPS Express 12:00 and UPS Worldwide Express Freight.
@@ -93,6 +112,13 @@
 - Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
 - Fix empty label downloads being returned as labels.
 
+- Fix DHL Express failing when `shipDateTime` is blank, a date string or a `DateTimeImmutable`. A blank or invalid value now uses the current time, as an unset ship date does.
+- Fix Aramex Australia and Aramex New Zealand parcels that have been picked up being reported as available for pickup. The pick up scan now means in transit.
+- Fix Aramex Australia and Aramex New Zealand errors, such as an unknown suburb, only reporting a shortened HTTP error. They now report aramexConnect’s error code and message, and any suburbs it suggests.
+- Fix Aramex Australia and Aramex New Zealand labels failing when aramexConnect returns the new consignment as `consignmentId`, as its documentation describes. The label number is now looked up from the consignment.
+- Fix Aramex tracking for more than one tracking number, or for a number with one tracking update, returning no numbers or statuses. Several numbers are now sent as one list, as Aramex requires.
+- Fix Aramex tracking errors, such as invalid credentials, and numbers Aramex can’t find not being reported. Numbers Aramex can’t find now have the not found status.
+- Fix CouriersPlease rates always failing with a type error instead of returning rates or CouriersPlease’s error message.
 ### Deprecated
 - Deprecate the Sendle carrier. Sendle closed its API in January 2026, so every request now returns a configuration failure.
 - Deprecate the UPS Freight carrier. UPS stopped supporting its freight APIs on 1 May 2024, so every request now returns a configuration failure.

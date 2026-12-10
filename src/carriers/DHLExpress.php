@@ -2,8 +2,12 @@
 namespace verbb\shippy\carriers;
 
 use DateTime;
+use DateTimeInterface;
+use GuzzleHttp\Psr7\Query;
 use Illuminate\Support\Arr;
+use Throwable;
 use verbb\shippy\exceptions\InvalidRequestException;
+use verbb\shippy\models\Address;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
@@ -19,6 +23,20 @@ use verbb\shippy\models\TrackingResponse;
 
 class DHLExpress extends AbstractCarrier
 {
+    // Constants
+    // =========================================================================
+
+    /**
+     * The MyDHL API interface version Shippy's requests and parsing follow, sent as the `x-version` header.
+     */
+    public const MYDHL_API_VERSION = '3.4.1';
+
+    /**
+     * The most tracking numbers MyDHL tracking accepts in one request.
+     */
+    public const MYDHL_TRACKING_LIMIT = 200;
+
+
     // Static Methods
     // =========================================================================
 
@@ -158,6 +176,22 @@ class DHLExpress extends AbstractCarrier
         return $this;
     }
 
+    public function __set($name, $value)
+    {
+        // Accept blank values, date strings and immutable dates for the ship date, such as a blank ship time
+        // from Postie, rather than letting the typed setter throw while the carrier is created
+        if ($name === 'shipDateTime') {
+            $value = $this->_normalizeShipDateTime($value);
+        }
+
+        parent::__set($name, $value);
+    }
+
+    public function canFetchTrackingStatus(): bool
+    {
+        return parent::canFetchTrackingStatus() && ($this->clientId || ($this->username && $this->password));
+    }
+
     /**
      * @throws InvalidRequestException
      */
@@ -167,20 +201,8 @@ class DHLExpress extends AbstractCarrier
 
         $payload = [
             'customerDetails' => [
-                'shipperDetails' => array_filter([
-                    'addressLine1' => $shipment->getFrom()->getStreet1(),
-                    'addressLine2' => $shipment->getFrom()->getStreet2(),
-                    'cityName' => $shipment->getFrom()->getCity(),
-                    'postalCode' => $shipment->getFrom()->getPostalCode(),
-                    'countryCode' => $shipment->getFrom()->getCountryCode(),
-                ]),
-                'receiverDetails' => array_filter([
-                    'addressLine1' => $shipment->getTo()->getStreet1(),
-                    'addressLine2' => $shipment->getTo()->getStreet2(),
-                    'cityName' => $shipment->getTo()->getCity(),
-                    'postalCode' => $shipment->getTo()->getPostalCode(),
-                    'countryCode' => $shipment->getTo()->getCountryCode(),
-                ]),
+                'shipperDetails' => $this->getAddress($shipment->getFrom()),
+                'receiverDetails' => $this->getAddress($shipment->getTo()),
             ],
             'accounts' => [
                 [
@@ -199,17 +221,7 @@ class DHLExpress extends AbstractCarrier
             'returnStandardProductsOnly' => false,
             'nextBusinessDay' => true,
             'productTypeCode' => 'all',
-            'packages' => array_map(function(Package $package) {
-                return [
-                    'typeCode' => '3BX',
-                    'weight' => (int)$package->getWeight(0),
-                    'dimensions' => [
-                        'length' => (int)$package->getLength(0),
-                        'width' => (int)$package->getWidth(0),
-                        'height' => (int)$package->getHeight(0),
-                    ],
-                ];
-            }, $shipment->getPackages()),
+            'packages' => $this->getPackages($shipment),
         ];
 
         $request = new Request([
@@ -228,8 +240,9 @@ class DHLExpress extends AbstractCarrier
         foreach (Arr::get($data, 'products', []) as $service) {
             $serviceCode = Arr::get($service, 'productCode');
             $serviceName = Arr::get($service, 'productName');
-            $rate = Arr::get($service, 'totalPrice.0.price', 0);
-            $currency = Arr::get($service, 'totalPrice.0.priceCurrency', Arr::get($service, 'totalPrice.0.currency'));
+            $totalPrice = $this->_getBillingPrice(Arr::get($service, 'totalPrice', []));
+            $rate = Arr::get($totalPrice, 'price', 0);
+            $currency = Arr::get($totalPrice, 'priceCurrency', Arr::get($totalPrice, 'currency'));
 
             $rates[] = new Rate([
                 'carrier' => $this,
@@ -248,10 +261,17 @@ class DHLExpress extends AbstractCarrier
     }
 
     /**
+     * Tracking uses the Shipment Tracking - Unified API when `clientId` is set, and otherwise the MyDHL API with
+     * the `username` and `password` used for rates and labels.
+     *
      * @throws InvalidRequestException
      */
     public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
     {
+        if (!$this->clientId && $this->username && $this->password) {
+            return $this->getMyDhlTrackingStatus($trackingNumbers);
+        }
+
         $this->validate('clientId');
 
         $responses = [];
@@ -285,6 +305,7 @@ class DHLExpress extends AbstractCarrier
                 'response' => $data,
                 'trackingNumber' => $trackingNumber,
                 'status' => $status,
+                'statusDetail' => Arr::get($data, 'shipments.0.status.description') ?: Arr::get($data, 'shipments.0.status.status'),
                 'estimatedDelivery' => null,
                 'details' => array_map(function($detail) {
                     $location = array_filter([
@@ -293,10 +314,12 @@ class DHLExpress extends AbstractCarrier
                         Arr::get($detail, 'location.address.countryCode', ''),
                     ]);
 
+                    // Most events only have a short `status`, and no `description`
                     return new TrackingDetail([
                         'location' => implode(' ', $location),
-                        'description' => Arr::get($detail, 'description', ''),
+                        'description' => (string)(Arr::get($detail, 'description') ?: Arr::get($detail, 'status', '')),
                         'date' => Arr::get($detail, 'timestamp', ''),
+                        'status' => $this->_mapTrackingStatus((string)Arr::get($detail, 'statusCode', '')),
                     ]);
                 }, Arr::get($data, 'shipments.0.events', [])),
             ]);
@@ -319,34 +342,12 @@ class DHLExpress extends AbstractCarrier
         $payload = array_replace_recursive([
             'customerDetails' => [
                 'shipperDetails' => [
-                    'postalAddress' => array_filter([
-                        'addressLine1' => $shipment->getFrom()->getStreet1(),
-                        'addressLine2' => $shipment->getFrom()->getStreet2(),
-                        'cityName' => $shipment->getFrom()->getCity(),
-                        'postalCode' => $shipment->getFrom()->getPostalCode(),
-                        'countryCode' => $shipment->getFrom()->getCountryCode(),
-                    ]),
-                    'contactInformation' => [
-                        'email' => $shipment->getFrom()->getEmail(),
-                        'phone' => $shipment->getFrom()->getPhone(),
-                        'fullName' => $shipment->getFrom()->getFullName(),
-                        'companyName' => $shipment->getFrom()->getCompanyName(),
-                    ],
+                    'postalAddress' => $this->getAddress($shipment->getFrom()),
+                    'contactInformation' => $this->getContact($shipment->getFrom()),
                 ],
                 'receiverDetails' => [
-                    'postalAddress' => array_filter([
-                        'addressLine1' => $shipment->getTo()->getStreet1(),
-                        'addressLine2' => $shipment->getTo()->getStreet2(),
-                        'cityName' => $shipment->getTo()->getCity(),
-                        'postalCode' => $shipment->getTo()->getPostalCode(),
-                        'countryCode' => $shipment->getTo()->getCountryCode(),
-                    ]),
-                    'contactInformation' => [
-                        'email' => $shipment->getTo()->getEmail(),
-                        'phone' => $shipment->getTo()->getPhone(),
-                        'fullName' => $shipment->getTo()->getFullName(),
-                        'companyName' => $shipment->getTo()->getCompanyName(),
-                    ],
+                    'postalAddress' => $this->getAddress($shipment->getTo()),
+                    'contactInformation' => $this->getContact($shipment->getTo()),
                 ],
             ],
             'accounts' => [
@@ -365,17 +366,7 @@ class DHLExpress extends AbstractCarrier
                 'description' => 'Shipment Description',
                 'incoterm' => 'DAP',
                 'unitOfMeasurement' => 'metric',
-                'packages' => array_map(function(Package $package) {
-                    return [
-                        'typeCode' => '3BX',
-                        'weight' => (int)$package->getWeight(0),
-                        'dimensions' => [
-                            'length' => (int)$package->getLength(0),
-                            'width' => (int)$package->getWidth(0),
-                            'height' => (int)$package->getHeight(0),
-                        ],
-                    ];
-                }, $shipment->getPackages()),
+                'packages' => $this->getPackages($shipment),
             ],
             'productCode' => $rate->getServiceCode(),
             'getRateEstimates' => false,
@@ -457,6 +448,9 @@ class DHLExpress extends AbstractCarrier
         return $this->createHttpClient([
             'base_uri' => $url,
             'auth' => [$this->username, $this->password],
+            'headers' => [
+                'x-version' => self::MYDHL_API_VERSION,
+            ],
         ]);
     }
 
@@ -474,6 +468,135 @@ class DHLExpress extends AbstractCarrier
 
     // Protected Methods
     // =========================================================================
+
+    /**
+     * Track shipments with the MyDHL API, up to 200 numbers per request.
+     */
+    protected function getMyDhlTrackingStatus(array $trackingNumbers): TrackingResponse
+    {
+        $trackingNumbers = array_values(array_unique(array_map(fn($number) => str_replace(' ', '', (string)$number), $trackingNumbers)));
+        $responses = [];
+        $shipments = [];
+
+        foreach (array_chunk($trackingNumbers, self::MYDHL_TRACKING_LIMIT) as $chunk) {
+            $request = new Request([
+                'method' => 'GET',
+                'endpoint' => 'tracking',
+                'payload' => [
+                    // Repeated keys, rather than PHP's `shipmentTrackingNumber[0]` style
+                    'query' => Query::build([
+                        'shipmentTrackingNumber' => $chunk,
+                        'trackingView' => 'all-checkpoints',
+                        'levelOfDetail' => 'shipment',
+                    ]),
+                ],
+            ]);
+
+            // A 404 means none of the numbers were found. Its error is kept, and each number is reported as not found
+            $data = $this->fetchTracking($request, function(Response $response) {
+                return $response->json();
+            });
+
+            $responses[implode(',', $chunk)] = $data;
+
+            foreach (Arr::get($data, 'shipments', []) as $shipment) {
+                $shipments[(string)Arr::get($shipment, 'shipmentTrackingNumber', '')] = $shipment;
+            }
+        }
+
+        $tracking = [];
+
+        foreach ($trackingNumbers as $trackingNumber) {
+            $shipment = $shipments[$trackingNumber] ?? null;
+
+            if ($shipment === null) {
+                $tracking[] = new Tracking([
+                    'carrier' => $this,
+                    'trackingNumber' => $trackingNumber,
+                    'status' => Tracking::STATUS_NOT_FOUND,
+                ]);
+
+                continue;
+            }
+
+            // Events are listed oldest first
+            $events = Arr::get($shipment, 'events', []);
+            $lastEvent = $events ? end($events) : [];
+
+            $tracking[] = new Tracking([
+                'carrier' => $this,
+                'response' => $shipment,
+                'trackingNumber' => $trackingNumber,
+                'status' => $events ? $this->_mapMyDhlEventStatus((string)Arr::get($lastEvent, 'typeCode', '')) : Tracking::STATUS_PRE_TRANSIT,
+                'statusDetail' => Arr::get($lastEvent, 'description'),
+                'estimatedDelivery' => Arr::get($shipment, 'estimatedDeliveryDate') ?: null,
+                'details' => array_map(function($event) {
+                    return new TrackingDetail([
+                        'location' => (string)Arr::get($event, 'serviceArea.0.description', ''),
+                        'description' => (string)Arr::get($event, 'description', ''),
+                        'date' => trim(implode(' ', [Arr::get($event, 'date', ''), Arr::get($event, 'time', ''), Arr::get($event, 'GMTOffset', '')])),
+                        'status' => $this->_mapMyDhlEventStatus((string)Arr::get($event, 'typeCode', '')),
+                    ]);
+                }, array_reverse($events)),
+            ]);
+        }
+
+        return new TrackingResponse([
+            'response' => $this->combineTrackingResponses($responses),
+            'tracking' => $tracking,
+        ]);
+    }
+
+    /**
+     * An address for rates or labels. DHL requires `postalCode`, which can be empty for places without postcodes,
+     * and rejects other empty fields.
+     */
+    protected function getAddress(Address $address): array
+    {
+        return array_merge([
+            'postalCode' => $this->_truncate((string)$address->getPostalCode(), 12),
+        ], array_filter([
+            'cityName' => $this->_truncate((string)$address->getCity(), 45),
+            'countryCode' => $address->getCountryCode(),
+            'addressLine1' => $this->_truncate((string)$address->getStreet1(), 45),
+            'addressLine2' => $this->_truncate((string)$address->getStreet2(), 45),
+            'addressLine3' => $this->_truncate((string)$address->getStreet3(), 45),
+        ], fn($value) => $value !== null && $value !== ''));
+    }
+
+    /**
+     * Contact details for labels. DHL requires a company name and a full name, so each falls back to the other,
+     * and it rejects empty optional fields.
+     */
+    protected function getContact(Address $address): array
+    {
+        $fullName = trim((string)$address->getFullName());
+        $companyName = trim((string)$address->getCompanyName());
+
+        return array_filter([
+            'email' => $this->_truncate((string)$address->getEmail(), 70),
+            'phone' => $this->_truncate((string)$address->getPhone(), 70),
+            'companyName' => $this->_truncate($companyName !== '' ? $companyName : $fullName, 100),
+            'fullName' => $this->_truncate($fullName !== '' ? $fullName : $companyName, 255),
+        ], fn($value) => $value !== '');
+    }
+
+    /**
+     * Packages in kilograms and centimetres, to the 0.001 precision DHL accepts.
+     */
+    protected function getPackages(Shipment $shipment): array
+    {
+        return array_map(function(Package $package) {
+            return [
+                'weight' => (float)$package->getWeight(3),
+                'dimensions' => [
+                    'length' => (float)$package->getLength(3),
+                    'width' => (float)$package->getWidth(3),
+                    'height' => (float)$package->getHeight(3),
+                ],
+            ];
+        }, $shipment->getPackages());
+    }
 
     protected function getLabelFormatOptions(string $format, array $labelOptions): array
     {
@@ -506,5 +629,61 @@ class DHLExpress extends AbstractCarrier
             'failure' => Tracking::STATUS_FAILURE,
             default => Tracking::STATUS_UNKNOWN,
         };
+    }
+
+    /**
+     * Map a DHL Express checkpoint code from MyDHL tracking.
+     */
+    private function _mapMyDhlEventStatus(string $code): string
+    {
+        return match (strtoupper($code)) {
+            'OK', 'DD' => Tracking::STATUS_DELIVERED,
+            'WC' => Tracking::STATUS_OUT_FOR_DELIVERY,
+            'CC' => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
+            'RT' => Tracking::STATUS_RETURN_TO_SENDER,
+            'BA', 'CA', 'CM', 'NH', 'RD' => Tracking::STATUS_FAILURE,
+            'PU', 'PL', 'DF', 'AF', 'AR', 'RR', 'CR', 'CI', 'TP', 'MS', 'OH', 'HP', 'PD', 'SA' => Tracking::STATUS_IN_TRANSIT,
+            default => Tracking::STATUS_UNKNOWN,
+        };
+    }
+
+    /**
+     * The `totalPrice` entry in the account's billing currency (`BILLC`), or the first entry if there's none.
+     */
+    private function _getBillingPrice(array $prices): array
+    {
+        foreach ($prices as $price) {
+            if (Arr::get($price, 'currencyType') === 'BILLC') {
+                return $price;
+            }
+        }
+
+        return Arr::get($prices, '0', []);
+    }
+
+    private function _normalizeShipDateTime(mixed $value): ?DateTime
+    {
+        if ($value instanceof DateTime) {
+            return $value;
+        }
+
+        if ($value instanceof DateTimeInterface) {
+            return DateTime::createFromInterface($value);
+        }
+
+        if (is_string($value) && trim($value) !== '') {
+            try {
+                return new DateTime($value);
+            } catch (Throwable) {
+                return null;
+            }
+        }
+
+        return null;
+    }
+
+    private function _truncate(string $value, int $length): string
+    {
+        return mb_substr(trim($value), 0, $length);
     }
 }

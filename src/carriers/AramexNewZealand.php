@@ -4,6 +4,7 @@ namespace verbb\shippy\carriers;
 use Illuminate\Support\Arr;
 use verbb\shippy\helpers\Json;
 use verbb\shippy\models\Address;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
@@ -97,7 +98,7 @@ class AramexNewZealand extends AbstractCarrier
         ]);
 
         $data = $this->fetchRates($request, function(Response $response) {
-            return $response->json();
+            return $this->_addCarrierErrors($response, Failure::OPERATION_RATES);
         });
 
         $rates = [];
@@ -132,15 +133,16 @@ class AramexNewZealand extends AbstractCarrier
             ]);
 
             $data = $this->fetchTracking($request, function(Response $response) {
-                return $response->json();
+                return $this->_addCarrierErrors($response, Failure::OPERATION_TRACKING);
             });
 
             $responses[$trackingNumber] = $data;
 
+            // Scans are listed oldest first
             $trackingData = Arr::get($data, 'data', []);
-            $trackingData = array_reverse($trackingData);
+            $trackingData = is_array($trackingData) ? array_reverse(array_values($trackingData)) : [];
 
-            $statusCode = Arr::get($trackingData, '0.scanType', '');
+            $statusCode = (string)Arr::get($trackingData, '0.scanType', '');
             $status = $this->_mapTrackingStatus($statusCode);
 
             $tracking[] = new Tracking([
@@ -148,10 +150,13 @@ class AramexNewZealand extends AbstractCarrier
                 'response' => $trackingData,
                 'trackingNumber' => $trackingNumber,
                 'status' => $status,
+                'statusDetail' => Arr::get($trackingData, '0.description') ?: null,
                 'estimatedDelivery' => null,
                 'details' => array_map(function($detail) {
                     return new TrackingDetail([
                         'description' => Arr::get($detail, 'description', ''),
+                        'location' => Arr::get($detail, 'franchiseName') ?: null,
+                        'status' => $this->_mapTrackingStatus((string)Arr::get($detail, 'scanType', '')),
                         'date' => Arr::get($detail, 'scannedDateTime', ''),
                     ]);
                 }, $trackingData),
@@ -181,10 +186,11 @@ class AramexNewZealand extends AbstractCarrier
         ]);
 
         $data = $this->fetchLabels($request, function(Response $response) {
-            return $response->json();
+            return $this->_addCarrierErrors($response, Failure::OPERATION_LABELS);
         });
 
-        $consignmentId = Arr::get($data, 'data.conId', '');
+        // The consignment endpoint returns the consignment as `conId`, and the API docs describe a `consignmentId`
+        $consignmentId = Arr::get($data, 'data.conId') ?: Arr::get($data, 'data.consignmentId', '');
 
         $labels = [];
 
@@ -195,12 +201,27 @@ class AramexNewZealand extends AbstractCarrier
             ]);
 
             $labelFile = $this->fetchLabelFile($request);
-            $trackingNumber = Arr::get($data, 'data.items.0.label');
+            $trackingNumber = (string)Arr::get($data, 'data.items.0.label', '');
 
             // A failed download returns an error body, not a PDF
             if (!isset($labelFile['content'])) {
-                $data = $this->mergeResponseErrors($data, $labelFile, $trackingNumber);
+                $data = $this->mergeResponseErrors($data, $labelFile, $trackingNumber ?: (string)$consignmentId);
             } else {
+                // A response with only the consignment's ID has no label number, so look the consignment up
+                if ($trackingNumber === '') {
+                    $request = new Request([
+                        'method' => 'GET',
+                        'endpoint' => "api/consignments/{$consignmentId}",
+                    ]);
+
+                    $consignment = $this->fetchLabels($request, function(Response $response) {
+                        return $this->_addCarrierErrors($response, Failure::OPERATION_LABELS);
+                    });
+
+                    $trackingNumber = (string)Arr::get($consignment, 'data.items.0.label', '');
+                    $data = $this->mergeResponseErrors($data, $consignment, (string)$consignmentId);
+                }
+
                 $labels[] = new Label([
                     'carrier' => $this,
                     'response' => $data,
@@ -280,11 +301,18 @@ class AramexNewZealand extends AbstractCarrier
 
     protected function getContact(Address $address): array
     {
-        return [
+        $contact = [
             'ContactName' => $address->getFullName(),
             'PhoneNumber' => $address->getPhone(),
-            'Address' => $this->getAddress($address),
         ];
+
+        if ($email = $address->getEmail()) {
+            $contact['Email'] = $email;
+        }
+
+        $contact['Address'] = $this->getAddress($address);
+
+        return $contact;
     }
 
     protected function getPackages(Shipment $shipment): array
@@ -294,10 +322,11 @@ class AramexNewZealand extends AbstractCarrier
                 'Quantity' => 1,
                 'Reference' => '',
                 'PackageType' => 'P',
-                'WeightDead' => $package->getWeight(),
-                'Height' => $package->getHeight(),
-                'Length' => $package->getLength(),
-                'Width' => $package->getWidth(),
+                // The API takes numbers, in kilograms and centimetres
+                'WeightDead' => (float)$package->getWeight(),
+                'Height' => (float)$package->getHeight(),
+                'Length' => (float)$package->getLength(),
+                'Width' => (float)$package->getWidth(),
             ];
         }, $shipment->getPackages());
     }
@@ -308,11 +337,56 @@ class AramexNewZealand extends AbstractCarrier
 
     private function _mapTrackingStatus(string $status): string
     {
+        // Scan types are Pick Up (by the courier), Transit and Delivery
         return match ($status) {
             'D' => Tracking::STATUS_DELIVERED,
-            'P' => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
-            'T' => Tracking::STATUS_IN_TRANSIT,
+            'P', 'T' => Tracking::STATUS_IN_TRANSIT,
             default => Tracking::STATUS_UNKNOWN,
         };
+    }
+
+    /**
+     * A failed request is explained by an `errors` list, each with a code, a message and any suggested values.
+     */
+    private function _addCarrierErrors(Response $response, string $operation): array
+    {
+        $data = $response->json();
+
+        $errors = Arr::get($data, 'errors');
+
+        if (!is_array($errors)) {
+            return $data;
+        }
+
+        foreach ($errors as $error) {
+            if (!is_array($error)) {
+                continue;
+            }
+
+            $code = trim((string)($error['code'] ?? ''));
+            $message = trim((string)($error['message'] ?? ''));
+
+            if ($code === '' && $message === '') {
+                continue;
+            }
+
+            $text = implode(': ', array_filter([$code, $message], fn($value) => $value !== ''));
+            $suggestions = array_filter(array_map('strval', (array)($error['suggestedValues'] ?? [])), fn($value) => trim($value) !== '');
+
+            if ($suggestions) {
+                $text .= ' (suggested: ' . implode(', ', $suggestions) . ')';
+            }
+
+            $data['__errors'][] = $text;
+
+            $data['__failures'][] = $this->createFailure($operation, [
+                'category' => Failure::CATEGORY_CARRIER,
+                'code' => $code !== '' ? $code : null,
+                'message' => $text,
+                'statusCode' => $response->getResponse() ? $response->getStatusCode() : null,
+            ]);
+        }
+
+        return $data;
     }
 }
