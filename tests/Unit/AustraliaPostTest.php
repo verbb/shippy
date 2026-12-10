@@ -163,6 +163,19 @@ class AustraliaPostTest extends TestCase
         $this->assertSame('20.75', $rates[0]->getRate());
     }
 
+    public function testShippingRateWeightsKeepThreeDecimalPlaces(): void
+    {
+        $this->transport->queueJson(['items' => []]);
+
+        $shipment = $this->shipment();
+        $shipment->getPackages()[0]->setWeight('0.54');
+
+        $this->carrier->getRates($shipment);
+
+        $payload = json_decode((string)$this->transport->requests()[0]->getBody(), true);
+        $this->assertSame('0.540', $payload['items'][0]['weight']);
+    }
+
     public function testShippingRateItemErrorsAreReported(): void
     {
         $this->transport->queueJson([
@@ -283,6 +296,97 @@ class AustraliaPostTest extends TestCase
         $this->assertSame(Tracking::STATUS_IN_TRANSIT, $tracking->getStatus());
         $this->assertCount(1, $tracking->getDetails());
         $this->assertSame('Item processed', $tracking->getDetails()[0]->getDescription());
+    }
+
+    public function testStarTrackConsignmentsUseTheirOwnStatusAndEvents(): void
+    {
+        $this->transport->queueJson([
+            'tracking_results' => [
+                [
+                    'tracking_id' => 'ZQK10002345',
+                    'consignment' => [
+                        'status' => 'Delivered in Full',
+                        'events' => [
+                            ['location' => 'ADL', 'description' => 'Item Delivered', 'date' => '2026-12-08T13:20:00+10:30'],
+                        ],
+                    ],
+                    'trackable_items' => [
+                        [
+                            'article_id' => 'ZQK10002345FPP00001',
+                            'product_type' => 'FPP',
+                            'status' => 'Item Delivered',
+                            'events' => [
+                                ['location' => 'ADL', 'description' => 'On Board for Delivery', 'date' => '2026-12-08T08:05:00+10:30'],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ]);
+
+        $tracking = $this->carrier->getTrackingStatus(['ZQK10002345'])->getTracking()[0];
+
+        $this->assertSame(Tracking::STATUS_DELIVERED, $tracking->getStatus());
+        $this->assertSame(['Item Delivered', 'On Board for Delivery'], array_map(fn($detail) => $detail->getDescription(), $tracking->getDetails()));
+    }
+
+    /**
+     * @dataProvider starTrackStatuses
+     */
+    public function testStarTrackStatusesAreMapped(string $status, string $expected): void
+    {
+        $this->transport->queueJson([
+            'tracking_results' => [
+                ['tracking_id' => 'ZQK10002345', 'consignment' => ['status' => $status, 'events' => []]],
+            ],
+        ]);
+
+        $tracking = $this->carrier->getTrackingStatus(['ZQK10002345'])->getTracking()[0];
+
+        $this->assertSame($expected, $tracking->getStatus());
+    }
+
+    public function starTrackStatuses(): array
+    {
+        return [
+            ['Unconfirmed', Tracking::STATUS_PENDING],
+            ['Confirmed', Tracking::STATUS_PRE_TRANSIT],
+            ['Ready for Pickup', Tracking::STATUS_PRE_TRANSIT],
+            ['Picked Up', Tracking::STATUS_IN_TRANSIT],
+            ['At Delivery Depot', Tracking::STATUS_IN_TRANSIT],
+            ['Booked In', Tracking::STATUS_IN_TRANSIT],
+            ['Partial Delivery', Tracking::STATUS_IN_TRANSIT],
+            ['On Board for Delivery', Tracking::STATUS_OUT_FOR_DELIVERY],
+            ['Delivered in Full', Tracking::STATUS_DELIVERED],
+            ['Item Delivered', Tracking::STATUS_DELIVERED],
+            ['Unsuccessful Delivery', Tracking::STATUS_FAILURE],
+            ['To be Re-Delivered', Tracking::STATUS_FAILURE],
+            ['Deleted', Tracking::STATUS_CANCELLED],
+        ];
+    }
+
+    public function testTrackingErrorsWithoutAMessageUseTheirName(): void
+    {
+        $this->transport->queueJson([
+            'tracking_results' => [
+                ['tracking_id' => 'AB0000', 'errors' => [['code' => 'ESB-10001', 'name' => 'Invalid tracking ID']]],
+            ],
+        ]);
+
+        $tracking = $this->carrier->getTrackingStatus(['AB0000'])->getTracking()[0];
+
+        $this->assertSame(Tracking::STATUS_NOT_FOUND, $tracking->getStatus());
+        $this->assertSame('Invalid tracking ID', $tracking->getErrors()[0]['description']);
+    }
+
+    public function testRateLimitErrorsKeepTheirCode(): void
+    {
+        $this->transport->queueJson(['errors' => [['message' => 'Too many requests', 'error_code' => 'API_002', 'error_name' => 'Too many requests']]], 429);
+
+        $response = $this->carrier->getTrackingStatus(['AB00000001']);
+
+        $this->assertSame('API_002: Too many requests', $response->getErrors()[0]);
+        $this->assertSame('API_002', $response->getFailures()[0]->getCode());
     }
 
     public function testTrackingSendsAtMostTenNumbersPerRequest(): void

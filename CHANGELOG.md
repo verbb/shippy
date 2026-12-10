@@ -147,6 +147,9 @@
 - Fix Australia Post error messages not being reported, including errors for individual items in Shipping and Tracking rates.
 - Fix Australia Post label print preferences not matching the Shipping and Tracking API.
 - Fix international Australia Post rates using Australia Post’s service names instead of Shippy’s.
+- Fix Australia Post Shipping and Tracking rates rounding weights to one decimal place, which could quote a parcel just over a price band, such as 0.54 kg, at the cheaper band below it. Weights now have three decimal places, as Australia Post describes them.
+- Fix Australia Post tracking for StarTrack consignments returning an unknown status and missing the consignment’s own events.
+- Fix Australia Post tracking errors for unknown tracking numbers having no description, and rate limit errors losing their code.
 - Fix Bring labels always failing, because the client URL header was misspelt.
 - Fix Bring rate requests that Bring rejects, such as for missing package details, only reporting a shortened HTTP error instead of Bring’s message.
 - Fix Bring’s Mailbox Parcel service names being swapped. `3570` is the mailbox parcel with an RFID tag and full tracking, and `3584` the one without.

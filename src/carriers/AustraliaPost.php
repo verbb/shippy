@@ -360,7 +360,8 @@ class AustraliaPost extends AbstractCarrier
                 'errors' => array_map(function($error) {
                     return [
                         'errorCode' => Arr::get($error, 'code', ''),
-                        'description' => Arr::get($error, 'message', ''),
+                        // Australia Post's own example of an unknown tracking number has a name and no message
+                        'description' => Arr::get($error, 'message') ?: Arr::get($error, 'name', ''),
                     ];
                 }, Arr::get($result, 'errors', []) ?? []),
             ]);
@@ -619,7 +620,8 @@ class AustraliaPost extends AbstractCarrier
                 'length' => $package->getLength(1),
                 'width' => $package->getWidth(1),
                 'height' => $package->getHeight(1),
-                'weight' => $package->getWeight($this->useShipmentPrices ? 3 : 1),
+                // Weights take up to three decimal places, so a weight just over a price band isn't priced in the band below it
+                'weight' => $package->getWeight(3),
             ];
         }, $shipment->getPackages());
 
@@ -751,11 +753,12 @@ class AustraliaPost extends AbstractCarrier
         }
 
         foreach ($errors as $error) {
-            if (!is_array($error) || !($message = Arr::get($error, 'message'))) {
+            if (!is_array($error) || !($message = Arr::get($error, 'message') ?: Arr::get($error, 'name'))) {
                 continue;
             }
 
-            $code = Arr::get($error, 'code');
+            // Rate limit errors name their code `error_code` instead of `code`
+            $code = Arr::get($error, 'code') ?? Arr::get($error, 'error_code');
             $message = implode(': ', array_filter([$code, $message]));
 
             $json['__errors'][] = $message;
@@ -778,11 +781,11 @@ class AustraliaPost extends AbstractCarrier
 
     /**
      * An article has its status on the result. A consignment, which Shippy stores as a label's tracking number,
-     * has a status for each of its articles instead.
+     * has a status for each of its articles instead. A StarTrack consignment also has its own status and events.
      */
     private function _getTrackingResultStatus(array $result): string
     {
-        $statuses = [Arr::get($result, 'status')];
+        $statuses = [Arr::get($result, 'status'), Arr::get($result, 'consignment.status')];
 
         foreach (Arr::get($result, 'trackable_items', []) ?? [] as $trackableItem) {
             $statuses[] = Arr::get($trackableItem, 'status');
@@ -806,7 +809,7 @@ class AustraliaPost extends AbstractCarrier
 
     private function _getTrackingResultEvents(array $result): array
     {
-        $events = [];
+        $events = Arr::get($result, 'consignment.events', []) ?? [];
 
         foreach (Arr::get($result, 'trackable_items', []) ?? [] as $trackableItem) {
             $events = array_merge($events, Arr::get($trackableItem, 'events', []) ?? []);
@@ -822,12 +825,14 @@ class AustraliaPost extends AbstractCarrier
     private function _mapTrackingStatus(string $status): string
     {
         return match (strtolower($status)) {
-            'created', 'sealed' => Tracking::STATUS_PENDING,
-            'initiated', 'awaiting collection' => Tracking::STATUS_PRE_TRANSIT,
-            'in transit', 'held by courier', 'article damaged', 'possible delay' => Tracking::STATUS_IN_TRANSIT,
-            'delivered' => Tracking::STATUS_DELIVERED,
-            'unsuccessful pickup', 'cannot be delivered' => Tracking::STATUS_FAILURE,
-            'cancelled' => Tracking::STATUS_CANCELLED,
+            // StarTrack consignments and freight items have their own statuses, listed beside Australia Post's
+            'created', 'sealed', 'incomplete', 'unconfirmed' => Tracking::STATUS_PENDING,
+            'initiated', 'awaiting collection', 'confirmed', 'ready for pickup' => Tracking::STATUS_PRE_TRANSIT,
+            'in transit', 'held by courier', 'article damaged', 'possible delay', 'picked up', 'partial pickup', 'at delivery depot', 'booked in', 'partial delivery' => Tracking::STATUS_IN_TRANSIT,
+            'on board for delivery' => Tracking::STATUS_OUT_FOR_DELIVERY,
+            'delivered', 'delivered in full', 'item delivered' => Tracking::STATUS_DELIVERED,
+            'unsuccessful pickup', 'cannot be delivered', 'unsuccessful delivery', 'to be re-delivered', 'final shortage' => Tracking::STATUS_FAILURE,
+            'cancelled', 'deleted' => Tracking::STATUS_CANCELLED,
             default => Tracking::STATUS_UNKNOWN,
         };
     }
