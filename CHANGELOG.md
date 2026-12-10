@@ -174,6 +174,7 @@
 - Fix Interparcel’s “All” option (`*`) and blank values being sent as courier, service level and pickup type filters. They now return every option, and service levels are sent in lower case, so `sameDay` matches Interparcel’s `sameday`.
 - Fix Interparcel errors, such as an invalid address or an API key that isn’t authorised for the server’s IP address, being lost. Rates now return them as errors, and tracking numbers Interparcel can’t find return the not found status with Interparcel’s message.
 - Fix Interparcel’s out for delivery tracking status being unknown, and tracking events having no status.
+- Fix Interparcel tracking links going to a page that no longer loads. They now go to `au.interparcel.com/tracking/`.
 - Fix New Zealand Post domestic rates being zero, and so left out, when New Zealand Post returns only the GST-inclusive price its API documents.
 - Fix New Zealand Post labels returning nothing when New Zealand Post couldn’t create them, or hadn’t finished within five seconds. Each label’s error is now reported with its tracking number.
 - Fix New Zealand Post error messages, such as an invalid address or an unknown tracking number, not being reported.

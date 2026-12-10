@@ -24,6 +24,12 @@ class InterparcelTest extends TestCase
         $this->transport = new FakeTransport();
     }
 
+    public function testTrackingUrlUsesTheCurrentTrackingPage(): void
+    {
+        // The old `www.interparcel.com.au/tracking.php` page no longer answers
+        $this->assertSame('https://au.interparcel.com/tracking/AU0123456789', Interparcel::getTrackingUrl('AU0123456789'));
+    }
+
     public function testQuoteRequestUsesTheVersion3Api(): void
     {
         $carrier = $this->carrier();
