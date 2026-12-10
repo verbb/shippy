@@ -1,6 +1,10 @@
 <?php
 namespace verbb\shippy\tests\Live\Support;
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Utils;
+use Psr\Http\Message\RequestInterface;
 use Throwable;
 use verbb\shippy\models\Address;
 use verbb\shippy\models\Failure;
@@ -23,12 +27,13 @@ class Runner
         private Scenarios $scenarios,
         private string $runDirectory,
         private bool $record = true,
-        private bool $allowBillableLabels = false,
         ?callable $output = null,
         private $handler = null,
         private bool $otherSource = false,
+        private ?array $sandboxes = null,
     ) {
         $this->output = $output ?? fn(string $line) => print($line . PHP_EOL);
+        $this->sandboxes ??= require dirname(__DIR__) . '/sandboxes.php';
     }
 
     /**
@@ -39,6 +44,14 @@ class Runner
         $summary = [];
 
         foreach ($profiles as $profile) {
+            // Live tests never touch production. Its labels are billed, and its rates and tracking aren't needed
+            if ($profile->mode !== 'sandbox') {
+                $this->line(sprintf('%-34s skipped, live tests only run against sandboxes', $profile->id()));
+                $summary[] = ['profile' => $profile->id(), 'skipped' => 'production'];
+
+                continue;
+            }
+
             if ($missing = $profile->missingSettings()) {
                 $this->line(sprintf('%-34s skipped, missing %s', $profile->id(), implode(', ', $missing)));
                 $summary[] = ['profile' => $profile->id(), 'skipped' => 'missing ' . implode(', ', $missing)];
@@ -74,7 +87,7 @@ class Runner
 
     private function rates(Profile $profile, string $origin, string $name, array $scenario): array
     {
-        $recorder = new Recorder($this->handler);
+        $recorder = new Recorder($this->guard($profile));
         $started = microtime(true);
 
         try {
@@ -101,7 +114,7 @@ class Runner
             return null;
         }
 
-        $recorder = new Recorder($this->handler);
+        $recorder = new Recorder($this->guard($profile));
         $started = microtime(true);
 
         try {
@@ -131,15 +144,15 @@ class Runner
             return [];
         }
 
-        if (!$profile->labelsAreSafe() && !$this->allowBillableLabels) {
-            $this->line('  labels: skipped, they could be billed. Pass --allow-billable-labels to create them anyway');
+        if (!$profile->labelsAreSafe()) {
+            $this->line('  labels: skipped, this sandbox could bill them');
 
             return [];
         }
 
         // Older versions may send sandbox labels to production, as USPS did before 1.5.0
-        if ($this->otherSource && !$this->allowBillableLabels) {
-            $this->line('  labels: skipped for --ref and --source, because older versions may bill sandbox labels. Pass --allow-billable-labels to create them anyway');
+        if ($this->otherSource) {
+            $this->line('  labels: skipped for --ref and --source, because older versions may bill sandbox labels');
 
             return [];
         }
@@ -151,7 +164,7 @@ class Runner
 
     private function labels(Profile $profile, string $origin, string $name, array $scenario): array
     {
-        $recorder = new Recorder($this->handler);
+        $recorder = new Recorder($this->guard($profile));
         $started = microtime(true);
 
         try {
@@ -180,6 +193,29 @@ class Runner
         ], $response->getLabels());
 
         return $this->write($profile, 'labels', $name, $recorder, $started, ['serviceCode' => $rate->getServiceCode(), 'labels' => $labels] + $this->problems($response));
+    }
+
+    /**
+     * Sends a request only when its URL is one of the carrier's sandbox URLs, so live tests can't reach production.
+     */
+    private function guard(Profile $profile): callable
+    {
+        $allowed = $this->sandboxes[$profile->carrier] ?? [];
+        $handler = $this->handler ?? Utils::chooseHandler();
+
+        return function(RequestInterface $request, array $options) use ($allowed, $handler, $profile) {
+            $url = (string)$request->getUri();
+
+            foreach ($allowed as $prefix) {
+                if (str_starts_with($url, $prefix)) {
+                    return $handler($request, $options);
+                }
+            }
+
+            $where = $request->getUri()->getScheme() . '://' . $request->getUri()->getHost() . $request->getUri()->getPath();
+
+            return Create::rejectionFor(new ConnectException("Blocked by the live-test guard: {$where} isn’t a sandbox URL for {$profile->carrier} in tests/Live/sandboxes.php.", $request));
+        };
     }
 
     private function carrier(Profile $profile, Recorder $recorder): object

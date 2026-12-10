@@ -1,6 +1,6 @@
 # Live Tests
 
-Live tests run Shippy's carriers against the carriers' real APIs: their sandboxes, and production for rates and tracking. They're how carrier work is developed and checked. The unit tests in `tests/Unit` replay recorded carrier responses and run on every change without credentials. Live tests show what carriers actually return today, and their recordings become those fixtures.
+Live tests run Shippy's carriers against the carriers' sandbox APIs. They're how carrier work is developed and checked. The unit tests in `tests/Unit` replay recorded carrier responses and run on every change without credentials. Live tests show what carriers actually return today, and their recordings become those fixtures.
 
 Live tests aren't part of `composer test`, because they need credentials, depend on carrier sandboxes being up, and return prices that change.
 
@@ -47,7 +47,9 @@ php tests/Live/compare.php <first run folder> <second run folder>
 
 ## Labels
 
-Labels are only created with `--labels`, only for sandbox profiles, and only from the working copy. Production labels are real, billable shipments. A sandbox that still bills labels can be marked `'safe' => false` in its profile. Runs with `--ref` or `--source` never create labels, because older versions may send sandbox labels to production. Both are skipped unless the run passes `--allow-billable-labels`.
+Live tests only run against carrier sandboxes. Profiles with `'mode' => 'production'` are listed as disabled and never run, because production labels are real, billable shipments, and production rates and tracking aren't needed to develop Shippy. Every request is also checked against the carrier's sandbox URLs in `sandboxes.php` before it's sent, and any other URL fails without leaving the machine. That covers older versions run with `--ref` that ignore `isProduction`, and carriers that use a production host for part of their API, such as USPS tracking. Carriers without a sandbox are covered by spec tests in `tests/Unit/Spec` instead.
+
+Labels are only created with `--labels`, and only from the working copy. A sandbox that still bills labels can be marked `'safe' => false` in its profile, and never creates them. Runs with `--ref` or `--source` never create labels, because older versions may send sandbox labels to production. There's no option to override either.
 
 ## Turning Recordings Into Fixtures
 

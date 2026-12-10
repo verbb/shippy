@@ -15,7 +15,7 @@ use verbb\shippy\tests\Live\Support\SourceLoader;
 $root = dirname(__DIR__, 2);
 require "{$root}/vendor/autoload.php";
 
-$options = getopt('', ['carrier:', 'profile:', 'scenario:', 'operation:', 'labels', 'allow-billable-labels', 'name:', 'ref:', 'source:', 'dir:', 'no-record', 'list', 'help']);
+$options = getopt('', ['carrier:', 'profile:', 'scenario:', 'operation:', 'labels', 'name:', 'ref:', 'source:', 'dir:', 'no-record', 'list', 'help']);
 $list = fn(?string $value) => $value === null ? [] : array_values(array_filter(array_map('trim', explode(',', $value))));
 
 if (isset($options['help'])) {
@@ -48,7 +48,14 @@ try {
     if (isset($options['list'])) {
         foreach ($profiles as $profile) {
             $missing = $profile->missingSettings();
-            printf("%-34s %-10s %s\n", $profile->id(), $profile->mode, $missing ? 'missing ' . implode(', ', $missing) : 'ready');
+            $sandboxes ??= require __DIR__ . '/sandboxes.php';
+            $status = match (true) {
+                $profile->mode !== 'sandbox' => 'disabled, production',
+                !isset($sandboxes[$profile->carrier]) => 'disabled, no sandbox URLs in sandboxes.php',
+                (bool)$missing => 'missing ' . implode(', ', $missing),
+                default => 'ready',
+            };
+            printf("%-34s %-10s %s\n", $profile->id(), $profile->mode, $status);
         }
 
         exit(0);
@@ -84,7 +91,7 @@ try {
         'scenarios' => $list($options['scenario'] ?? null),
     ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . PHP_EOL);
 
-    $runner = new Runner($scenarios, $runDirectory, !isset($options['no-record']), isset($options['allow-billable-labels']), null, null, $source !== null);
+    $runner = new Runner($scenarios, $runDirectory, !isset($options['no-record']), null, null, $source !== null);
     $results = $runner->run($profiles, $operations, $list($options['scenario'] ?? null));
 
     echo PHP_EOL, count($results), " results written to {$runDirectory}", PHP_EOL;

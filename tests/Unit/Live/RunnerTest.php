@@ -51,9 +51,9 @@ class RunnerTest extends TestCase
             ],
         ]);
 
-        $runner = new Runner(Scenarios::load(dirname(__DIR__, 2) . '/Live/scenarios.php'), $this->directory, true, false, function($line) {
+        $runner = new Runner(Scenarios::load(dirname(__DIR__, 2) . '/Live/scenarios.php'), $this->directory, true, function($line) {
             $this->output[] = $line;
-        }, $handler);
+        }, $handler, false, ['TestCarrier' => ['https://carrier.test/']]);
 
         $results = $runner->run($profiles, ['rates']);
 
@@ -68,6 +68,27 @@ class RunnerTest extends TestCase
         $this->assertStringNotContainsString('acct-secret-1', implode("\n", $this->output));
     }
 
+    public function testRequestsOutsideTheSandboxAreBlocked(): void
+    {
+        $handler = new MockHandler([new Response(200, [], '{}')]);
+
+        $profiles = Config::profiles([
+            'TestCarrier' => [
+                'sandbox' => ['class' => TestCarrier::class, 'from' => 'au-melbourne', 'required' => [], 'scenarios' => ['domestic-au-sydney-small']],
+            ],
+        ]);
+
+        $runner = new Runner(Scenarios::load(dirname(__DIR__, 2) . '/Live/scenarios.php'), $this->directory, true, function($line) {
+            $this->output[] = $line;
+        }, $handler, false, ['TestCarrier' => ['https://sandbox.carrier.test/']]);
+
+        $results = $runner->run($profiles, ['rates']);
+
+        $this->assertSame('transport', $results[0]['failures'][0]['category']);
+        $this->assertStringContainsString('Blocked by the live-test guard', $results[0]['failures'][0]['message']);
+        $this->assertCount(1, $handler, 'The blocked request was never sent');
+    }
+
     public function testLabelsAreSkippedForOtherVersions(): void
     {
         $profiles = Config::profiles([
@@ -76,7 +97,7 @@ class RunnerTest extends TestCase
             ],
         ]);
 
-        $runner = new Runner(Scenarios::load(dirname(__DIR__, 2) . '/Live/scenarios.php'), $this->directory, true, false, function($line) {
+        $runner = new Runner(Scenarios::load(dirname(__DIR__, 2) . '/Live/scenarios.php'), $this->directory, true, function($line) {
             $this->output[] = $line;
         }, new MockHandler([]), true);
 
@@ -84,7 +105,7 @@ class RunnerTest extends TestCase
         $this->assertStringContainsString('older versions may bill', implode("\n", $this->output));
     }
 
-    public function testBillableLabelsAreSkipped(): void
+    public function testProductionProfilesNeverRun(): void
     {
         $profiles = Config::profiles([
             'TestCarrier' => [
@@ -92,11 +113,11 @@ class RunnerTest extends TestCase
             ],
         ]);
 
-        $runner = new Runner(Scenarios::load(dirname(__DIR__, 2) . '/Live/scenarios.php'), $this->directory, true, false, function($line) {
+        $runner = new Runner(Scenarios::load(dirname(__DIR__, 2) . '/Live/scenarios.php'), $this->directory, true, function($line) {
             $this->output[] = $line;
         }, new MockHandler([]));
 
-        $this->assertSame([], $runner->run($profiles, ['labels']));
-        $this->assertStringContainsString('could be billed', implode("\n", $this->output));
+        $this->assertSame([['profile' => 'TestCarrier/production', 'skipped' => 'production']], $runner->run($profiles, ['rates', 'labels']));
+        $this->assertStringContainsString('only run against sandboxes', implode("\n", $this->output));
     }
 }
