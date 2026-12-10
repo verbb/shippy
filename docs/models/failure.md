@@ -12,6 +12,7 @@ Properties are `protected` and can be accessed with their `getPropertyName()` ge
 | `statusCode`          | `?int`        | The HTTP status code of the carrier's response, or `null` when no response was received.
 | `carrier`             | `?string`     | The handle of the carrier that reported the problem, where known.
 | `operation`           | `?string`     | The operation that failed: `rates`, `tracking` or `labels`, where known.
+| `reference`           | `?string`     | What the failure relates to, such as the tracking number when several are fetched at once, where known.
 | `exception`           | `?Throwable`  | The original exception, where one was thrown. It isn't kept when the failure is serialized.
 
 ## Categories

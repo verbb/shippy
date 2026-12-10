@@ -238,6 +238,23 @@ foreach (Arr::get($json, 'errors', []) as $error) {
 }
 ```
 
+When the carrier can no longer do something at all, such as when it has shut down an API, return `createUnavailableResponseData()` as the response data instead of sending a request. It's reported as a `configuration` failure with your message.
+
+```php
+public function getRates(Shipment $shipment): ?RateResponse
+{
+    return new RateResponse([
+        'response' => $this->createUnavailableResponseData(Failure::OPERATION_RATES, 'Wakanda Post has closed its rates API.'),
+    ]);
+}
+```
+
+When you make more than one request for an operation, such as a label download after creating the label, use `mergeResponseErrors()` to add the errors and failures from one request's data to another's, so none are lost. Its optional third argument records a reference, such as a tracking number, on failures that don't have one.
+
+```php
+$data = $this->mergeResponseErrors($data, $otherData, $trackingNumber);
+```
+
 ### Tracking Status
 In order to fetch tracking status, we'll do the following:
 
@@ -318,6 +335,33 @@ Next is creating a [Request](docs:models/request) model, which represents the HT
 With that `Request`, we call `fetchTracking()` and in a callback, we receive a `Response` model containing the raw response from the carrier API. It's the job of this callback to parse the string response from the API into an array. We happen to know `Wakanda Post` fortunately uses JSON, so we can call `$response->json()` as a shortcut for `Json::decode($response->getContent())`. Now our `$data` variable is an array of whatever was sent back from the API.
 
 We can defensively loop through some returned data, creating [Tracking](docs:models/tracking) models to be returned as a [TrackingResponse](docs:models/tracking-response). We cover mapping the status from the provider into well-defined Shippy statuses in `_mapTrackingStatus()`, and also handle creating any [TrackingDetail](docs:models/tracking-detail) models.
+
+If the carrier API only tracks one number per request, fetch each number in turn and keep each response's data, keyed by its tracking number. `combineTrackingResponses()` turns them into the response data for the `TrackingResponse`, with every number's errors and failures, each failure referencing its tracking number.
+
+```php
+$responses = [];
+$tracking = [];
+
+foreach ($trackingNumbers as $trackingNumber) {
+    $request = new Request([
+        'method' => 'GET',
+        'endpoint' => "track/{$trackingNumber}",
+    ]);
+
+    $data = $this->fetchTracking($request, function(Response $response) {
+        return $response->json();
+    });
+
+    $responses[$trackingNumber] = $data;
+
+    // Create a `Tracking` model from `$data`, as above
+}
+
+return new TrackingResponse([
+    'response' => $this->combineTrackingResponses($responses),
+    'tracking' => $tracking,
+]);
+```
 
 ### Creating Labels
 In order to create labels, we'll do the following:
@@ -436,3 +480,28 @@ $labelData = $this->fetchLabels($request, function(Response $response) {
 ```
 
 Where `$response->getContent()` might be an actual PDF of the label, instead of containing a JSON response.
+
+When the carrier returns a URL or ID to download the label from, use `fetchLabelFile()`. It returns the file's `content` and `contentType`. A failed or empty download returns its errors and failures instead, ready for `mergeResponseErrors()`, so it's reported rather than returned as a label.
+
+```php
+$request = new Request([
+    'method' => 'GET',
+    'endpoint' => "shipments/{$shipmentId}/label",
+]);
+
+$labelFile = $this->fetchLabelFile($request);
+
+if (!isset($labelFile['content'])) {
+    $data = $this->mergeResponseErrors($data, $labelFile, $trackingNumber);
+} else {
+    $labels[] = new Label([
+        'carrier' => $this,
+        'response' => $data,
+        'rate' => $rate,
+        'trackingNumber' => $trackingNumber,
+        'labelId' => $shipmentId,
+        'labelData' => base64_encode($labelFile['content']),
+        'labelMime' => $labelFile['contentType'],
+    ]);
+}
+```
