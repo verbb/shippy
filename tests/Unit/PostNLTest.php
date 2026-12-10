@@ -82,22 +82,46 @@ class PostNLTest extends TestCase
         }
     }
 
-    public function testInternationalParcelsArePricedPerCountry(): void
+    public function testBookletCountriesUse2027Prices(): void
+    {
+        $this->assertSame(12.5, $this->rates('BE', 1000)['pakket']);
+        $this->assertSame(27.0, $this->rates('DE', 6000)['pakket']);
+        $this->assertSame(37.5, $this->rates('FR', 15000)['pakket']);
+        $this->assertSame(50.0, $this->rates('ES', 22000)['pakket']);
+        $this->assertSame(13.0, $this->rates('IT', 1000)['pakket']);
+        $this->assertSame(46.0, $this->rates('GB', 15000)['pakket']);
+        $this->assertSame(90.0, $this->rates('US', 8000)['pakket']);
+    }
+
+    public function testBookletCountriesRegisteredAndInsuredFollowTheStandardPrice(): void
     {
         $germany = $this->rates('DE', 3000);
 
-        $this->assertSame(20.0, $germany['pakket']);
-        $this->assertSame(22.5, $germany['aangetekend']);
-        $this->assertSame(35.0, $germany['verzekerservice']);
+        $this->assertSame(21.0, $germany['pakket']);
+        $this->assertSame(23.5, $germany['aangetekend']);
+        $this->assertSame(36.0, $germany['verzekerservice']);
 
-        $this->assertSame(26.75, $this->rates('GB', 3000)['pakket']);
-        $this->assertSame(160.0, $this->rates('US', 15000)['pakket']);
+        $unitedStates = $this->rates('US', 15000);
+
+        $this->assertSame(168.0, $unitedStates['pakket']);
+        $this->assertSame(170.5, $unitedStates['aangetekend']);
+        $this->assertSame(183.0, $unitedStates['verzekerservice']);
+    }
+
+    public function testOtherCountriesUse2026Prices(): void
+    {
+        $austria = $this->rates('AT', 3000);
+
+        $this->assertSame(21.5, $austria['pakket']);
+        $this->assertSame(24.0, $austria['aangetekend']);
+        $this->assertSame(36.5, $austria['verzekerservice']);
+
         $this->assertSame(78.25, $this->rates('BG', 22000)['pakket']);
     }
 
     public function testMonacoUsesTheFrancePrice(): void
     {
-        $this->assertSame(20.0, $this->rates('MC', 3000)['pakket']);
+        $this->assertSame(21.0, $this->rates('MC', 3000)['pakket']);
     }
 
     public function testUnlistedCountriesUseTheirZonePrice(): void
