@@ -25,6 +25,44 @@ new FedEx([
 ]);
 ```
 
+### Tracking Credentials
+FedEx only offers its Track API (now called Basic Integrated Visibility) in a project of its own, which can't include other APIs. If your rates and labels project doesn't include tracking, create a second project for the Track API, and copy its **API Key** and **Secret Key** as the `trackingClientId` and `trackingClientSecret`. Tracking uses them when they're set, and the `clientId` and `clientSecret` when they aren't.
+
+```php
+use verbb\shippy\carriers\FedEx;
+
+new FedEx([
+    'clientId' => '••••••••••••••••',
+    'clientSecret' => '•••••••••••••••••••••••••••••••••••',
+    'accountNumber' => '••••••••••',
+
+    // From the Track API project
+    'trackingClientId' => '••••••••••••••••',
+    'trackingClientSecret' => '•••••••••••••••••••••••••••••••••••',
+]);
+```
+
+FedEx tracks up to 30 numbers in each request, so Shippy splits longer lists into several requests.
+
+## Rates
+FedEx returns your account's rate, which includes any discounts FedEx has agreed with you, alongside its published list rate. Shippy uses the account rate by default. Set `rateType` to `LIST` to quote the list rate instead.
+
+```php
+use verbb\shippy\carriers\FedEx;
+
+new FedEx([
+    // ...
+    'rateType' => FedEx::RATE_TYPE_LIST,
+]);
+```
+
+FedEx only needs a state or province for the United States, Canada and Puerto Rico, and only accepts two-letter codes. Shippy leaves out longer codes from other countries, such as `NSW`, rather than shortening them to an invalid code.
+
+## Labels
+A shipment with several packages is created as one FedEx shipment, and returns one label for each package, each with its own tracking number.
+
+FedEx can process shipments of more than 40 packages in the background. Shippy doesn't wait for these, so it asks FedEx to process every shipment straight away. If you pass `'processingOptionType' => 'ALLOW_ASYNCHRONOUS'` in the label options and FedEx processes the shipment in the background, the response has no labels and an error with FedEx's job ID.
+
 ## Label Formats
 FedEx creates labels as PDFs by default. You can request another output type with the carrier-independent label options. Shippy selects a 4 × 6 stock type for thermal formats automatically.
 

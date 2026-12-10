@@ -1,0 +1,66 @@
+{
+    "transactionId": "2612174c-c43d-4ca7-860e-8d767673c06d",
+    "output": {
+        "transactionShipments": [
+            {
+                "alerts": [
+                    {
+                        "code": "7000",
+                        "message": "We are unable to process this request. Please try again later or contact FedEx Customer Service.",
+                        "alertType": "WARNING",
+                        "parameterList": []
+                    }
+                ],
+                "masterTrackingNumber": "794920912394",
+                "serviceType": "FEDEX_GROUND",
+                "shipDatestamp": "2026-12-09",
+                "serviceName": "FedEx Ground®",
+                "pieceResponses": [
+                    {
+                        "masterTrackingNumber": "794920912394",
+                        "deliveryDatestamp": "2026-12-14",
+                        "packageSequenceNumber": 1,
+                        "trackingNumber": "794920912394",
+                        "additionalChargesDiscount": 0,
+                        "netRateAmount": 0,
+                        "netChargeAmount": 0,
+                        "netDiscountAmount": 0,
+                        "packageDocuments": [
+                            {
+                                "contentType": "LABEL",
+                                "copiesToPrint": 1,
+                                "encodedLabel": "JVBERi0xLjQKJSBTaGlwcHkgdGVzdCBsYWJlbAo=",
+                                "docType": "PDF"
+                            }
+                        ],
+                        "customerReferences": [],
+                        "baseRateAmount": 0,
+                        "codcollectionAmount": 0
+                    },
+                    {
+                        "masterTrackingNumber": "794920912394",
+                        "deliveryDatestamp": "2026-12-14",
+                        "packageSequenceNumber": 2,
+                        "trackingNumber": "794920912409",
+                        "additionalChargesDiscount": 0,
+                        "netRateAmount": 0,
+                        "netChargeAmount": 0,
+                        "netDiscountAmount": 0,
+                        "packageDocuments": [
+                            {
+                                "contentType": "LABEL",
+                                "copiesToPrint": 1,
+                                "encodedLabel": "JVBERi0xLjQKJSBTaGlwcHkgdGVzdCBsYWJlbAo=",
+                                "docType": "PDF"
+                            }
+                        ],
+                        "customerReferences": [],
+                        "baseRateAmount": 0,
+                        "codcollectionAmount": 0
+                    }
+                ],
+                "serviceCategory": "GROUND"
+            }
+        ]
+    }
+}

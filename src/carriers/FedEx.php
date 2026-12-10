@@ -5,6 +5,7 @@ use Illuminate\Support\Arr;
 use verbb\shippy\exceptions\InvalidRequestException;
 use verbb\shippy\helpers\Json;
 use verbb\shippy\models\Address;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
@@ -20,6 +21,16 @@ use verbb\shippy\models\TrackingResponse;
 
 class FedEx extends AbstractCarrier
 {
+    // Constants
+    // =========================================================================
+
+    public const RATE_TYPE_ACCOUNT = 'ACCOUNT';
+    public const RATE_TYPE_LIST = 'LIST';
+
+    // FedEx tracks at most 30 numbers in each request
+    public const TRACKING_NUMBERS_PER_REQUEST = 30;
+
+
     // Static Methods
     // =========================================================================
 
@@ -136,6 +147,9 @@ class FedEx extends AbstractCarrier
     protected ?string $pickupType = 'DROPOFF_AT_FEDEX_LOCATION';
     protected ?string $packagingType = 'YOUR_PACKAGING';
     protected ?int $insuranceAmount = null;
+    protected string $rateType = self::RATE_TYPE_ACCOUNT;
+    protected ?string $trackingClientId = null;
+    protected ?string $trackingClientSecret = null;
 
     private static array $accessTokenCache = [];
 
@@ -209,6 +223,39 @@ class FedEx extends AbstractCarrier
         return $this;
     }
 
+    public function getRateType(): string
+    {
+        return $this->rateType;
+    }
+
+    public function setRateType(?string $rateType): FedEx
+    {
+        $this->rateType = strtoupper((string)$rateType) === self::RATE_TYPE_LIST ? self::RATE_TYPE_LIST : self::RATE_TYPE_ACCOUNT;
+        return $this;
+    }
+
+    public function getTrackingClientId(): ?string
+    {
+        return $this->trackingClientId;
+    }
+
+    public function setTrackingClientId(?string $trackingClientId): FedEx
+    {
+        $this->trackingClientId = $trackingClientId;
+        return $this;
+    }
+
+    public function getTrackingClientSecret(): ?string
+    {
+        return $this->trackingClientSecret;
+    }
+
+    public function setTrackingClientSecret(?string $trackingClientSecret): FedEx
+    {
+        $this->trackingClientSecret = $trackingClientSecret;
+        return $this;
+    }
+
     /**
      * @throws InvalidRequestException
      */
@@ -225,8 +272,9 @@ class FedEx extends AbstractCarrier
         $rates = [];
 
         foreach (Arr::get($data, 'output.rateReplyDetails', []) as $shippingRate) {
-            $rate = Arr::get($shippingRate, 'ratedShipmentDetails.0.totalNetCharge');
-            $currency = Arr::get($shippingRate, 'ratedShipmentDetails.0.shipmentRateDetail.currency');
+            $ratedShipmentDetail = $this->_getRatedShipmentDetail(Arr::get($shippingRate, 'ratedShipmentDetails', []));
+            $rate = Arr::get($ratedShipmentDetail, 'totalNetCharge');
+            $currency = Arr::get($ratedShipmentDetail, 'shipmentRateDetail.currency');
 
             $serviceCode = Arr::get($shippingRate, 'serviceType');
             $serviceRegion = Arr::get(self::getServiceCodes(), $shipment->getFrom()->getCountryCode(), Arr::get(self::getServiceCodes(), 'international'));
@@ -254,77 +302,130 @@ class FedEx extends AbstractCarrier
      */
     public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
     {
-        $this->validate('clientId', 'clientSecret');
+        // Tracking can use the keys of a separate FedEx project, as FedEx only offers its Track API in its own project
+        if ($this->trackingClientId !== null) {
+            $this->validate('trackingClientId', 'trackingClientSecret');
+        } else {
+            $this->validate('clientId', 'clientSecret');
+        }
 
         $tracking = [];
+        $responses = [];
 
-        $request = new Request([
-            'endpoint' => 'track/v1/trackingnumbers',
-            'payload' => [
-                'json' => [
-                    'includeDetailedScans' => true,
-                    'trackingInfo' => array_map(function($trackingNumber) {
-                        return [
-                            'trackingNumberInfo' => [
-                                'trackingNumber' => str_replace(' ', '', $trackingNumber),
-                            ],
-                        ];
-                    }, $trackingNumbers),
+        $trackingNumbers = array_map(fn($trackingNumber) => str_replace(' ', '', (string)$trackingNumber), $trackingNumbers);
+
+        foreach (array_chunk($trackingNumbers, self::TRACKING_NUMBERS_PER_REQUEST) as $chunk) {
+            $request = new Request([
+                'endpoint' => 'track/v1/trackingnumbers',
+                'payload' => [
+                    'json' => [
+                        'includeDetailedScans' => true,
+                        'trackingInfo' => array_map(function($trackingNumber) {
+                            return [
+                                'trackingNumberInfo' => [
+                                    'trackingNumber' => $trackingNumber,
+                                ],
+                            ];
+                        }, $chunk),
+                    ],
                 ],
-            ],
-        ]);
-
-        $data = $this->fetchTracking($request, function(Response $response) {
-            return $response->json();
-        });
-
-        foreach (Arr::get($data, 'output.completeTrackResults', []) as $result) {
-            // Unknown or invalid numbers are reported per result, not as a failed request
-            foreach (Arr::get($result, 'trackResults', []) as $trackResult) {
-                if ($error = Arr::get($trackResult, 'error')) {
-                    $data['__errors'][] = implode(': ', array_filter([Arr::get($result, 'trackingNumber'), Arr::get($error, 'code'), Arr::get($error, 'message')]));
-                }
-            }
-
-            $statusCode = Arr::get($result, 'trackResults.0.latestStatusDetail.code', '');
-            $statusDetail = Arr::get($result, 'trackResults.0.latestStatusDetail.description', '');
-            $status = $this->_mapTrackingStatus($statusCode);
-
-            // Extract estimated delivery date from dateAndTimes array
-            $estimatedDelivery = null;
-            $dateAndTimes = Arr::get($result, 'trackResults.0.dateAndTimes', []);
-            foreach ($dateAndTimes as $dateTime) {
-                if (Arr::get($dateTime, 'type') === 'ESTIMATED_DELIVERY') {
-                    $estimatedDelivery = Arr::get($dateTime, 'dateTime');
-                    break;
-                }
-            }
-
-            $signedBy = Arr::get($result, 'trackResults.0.deliveryDetails.receivedByName', null);
-
-            $tracking[] = new Tracking([
-                'carrier' => $this,
-                'response' => $result,
-                'trackingNumber' => Arr::get($result, 'trackingNumber', ''),
-                'status' => $status,
-                'statusDetail' => $statusDetail,
-                'estimatedDelivery' => $estimatedDelivery,
-                'signedBy' => $signedBy,
-                'details' => array_map(function($detail) {
-                    $location = array_filter([
-                        Arr::get($detail, 'scanLocation.city', ''),
-                        Arr::get($detail, 'scanLocation.postalCode', ''),
-                        Arr::get($detail, 'scanLocation.stateOrProvinceCode', ''),
-                        Arr::get($detail, 'scanLocation.countryName', ''),
-                    ]);
-
-                    return new TrackingDetail([
-                        'location' => implode(' ', $location),
-                        'description' => Arr::get($detail, 'eventDescription', ''),
-                        'date' => Arr::get($detail, 'date', ''),
-                    ]);
-                }, Arr::get($result, 'trackResults.0.scanEvents', [])),
             ]);
+
+            if ($this->trackingClientId !== null) {
+                $request->setHttpClient($this->_createApiClient($this->trackingClientId, (string)$this->trackingClientSecret));
+            }
+
+            $data = $this->fetchTracking($request, function(Response $response) {
+                return $response->json();
+            });
+
+            foreach (Arr::get($data, 'output.completeTrackResults', []) as $result) {
+                $trackingNumber = (string)Arr::get($result, 'trackingNumber', '');
+
+                // Unknown or invalid numbers are reported on their result, not as a failed request
+                if ($error = Arr::get($result, 'trackResults.0.error')) {
+                    $code = (string)Arr::get($error, 'code', '');
+                    $message = implode(': ', array_filter([$trackingNumber, $code, Arr::get($error, 'message')]));
+
+                    $data = $this->mergeResponseErrors($data, [
+                        '__errors' => [$message],
+                        '__failures' => [
+                            $this->createFailure(Failure::OPERATION_TRACKING, [
+                                'category' => Failure::CATEGORY_CARRIER,
+                                'message' => $message,
+                                'code' => $code ?: null,
+                            ]),
+                        ],
+                    ], $trackingNumber);
+
+                    $tracking[] = new Tracking([
+                        'carrier' => $this,
+                        'response' => $result,
+                        'trackingNumber' => $trackingNumber,
+                        'status' => str_contains($code, 'NOTFOUND') ? Tracking::STATUS_NOT_FOUND : Tracking::STATUS_ERROR,
+                        'statusDetail' => implode(': ', array_filter([$code, Arr::get($error, 'message')])),
+                        'errors' => [$message],
+                        'details' => [],
+                    ]);
+
+                    continue;
+                }
+
+                $statusDetail = Arr::get($result, 'trackResults.0.latestStatusDetail.description', '');
+
+                // The derived code is FedEx's simplified status, for codes that aren't mapped
+                $status = $this->_mapTrackingStatus((string)Arr::get($result, 'trackResults.0.latestStatusDetail.code', ''));
+
+                if ($status === Tracking::STATUS_UNKNOWN) {
+                    $status = $this->_mapTrackingStatus((string)Arr::get($result, 'trackResults.0.latestStatusDetail.derivedCode', ''));
+                }
+
+                // Extract estimated delivery date from dateAndTimes array
+                $estimatedDelivery = null;
+                $dateAndTimes = Arr::get($result, 'trackResults.0.dateAndTimes', []);
+                foreach ($dateAndTimes as $dateTime) {
+                    if (Arr::get($dateTime, 'type') === 'ESTIMATED_DELIVERY') {
+                        $estimatedDelivery = Arr::get($dateTime, 'dateTime');
+                        break;
+                    }
+                }
+
+                $signedBy = Arr::get($result, 'trackResults.0.deliveryDetails.receivedByName', null);
+
+                $tracking[] = new Tracking([
+                    'carrier' => $this,
+                    'response' => $result,
+                    'trackingNumber' => $trackingNumber,
+                    'status' => $status,
+                    'statusDetail' => $statusDetail,
+                    'estimatedDelivery' => $estimatedDelivery,
+                    'signedBy' => $signedBy,
+                    'details' => array_map(function($detail) {
+                        $location = array_filter([
+                            Arr::get($detail, 'scanLocation.city', ''),
+                            Arr::get($detail, 'scanLocation.postalCode', ''),
+                            Arr::get($detail, 'scanLocation.stateOrProvinceCode', ''),
+                            Arr::get($detail, 'scanLocation.countryName', ''),
+                        ]);
+
+                        return new TrackingDetail([
+                            'location' => implode(' ', $location),
+                            'description' => Arr::get($detail, 'eventDescription', ''),
+                            'date' => Arr::get($detail, 'date', ''),
+                            'status' => $this->_mapTrackingStatus((string)Arr::get($detail, 'eventType', '')),
+                        ]);
+                    }, Arr::get($result, 'trackResults.0.scanEvents', [])),
+                ]);
+            }
+
+            $responses[] = $data;
+        }
+
+        // The response is the last request's, as it has always been, with every request's errors
+        $data = Arr::except($responses ? end($responses) : [], ['__errors', '__failures']);
+
+        foreach ($responses as $response) {
+            $data = $this->mergeResponseErrors($data, $response);
         }
 
         return new TrackingResponse([
@@ -347,21 +448,8 @@ class FedEx extends AbstractCarrier
             return $response->json();
         });
 
-        $labels = [];
-
-        foreach (Arr::get($data, 'output.transactionShipments', []) as $shipmentObject) {
-            $document = Arr::get($shipmentObject, 'pieceResponses.0.packageDocuments.0', []);
-            $labelFormat = (string)Arr::get($document, 'docType', Arr::get($options, 'imageType', 'PDF'));
-
-            $labels[] = new Label([
-                'carrier' => $this,
-                'response' => $shipmentObject,
-                'rate' => $rate,
-                'trackingNumber' => Arr::get($shipmentObject, 'masterTrackingNumber'),
-                'labelData' => Arr::get($document, 'encodedLabel', ''),
-                'labelMime' => $this->getLabelMime($labelFormat),
-            ]);
-        }
+        // Labels come first, as they can add errors to the response
+        $labels = $this->getLabelsFromResponse($data, $rate, $options);
 
         return new LabelResponse([
             'response' => $data,
@@ -371,58 +459,63 @@ class FedEx extends AbstractCarrier
 
     public function getHttpClient(): HttpClient
     {
-        if ($this->isProduction()) {
-            $url = 'https://apis.fedex.com/';
-        } else {
-            $url = 'https://apis-sandbox.fedex.com/';
-        }
-
-        return $this->createHttpClient([
-            'base_uri' => $url,
-            'headers' => [
-                'Authorization' => 'Bearer ' . $this->getAccessToken($url),
-                'Content-Type' => 'application/json',
-            ],
-        ]);
+        return $this->_createApiClient((string)$this->clientId, (string)$this->clientSecret);
     }
 
     protected function getAccessToken(string $url): string
     {
-        $cacheKey = md5($url . '|' . $this->clientId);
-        $cachedToken = self::$accessTokenCache[$cacheKey] ?? null;
-
-        if ($cachedToken !== null && ($cachedToken['expiresAt'] ?? 0) > time()) {
-            return $cachedToken['token'];
-        }
-
-        $authResponse = Json::decode((string)($this->createHttpClient())
-            ->request('POST', $url . 'oauth/token', [
-                'headers' => [
-                    'Content-Type' => 'application/x-www-form-urlencoded',
-                ],
-                'form_params' => [
-                    'grant_type' => 'client_credentials',
-                    'client_id' => $this->clientId,
-                    'client_secret' => $this->clientSecret,
-                ],
-            ])->getBody());
-
-        $accessToken = $authResponse['access_token'] ?? '';
-
-        if ($accessToken !== '') {
-            $ttl = max(60, (int)($authResponse['expires_in'] ?? 3600) - 60);
-            self::$accessTokenCache[$cacheKey] = [
-                'token' => $accessToken,
-                'expiresAt' => time() + $ttl,
-            ];
-        }
-
-        return $accessToken;
+        return $this->_getAccessToken($url, (string)$this->clientId, (string)$this->clientSecret);
     }
 
 
     // Protected Methods
     // =========================================================================
+
+    /**
+     * Returns a label for each package in a Ship API response, from parcel and freight shipments alike. A shipment
+     * FedEx created without a label, or is still processing, is reported as an error on the response data.
+     */
+    protected function getLabelsFromResponse(array &$data, Rate $rate, array $options = []): array
+    {
+        $labels = [];
+
+        // FedEx processes large shipments in the background when they're allowed to be, which Shippy can't wait for
+        if (($jobId = Arr::get($data, 'output.jobId')) && !Arr::get($data, 'output.transactionShipments')) {
+            $data = $this->mergeResponseErrors($data, ['__errors' => [static::getName() . " is processing the shipment in the background (job {$jobId}), so no labels were returned."]]);
+        }
+
+        foreach (Arr::get($data, 'output.transactionShipments', []) as $shipmentObject) {
+            $masterTrackingNumber = (string)Arr::get($shipmentObject, 'masterTrackingNumber', '');
+            $count = count($labels);
+
+            // Each package has its own tracking number and label
+            foreach (Arr::get($shipmentObject, 'pieceResponses', []) as $piece) {
+                $documents = Arr::get($piece, 'packageDocuments', []);
+                $document = Arr::first($documents, fn($document) => Arr::get($document, 'contentType') === 'LABEL') ?? Arr::first($documents) ?? [];
+
+                if (!$document) {
+                    continue;
+                }
+
+                $labelFormat = (string)Arr::get($document, 'docType', Arr::get($options, 'imageType', 'PDF'));
+
+                $labels[] = new Label([
+                    'carrier' => $this,
+                    'response' => $shipmentObject,
+                    'rate' => $rate,
+                    'trackingNumber' => (string)(Arr::get($piece, 'trackingNumber') ?: $masterTrackingNumber),
+                    'labelData' => (string)Arr::get($document, 'encodedLabel', ''),
+                    'labelMime' => $this->getLabelMime($labelFormat),
+                ]);
+            }
+
+            if (count($labels) === $count) {
+                $data = $this->mergeResponseErrors($data, ['__errors' => [static::getName() . " created shipment {$masterTrackingNumber} without a label."]]);
+            }
+        }
+
+        return $labels;
+    }
 
     protected function getRequest(Shipment $shipment): Request
     {
@@ -458,7 +551,7 @@ class FedEx extends AbstractCarrier
                         ],
                     ],
                 ],
-                'packageCount' => count($shipment->getPackages()),
+                'totalPackageCount' => count($shipment->getPackages()),
                 'requestedPackageLineItems' => $this->getPackages($shipment),
             ],
         ];
@@ -543,6 +636,8 @@ class FedEx extends AbstractCarrier
                     'LIST',
                 ],
                 'preferredCurrency' => $shipment->getCurrency(),
+                'totalWeight' => $this->getTotalWeight($shipment),
+                'totalPackageCount' => count($shipment->getPackages()),
                 'requestedPackageLineItems' => $this->getPackages($shipment),
             ],
             'labelResponseOptions' => Arr::get($options, 'labelResponseOptions', 'LABEL'),
@@ -550,8 +645,10 @@ class FedEx extends AbstractCarrier
                 'value' => $this->accountNumber,
             ],
             'shipAction' => Arr::get($options, 'shipAction', 'CONFIRM'),
-            'processingOptionType' => Arr::get($options, 'processingOptionType', 'ALLOW_ASYNCHRONOUS'),
-            'oneLabelAtATime' => Arr::get($options, 'oneLabelAtATime', true),
+            'processingOptionType' => Arr::get($options, 'processingOptionType', 'SYNCHRONOUS_ONLY'),
+            // Every package in one request (single-shot multi-piece shipment). One label at a time takes a request
+            // for each package
+            'oneLabelAtATime' => Arr::get($options, 'oneLabelAtATime', false),
         ];
 
         if (!self::isDomestic($shipment)) {
@@ -615,26 +712,58 @@ class FedEx extends AbstractCarrier
 
     protected function getAddress(Address $address): array
     {
-        return [
-            'streetLines' => [
-                $address->getStreet1(),
-                $address->getStreet2(),
-            ],
+        // FedEx takes up to three lines, without empty ones, and needs at least one
+        $streetLines = array_values(array_filter([
+            $address->getStreet1(),
+            $address->getStreet2(),
+            $address->getStreet3(),
+        ], fn($line) => trim($line) !== '')) ?: [$address->getStreet1()];
+
+        $stateProvince = $address->getStateProvince();
+
+        // State codes are two letters, and only needed for the US, Canada and Puerto Rico. A longer one from another
+        // country, such as `NSW`, can't be shortened to a valid code, so it's left out
+        if (in_array($address->getCountryCode(), ['US', 'CA', 'PR'], true) || strlen($stateProvince) <= 2) {
+            $stateProvince = substr($stateProvince, 0, 2);
+        } else {
+            $stateProvince = null;
+        }
+
+        return array_filter([
+            'streetLines' => $streetLines,
             'city' => $address->getCity(),
-            'stateOrProvinceCode' => substr($address->getStateProvince(), 0, 2),
+            'stateOrProvinceCode' => $stateProvince,
             'postalCode' => $address->getPostalCode(),
             'countryCode' => $address->getCountryCode(),
             'residential' => $address->isResidential(),
-        ];
+        ], fn($value) => $value !== null);
     }
 
     protected function getContact(Address $address): array
     {
-        return [
-            'personName' => $address->getFullName(),
+        $contact = [
+            'personName' => trim($address->getFullName()),
             'emailAddress' => $address->getEmail(),
             'phoneNumber' => $address->getPhone(),
         ];
+
+        // FedEx needs a person or company name
+        if ($companyName = $address->getCompanyName()) {
+            $contact['companyName'] = $companyName;
+        }
+
+        return $contact;
+    }
+
+    protected function getTotalWeight(Shipment $shipment): float
+    {
+        $totalWeight = 0;
+
+        foreach ($shipment->getPackages() as $package) {
+            $totalWeight += (float)$package->getWeight();
+        }
+
+        return round($totalWeight, 1);
     }
 
     protected function getPackages(Shipment $shipment): array
@@ -660,16 +789,90 @@ class FedEx extends AbstractCarrier
     // Private Methods
     // =========================================================================
 
+    private function _createApiClient(string $clientId, string $clientSecret): HttpClient
+    {
+        if ($this->isProduction()) {
+            $url = 'https://apis.fedex.com/';
+        } else {
+            $url = 'https://apis-sandbox.fedex.com/';
+        }
+
+        // The carrier's own keys go through `getAccessToken()`, which custom carriers may override
+        $accessToken = $clientId === (string)$this->clientId && $clientSecret === (string)$this->clientSecret
+            ? $this->getAccessToken($url)
+            : $this->_getAccessToken($url, $clientId, $clientSecret);
+
+        return $this->createHttpClient([
+            'base_uri' => $url,
+            'headers' => [
+                'Authorization' => 'Bearer ' . $accessToken,
+                'Content-Type' => 'application/json',
+            ],
+        ]);
+    }
+
+    private function _getAccessToken(string $url, string $clientId, string $clientSecret): string
+    {
+        $cacheKey = md5($url . '|' . $clientId);
+        $cachedToken = self::$accessTokenCache[$cacheKey] ?? null;
+
+        if ($cachedToken !== null && ($cachedToken['expiresAt'] ?? 0) > time()) {
+            return $cachedToken['token'];
+        }
+
+        $authResponse = Json::decode((string)($this->createHttpClient())
+            ->request('POST', $url . 'oauth/token', [
+                'headers' => [
+                    'Content-Type' => 'application/x-www-form-urlencoded',
+                ],
+                'form_params' => [
+                    'grant_type' => 'client_credentials',
+                    'client_id' => $clientId,
+                    'client_secret' => $clientSecret,
+                ],
+            ])->getBody());
+
+        $accessToken = $authResponse['access_token'] ?? '';
+
+        if ($accessToken !== '') {
+            $ttl = max(60, (int)($authResponse['expires_in'] ?? 3600) - 60);
+            self::$accessTokenCache[$cacheKey] = [
+                'token' => $accessToken,
+                'expiresAt' => time() + $ttl,
+            ];
+        }
+
+        return $accessToken;
+    }
+
+    /**
+     * Picks the account or list rate from a rate reply, as set by `rateType`. Without one, it's the first rate
+     * FedEx returned, as it has always been.
+     */
+    private function _getRatedShipmentDetail(array $ratedShipmentDetails): array
+    {
+        foreach ($ratedShipmentDetails as $ratedShipmentDetail) {
+            if (Arr::get($ratedShipmentDetail, 'rateType') === $this->rateType) {
+                return $ratedShipmentDetail;
+            }
+        }
+
+        return $ratedShipmentDetails[0] ?? [];
+    }
+
     private function _mapTrackingStatus(string $status): string
     {
+        // FedEx's tracking event codes, from its API reference guide. `AP`, `HL`, `IX` and `RS` are older codes
+        // that FedEx still returns in places
         return match ($status) {
-            'AP' => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
-            'AR', 'IT', 'IX' => Tracking::STATUS_IN_TRANSIT,
+            'OC', 'OX', 'MD', 'DS', 'PD' => Tracking::STATUS_PRE_TRANSIT,
+            'DO', 'PU', 'IP', 'IT', 'AF', 'AR', 'DP', 'TR', 'PM', 'CH', 'AC', 'CC', 'CP', 'EA', 'DD', 'AE', 'AO', 'DY', 'US', 'IX' => Tracking::STATUS_IN_TRANSIT,
+            'HP', 'HL', 'AP' => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
             'OD' => Tracking::STATUS_OUT_FOR_DELIVERY,
             'DL' => Tracking::STATUS_DELIVERED,
             'RS' => Tracking::STATUS_RETURN_TO_SENDER,
             'CA' => Tracking::STATUS_CANCELLED,
-            'CD', 'DY', 'DE', 'HL', 'CH', 'SE' => Tracking::STATUS_ERROR,
+            'CD', 'DE', 'SE' => Tracking::STATUS_ERROR,
             default => Tracking::STATUS_UNKNOWN,
         };
     }

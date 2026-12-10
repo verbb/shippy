@@ -1,0 +1,237 @@
+{
+    "transactionId": "fdxfgw-getRateQuote-20261209191048-e8c56963-2fb9-4f91-b65b-4361d458c5f1",
+    "output": {
+        "rateReplyDetails": [
+            {
+                "serviceType": "FEDEX_FREIGHT_PRIORITY",
+                "commit": {
+                    "dateDetail": {
+                        "dayOfWeek": "Mon",
+                        "dayFormat": "2026-12-14T17:00:00-04:00"
+                    },
+                    "transitDays": {
+                        "minimumTransitTime": "THREE_DAYS",
+                        "description": "3 Business Days"
+                    },
+                    "saturdayDelivery": false
+                },
+                "ratedShipmentDetails": [
+                    {
+                        "quoteNumber": "1163799196",
+                        "rateType": "ACCOUNT",
+                        "freightChargeBasis": "CWT",
+                        "totalDiscounts": 0,
+                        "totalBaseCharge": 2258.71,
+                        "totalNetCharge": 3022.15,
+                        "totalNetFedExCharge": 3022.15,
+                        "shipmentLegRateDetails": [
+                            {
+                                "rateScale": "*FXF PZONE 01/08/27 LD 11127",
+                                "totalBaseCharge": 0,
+                                "totalNetCharge": 3022.15
+                            }
+                        ],
+                        "shipmentRateDetail": {
+                            "dimDivisor": 0,
+                            "fuelSurchargePercent": 33.8,
+                            "totalSurcharges": 763.44,
+                            "totalFreightDiscount": 0,
+                            "surCharges": [
+                                {
+                                    "type": "FUEL",
+                                    "level": "SHIPMENT",
+                                    "description": "Fuel Surcharge",
+                                    "amount": 763.44
+                                }
+                            ],
+                            "totalBillingWeight": {
+                                "units": "LB",
+                                "value": 551.16
+                            },
+                            "totalDimWeight": {
+                                "units": "LB",
+                                "value": 0
+                            },
+                            "rateScale": "*FXF PZONE 01/08/27 LD 11127",
+                            "currency": "USD"
+                        },
+                        "currency": "USD"
+                    }
+                ],
+                "operationalDetail": {
+                    "originLocationNumbers": [],
+                    "deliveryDate": "2026-12-14T17:00:00-04:00",
+                    "deliveryDay": "MON",
+                    "commitDate": "2026-12-14T17:00:00-04:00",
+                    "commitDays": [
+                        "MON"
+                    ],
+                    "transitTime": "THREE_DAYS",
+                    "ineligibleForMoneyBackGuarantee": true
+                },
+                "freightTransitLocationDetail": {
+                    "originLocation": {
+                        "contactAndAddress": {
+                            "contact": {
+                                "personName": "TERMINAL CONTACT",
+                                "phoneNumber": "800-555-0100"
+                            },
+                            "address": {
+                                "streetLines": [
+                                    "2200 FORWARD DR",
+                                    ""
+                                ],
+                                "city": "HARRISON",
+                                "stateOrProvinceCode": "AR",
+                                "postalCode": "72601-2004",
+                                "countryCode": "US",
+                                "residential": false
+                            }
+                        },
+                        "locationId": "HRO"
+                    },
+                    "destinationLocation": {
+                        "contactAndAddress": {
+                            "contact": {
+                                "personName": "TERMINAL CONTACT",
+                                "phoneNumber": "800-555-0101"
+                            },
+                            "address": {
+                                "streetLines": [
+                                    "60 METRO WAY",
+                                    "CARTAGE"
+                                ],
+                                "city": "SECAUCUS",
+                                "stateOrProvinceCode": "NJ",
+                                "postalCode": "07094",
+                                "countryCode": "US",
+                                "residential": false
+                            }
+                        },
+                        "locationId": "NYX"
+                    },
+                    "distance": {
+                        "units": "MI",
+                        "value": 1424
+                    }
+                }
+            },
+            {
+                "serviceType": "FEDEX_FREIGHT_ECONOMY",
+                "commit": {
+                    "dateDetail": {
+                        "dayOfWeek": "Thu",
+                        "dayFormat": "2026-12-17T17:00:00-04:00"
+                    },
+                    "transitDays": {
+                        "minimumTransitTime": "SIX_DAYS",
+                        "description": "6 Business Days"
+                    },
+                    "saturdayDelivery": false
+                },
+                "ratedShipmentDetails": [
+                    {
+                        "quoteNumber": "1163799251",
+                        "rateType": "ACCOUNT",
+                        "freightChargeBasis": "CWT",
+                        "totalDiscounts": 0,
+                        "totalBaseCharge": 2157.44,
+                        "totalNetCharge": 2886.65,
+                        "totalNetFedExCharge": 2886.65,
+                        "shipmentLegRateDetails": [
+                            {
+                                "rateScale": "*FXF EZONE 01/08/27 LD 13127",
+                                "totalBaseCharge": 0,
+                                "totalNetCharge": 2886.65
+                            }
+                        ],
+                        "shipmentRateDetail": {
+                            "dimDivisor": 0,
+                            "fuelSurchargePercent": 33.8,
+                            "totalSurcharges": 729.21,
+                            "totalFreightDiscount": 0,
+                            "surCharges": [
+                                {
+                                    "type": "FUEL",
+                                    "level": "SHIPMENT",
+                                    "description": "Fuel Surcharge",
+                                    "amount": 729.21
+                                }
+                            ],
+                            "totalBillingWeight": {
+                                "units": "LB",
+                                "value": 551.16
+                            },
+                            "totalDimWeight": {
+                                "units": "LB",
+                                "value": 0
+                            },
+                            "rateScale": "*FXF EZONE 01/08/27 LD 13127",
+                            "currency": "USD"
+                        },
+                        "currency": "USD"
+                    }
+                ],
+                "operationalDetail": {
+                    "originLocationNumbers": [],
+                    "deliveryDate": "2026-12-17T17:00:00-04:00",
+                    "deliveryDay": "THU",
+                    "commitDate": "2026-12-17T17:00:00-04:00",
+                    "commitDays": [
+                        "THU"
+                    ],
+                    "transitTime": "SIX_DAYS",
+                    "ineligibleForMoneyBackGuarantee": true
+                },
+                "freightTransitLocationDetail": {
+                    "originLocation": {
+                        "contactAndAddress": {
+                            "contact": {
+                                "personName": "TERMINAL CONTACT",
+                                "phoneNumber": "800-555-0100"
+                            },
+                            "address": {
+                                "streetLines": [
+                                    "2200 FORWARD DR",
+                                    ""
+                                ],
+                                "city": "HARRISON",
+                                "stateOrProvinceCode": "AR",
+                                "postalCode": "72601-2004",
+                                "countryCode": "US",
+                                "residential": false
+                            }
+                        },
+                        "locationId": "HRO"
+                    },
+                    "destinationLocation": {
+                        "contactAndAddress": {
+                            "contact": {
+                                "personName": "TERMINAL CONTACT",
+                                "phoneNumber": "800-555-0101"
+                            },
+                            "address": {
+                                "streetLines": [
+                                    "60 METRO WAY",
+                                    "CARTAGE"
+                                ],
+                                "city": "SECAUCUS",
+                                "stateOrProvinceCode": "NJ",
+                                "postalCode": "07094",
+                                "countryCode": "US",
+                                "residential": false
+                            }
+                        },
+                        "locationId": "NYX"
+                    },
+                    "distance": {
+                        "units": "MI",
+                        "value": 1424
+                    }
+                }
+            }
+        ],
+        "quoteDate": "2026-12-09",
+        "encoded": false
+    }
+}

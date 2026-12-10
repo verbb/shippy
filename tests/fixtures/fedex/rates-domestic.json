@@ -1,0 +1,280 @@
+{
+    "transactionId": "512149b1-776d-4910-b391-b0d12608ebb0",
+    "output": {
+        "rateReplyDetails": [
+            {
+                "serviceType": "FEDEX_GROUND",
+                "serviceName": "FedEx Ground®",
+                "packagingType": "YOUR_PACKAGING",
+                "commit": {
+                    "dateDetail": {
+                        "dayOfWeek": "Mon",
+                        "dayFormat": "2026-12-14T23:59:00"
+                    },
+                    "transitDays": {
+                        "minimumTransitTime": "THREE_DAYS",
+                        "description": "3 Business Days"
+                    },
+                    "derivedOriginDetail": {
+                        "countryCode": "US",
+                        "stateOrProvinceCode": "NY",
+                        "postalCode": "10118",
+                        "locationNumber": 103
+                    },
+                    "derivedDestinationDetail": {
+                        "countryCode": "US",
+                        "stateOrProvinceCode": "AR",
+                        "postalCode": "72601",
+                        "locationNumber": 726,
+                        "airportId": "SGF"
+                    },
+                    "saturdayDelivery": false
+                },
+                "customerMessages": [
+                    {
+                        "code": "2036",
+                        "message": "End of Day"
+                    }
+                ],
+                "ratedShipmentDetails": [
+                    {
+                        "rateType": "ACCOUNT",
+                        "ratedWeightMethod": "ACTUAL",
+                        "totalDiscounts": 0,
+                        "totalBaseCharge": 16.34,
+                        "totalNetCharge": 21.93,
+                        "totalNetFedExCharge": 21.93,
+                        "shipmentRateDetail": {
+                            "rateZone": "6",
+                            "dimDivisor": 139,
+                            "fuelSurchargePercent": 5.5,
+                            "totalSurcharges": 5.59,
+                            "totalFreightDiscount": 0,
+                            "surCharges": [
+                                {
+                                    "type": "FUEL",
+                                    "description": "Fuel Surcharge",
+                                    "level": "PACKAGE",
+                                    "amount": 1.14
+                                },
+                                {
+                                    "type": "DELIVERY_AREA",
+                                    "description": "Delivery Area Surcharge Commercial",
+                                    "level": "PACKAGE",
+                                    "amount": 4.45
+                                }
+                            ],
+                            "totalBillingWeight": {
+                                "units": "LB",
+                                "value": 1.1
+                            },
+                            "dimDivisorType": "COUNTRY",
+                            "currency": "USD",
+                            "totalRateScaleWeight": {
+                                "units": "LB",
+                                "value": 2
+                            }
+                        },
+                        "ratedPackages": [
+                            {
+                                "groupNumber": 0,
+                                "effectiveNetDiscount": 0,
+                                "packageRateDetail": {
+                                    "rateType": "PAYOR_ACCOUNT_PACKAGE",
+                                    "ratedWeightMethod": "ACTUAL",
+                                    "baseCharge": 16.34,
+                                    "netFreight": 16.34,
+                                    "totalSurcharges": 5.59,
+                                    "netFedExCharge": 21.93,
+                                    "totalTaxes": 0,
+                                    "netCharge": 21.93,
+                                    "totalRebates": 0,
+                                    "billingWeight": {
+                                        "units": "LB",
+                                        "value": 1.1
+                                    },
+                                    "totalFreightDiscounts": 0,
+                                    "surcharges": [
+                                        {
+                                            "type": "FUEL",
+                                            "description": "Fuel Surcharge",
+                                            "level": "PACKAGE",
+                                            "amount": 1.14
+                                        },
+                                        {
+                                            "type": "DELIVERY_AREA",
+                                            "description": "Delivery Area Surcharge Commercial",
+                                            "level": "PACKAGE",
+                                            "amount": 4.45
+                                        }
+                                    ],
+                                    "currency": "USD"
+                                },
+                                "sequenceNumber": 1
+                            }
+                        ],
+                        "currency": "USD"
+                    },
+                    {
+                        "rateType": "LIST",
+                        "ratedWeightMethod": "ACTUAL",
+                        "totalDiscounts": 0,
+                        "totalBaseCharge": 16.34,
+                        "totalNetCharge": 21.93,
+                        "totalNetFedExCharge": 21.93,
+                        "shipmentRateDetail": {
+                            "rateZone": "6",
+                            "dimDivisor": 139,
+                            "fuelSurchargePercent": 5.5,
+                            "totalSurcharges": 5.59,
+                            "totalFreightDiscount": 0,
+                            "surCharges": [
+                                {
+                                    "type": "FUEL",
+                                    "description": "Fuel Surcharge",
+                                    "level": "PACKAGE",
+                                    "amount": 1.14
+                                },
+                                {
+                                    "type": "DELIVERY_AREA",
+                                    "description": "Delivery Area Surcharge Commercial",
+                                    "level": "PACKAGE",
+                                    "amount": 4.45
+                                }
+                            ],
+                            "totalBillingWeight": {
+                                "units": "LB",
+                                "value": 1.1
+                            },
+                            "dimDivisorType": "COUNTRY",
+                            "currency": "USD",
+                            "totalRateScaleWeight": {
+                                "units": "LB",
+                                "value": 2
+                            }
+                        },
+                        "ratedPackages": [
+                            {
+                                "groupNumber": 0,
+                                "effectiveNetDiscount": 0,
+                                "packageRateDetail": {
+                                    "rateType": "PAYOR_LIST_PACKAGE",
+                                    "ratedWeightMethod": "ACTUAL",
+                                    "baseCharge": 16.34,
+                                    "netFreight": 16.34,
+                                    "totalSurcharges": 5.59,
+                                    "netFedExCharge": 21.93,
+                                    "totalTaxes": 0,
+                                    "netCharge": 21.93,
+                                    "totalRebates": 0,
+                                    "billingWeight": {
+                                        "units": "LB",
+                                        "value": 1.1
+                                    },
+                                    "totalFreightDiscounts": 0,
+                                    "surcharges": [
+                                        {
+                                            "type": "FUEL",
+                                            "description": "Fuel Surcharge",
+                                            "level": "PACKAGE",
+                                            "amount": 1.14
+                                        },
+                                        {
+                                            "type": "DELIVERY_AREA",
+                                            "description": "Delivery Area Surcharge Commercial",
+                                            "level": "PACKAGE",
+                                            "amount": 4.45
+                                        }
+                                    ],
+                                    "currency": "USD"
+                                },
+                                "sequenceNumber": 1
+                            }
+                        ],
+                        "currency": "USD"
+                    }
+                ],
+                "operationalDetail": {
+                    "originLocationNumbers": [
+                        103
+                    ],
+                    "destinationLocationNumbers": [
+                        726
+                    ],
+                    "destinationLocationStateOrProvinceCodes": [
+                        "AR"
+                    ],
+                    "deliveryDate": "2026-12-14T23:59:00",
+                    "deliveryDay": "MON",
+                    "commitDate": "2026-12-14T23:59:00",
+                    "commitDays": [
+                        "MON"
+                    ],
+                    "transitTime": "THREE_DAYS",
+                    "ineligibleForMoneyBackGuarantee": false,
+                    "astraDescription": "FXG",
+                    "originPostalCodes": [
+                        "10118"
+                    ],
+                    "stateOrProvinceCodes": [
+                        "NY"
+                    ],
+                    "countryCodes": [
+                        "US"
+                    ],
+                    "airportId": "SGF",
+                    "serviceCode": "92",
+                    "destinationPostalCode": "72601"
+                },
+                "signatureOptionType": "[REDACTED]",
+                "serviceDescription": {
+                    "serviceId": "EP1000000134",
+                    "serviceType": "FEDEX_GROUND",
+                    "code": "92",
+                    "names": [
+                        {
+                            "type": "long",
+                            "encoding": "utf-8",
+                            "value": "FedEx Ground®"
+                        },
+                        {
+                            "type": "long",
+                            "encoding": "ascii",
+                            "value": "FedEx Ground"
+                        },
+                        {
+                            "type": "medium",
+                            "encoding": "utf-8",
+                            "value": "Ground®"
+                        },
+                        {
+                            "type": "medium",
+                            "encoding": "ascii",
+                            "value": "Ground"
+                        },
+                        {
+                            "type": "short",
+                            "encoding": "utf-8",
+                            "value": "FG"
+                        },
+                        {
+                            "type": "short",
+                            "encoding": "ascii",
+                            "value": "FG"
+                        },
+                        {
+                            "type": "abbrv",
+                            "encoding": "ascii",
+                            "value": "SG"
+                        }
+                    ],
+                    "description": "FedEx Ground",
+                    "astraDescription": "FXG"
+                },
+                "deliveryStation": "WMHA "
+            }
+        ],
+        "quoteDate": "2026-12-09",
+        "encoded": false
+    }
+}

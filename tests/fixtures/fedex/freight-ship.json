@@ -1,0 +1,40 @@
+{
+    "transactionId": "fdxfgw-freight-shipment-20261209191925-c331b7b6-f17b-4e4d-b1fd-17f1273892c8",
+    "customerTransactionId": "5ceb0db0-26ee-41d3-b4c0-d9df0029a685",
+    "output": {
+        "transactionShipments": [
+            {
+                "masterTrackingNumber": "300017306386",
+                "serviceType": "FEDEX_FREIGHT_ECONOMY",
+                "shipDatestamp": "2026-12-10",
+                "serviceName": "FedEx Freight® Economy",
+                "pieceResponses": [
+                    {
+                        "masterTrackingNumber": "300017306386",
+                        "packageSequenceNumber": 1,
+                        "trackingNumber": "300017306386",
+                        "additionalChargesDiscount": 0,
+                        "netRateAmount": 0,
+                        "netChargeAmount": 0,
+                        "netDiscountAmount": 0,
+                        "packageDocuments": [
+                            {
+                                "contentType": "LABEL",
+                                "copiesToPrint": 1,
+                                "encodedLabel": "JVBERi0xLjQKJSBTaGlwcHkgdGVzdCBsYWJlbAo=",
+                                "docType": "PDF",
+                                "trackingNumber": "300017306386"
+                            }
+                        ],
+                        "customerReferences": [],
+                        "currency": "USD",
+                        "codcollectionAmount": 0,
+                        "baseRateAmount": 0,
+                        "trackingIdType": "FEDEX"
+                    }
+                ],
+                "serviceCategory": "FREIGHT"
+            }
+        ]
+    }
+}

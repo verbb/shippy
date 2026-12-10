@@ -1,0 +1,654 @@
+{
+    "transactionId": "APIF_SV_TRKC_TxID06bc5231-05ae-4e2d-bad7-e1d113feb15f",
+    "output": {
+        "alerts": [
+            {
+                "code": "VIRTUAL.RESPONSE",
+                "message": "This is a Virtual Response."
+            }
+        ],
+        "completeTrackResults": [
+            {
+                "trackingNumber": "122816215025810",
+                "trackResults": [
+                    {
+                        "trackingNumberInfo": {
+                            "trackingNumber": "122816215025810",
+                            "trackingNumberUniqueId": "2460124000~780476787746~FX",
+                            "carrierCode": "FDXE"
+                        },
+                        "latestStatusDetail": {
+                            "code": "DE",
+                            "derivedCode": "DE",
+                            "statusByLocale": "Excepción de entrega",
+                            "description": "Excepción de entrega",
+                            "scanLocation": {
+                                "city": "MERIDA",
+                                "stateOrProvinceCode": "YU",
+                                "countryCode": "MX",
+                                "residential": false,
+                                "countryName": "Mexico"
+                            },
+                            "ancillaryDetails": [
+                                {
+                                    "reason": "14",
+                                    "reasonDescription": "Número de rastreo de la devolución 780845752695",
+                                    "action": "No se requiere ninguna acción.  El paquete está siendo devuelto al remitente.",
+                                    "actionDescription": "Imposible entregar el envío, devolver al remitente"
+                                }
+                            ],
+                            "delayDetail": {
+                                "status": "ON_TIME"
+                            }
+                        },
+                        "dateAndTimes": [
+                            {
+                                "type": "ACTUAL_PICKUP",
+                                "dateTime": "2023-06-28T17:10:00-06:00"
+                            },
+                            {
+                                "type": "SHIP",
+                                "dateTime": "2023-06-28T00:00:00-06:00"
+                            },
+                            {
+                                "type": "ACTUAL_TENDER",
+                                "dateTime": "2023-06-28T17:20:00-06:00"
+                            }
+                        ],
+                        "scanEvents": [
+                            {
+                                "date": "2023-07-07T16:21:00-06:00",
+                                "eventType": "RS",
+                                "eventDescription": "Retorno del paquete al remitente",
+                                "exceptionCode": "14",
+                                "exceptionDescription": "Número de rastreo de la devolución",
+                                "scanLocation": {
+                                    "streetLines": [
+                                        ""
+                                    ],
+                                    "city": "MERIDA",
+                                    "stateOrProvinceCode": "YU",
+                                    "postalCode": "97260",
+                                    "countryCode": "MX",
+                                    "residential": false,
+                                    "countryName": "Mexico"
+                                },
+                                "locationId": "MIDA",
+                                "locationType": "DELIVERY_LOCATION",
+                                "derivedStatusCode": "IT",
+                                "derivedStatus": "En tránsito"
+                            }
+                        ],
+                        "deliveryDetails": {
+                            "deliveryOptionEligibilityDetails": [
+                                {
+                                    "option": "INDIRECT_SIGNATURE_RELEASE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REDIRECT_TO_HOLD_AT_LOCATION",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REROUTE",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "RESCHEDULE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "RETURN_TO_SHIPPER",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "DISPUTE_DELIVERY",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "SUPPLEMENT_ADDRESS",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                }
+                            ],
+                            "destinationServiceArea": "EDDUNAVAILABLE"
+                        }
+                    }
+                ]
+            },
+            {
+                "trackingNumber": "020207021381215",
+                "trackResults": [
+                    {
+                        "trackingNumberInfo": {
+                            "trackingNumber": "020207021381215",
+                            "trackingNumberUniqueId": "2460124000~780476765969~FX",
+                            "carrierCode": "FDXE"
+                        },
+                        "latestStatusDetail": {
+                            "code": "DL",
+                            "derivedCode": "DL",
+                            "statusByLocale": "Entregado",
+                            "description": "Entregado",
+                            "scanLocation": {
+                                "city": "SANTIAGO PINOTEPA NACIONAL",
+                                "stateOrProvinceCode": "OA",
+                                "countryCode": "MX",
+                                "residential": false,
+                                "countryName": "Mexico"
+                            }
+                        },
+                        "dateAndTimes": [
+                            {
+                                "type": "ACTUAL_DELIVERY",
+                                "dateTime": "2023-07-05T11:03:00-06:00"
+                            },
+                            {
+                                "type": "ACTUAL_PICKUP",
+                                "dateTime": "2023-06-28T17:10:00-06:00"
+                            },
+                            {
+                                "type": "SHIP",
+                                "dateTime": "2023-06-28T00:00:00-06:00"
+                            },
+                            {
+                                "type": "ACTUAL_TENDER",
+                                "dateTime": "2023-06-28T17:18:00-06:00"
+                            }
+                        ],
+                        "scanEvents": [
+                            {
+                                "date": "2023-07-05T11:03:00-06:00",
+                                "eventType": "DL",
+                                "eventDescription": "Entregado",
+                                "exceptionCode": "",
+                                "exceptionDescription": "",
+                                "scanLocation": {
+                                    "streetLines": [
+                                        ""
+                                    ],
+                                    "city": "SANTIAGO PINOTEPA NACIONAL",
+                                    "stateOrProvinceCode": "OA",
+                                    "postalCode": "71600",
+                                    "countryCode": "MX",
+                                    "residential": false,
+                                    "countryName": "Mexico"
+                                },
+                                "locationId": "PNOA",
+                                "locationType": "DELIVERY_LOCATION",
+                                "derivedStatusCode": "DL",
+                                "derivedStatus": "Entregado"
+                            }
+                        ],
+                        "deliveryDetails": {
+                            "actualDeliveryAddress": {
+                                "city": "SANTIAGO PINOTEPA NACIONAL",
+                                "stateOrProvinceCode": "OA",
+                                "countryCode": "MX",
+                                "residential": false,
+                                "countryName": "Mexico"
+                            },
+                            "locationType": "RESIDENCE",
+                            "locationDescription": "Residencia",
+                            "receivedByName": "A. RECIPIENT",
+                            "deliveryOptionEligibilityDetails": [
+                                {
+                                    "option": "INDIRECT_SIGNATURE_RELEASE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REDIRECT_TO_HOLD_AT_LOCATION",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REROUTE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "RESCHEDULE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "RETURN_TO_SHIPPER",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "DISPUTE_DELIVERY",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "SUPPLEMENT_ADDRESS",
+                                    "eligibility": "INELIGIBLE"
+                                }
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                "trackingNumber": "231300687629630",
+                "trackResults": [
+                    {
+                        "trackingNumberInfo": {
+                            "trackingNumber": "231300687629630",
+                            "trackingNumberUniqueId": "2460124000~780476757489~FX",
+                            "carrierCode": "FDXE"
+                        },
+                        "latestStatusDetail": {
+                            "code": "DE",
+                            "derivedCode": "DE",
+                            "statusByLocale": "Excepción de entrega",
+                            "description": "Excepción de entrega",
+                            "scanLocation": {
+                                "city": "TAPACHULA",
+                                "stateOrProvinceCode": "CS",
+                                "countryCode": "MX",
+                                "residential": false,
+                                "countryName": "Mexico"
+                            },
+                            "ancillaryDetails": [
+                                {
+                                    "reason": "14",
+                                    "reasonDescription": "Número de rastreo de la devolución 780846992040",
+                                    "action": "No se requiere ninguna acción.  El paquete está siendo devuelto al remitente.",
+                                    "actionDescription": "Imposible entregar el envío, devolver al remitente"
+                                }
+                            ],
+                            "delayDetail": {
+                                "status": "ON_TIME"
+                            }
+                        },
+                        "dateAndTimes": [
+                            {
+                                "type": "ACTUAL_PICKUP",
+                                "dateTime": "2023-06-28T17:10:00-06:00"
+                            },
+                            {
+                                "type": "SHIP",
+                                "dateTime": "2023-06-28T00:00:00-06:00"
+                            },
+                            {
+                                "type": "ACTUAL_TENDER",
+                                "dateTime": "2023-06-28T17:22:00-06:00"
+                            }
+                        ],
+                        "scanEvents": [
+                            {
+                                "date": "2023-07-07T16:19:00-06:00",
+                                "eventType": "RS",
+                                "eventDescription": "Retorno del paquete al remitente",
+                                "exceptionCode": "14",
+                                "exceptionDescription": "Número de rastreo de la devolución",
+                                "scanLocation": {
+                                    "streetLines": [
+                                        ""
+                                    ],
+                                    "city": "TAPACHULA",
+                                    "stateOrProvinceCode": "CS",
+                                    "postalCode": "30700",
+                                    "countryCode": "MX",
+                                    "residential": false,
+                                    "countryName": "Mexico"
+                                },
+                                "locationId": "TAPA",
+                                "locationType": "DELIVERY_LOCATION",
+                                "derivedStatusCode": "IT",
+                                "derivedStatus": "En tránsito"
+                            }
+                        ],
+                        "deliveryDetails": {
+                            "deliveryOptionEligibilityDetails": [
+                                {
+                                    "option": "INDIRECT_SIGNATURE_RELEASE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REDIRECT_TO_HOLD_AT_LOCATION",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REROUTE",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "RESCHEDULE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "RETURN_TO_SHIPPER",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "DISPUTE_DELIVERY",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "SUPPLEMENT_ADDRESS",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                }
+                            ],
+                            "destinationServiceArea": "EDDUNAVAILABLE"
+                        }
+                    }
+                ]
+            },
+            {
+                "trackingNumber": "377101283611590",
+                "trackResults": [
+                    {
+                        "trackingNumberInfo": {
+                            "trackingNumber": "377101283611590",
+                            "trackingNumberUniqueId": "2460124000~780476731802~FX",
+                            "carrierCode": "FDXE"
+                        },
+                        "latestStatusDetail": {
+                            "code": "DE",
+                            "derivedCode": "DE",
+                            "statusByLocale": "Excepción de entrega",
+                            "description": "Excepción de entrega",
+                            "scanLocation": {
+                                "city": "CANCUN",
+                                "stateOrProvinceCode": "QR",
+                                "countryCode": "MX",
+                                "residential": false,
+                                "countryName": "Mexico"
+                            },
+                            "ancillaryDetails": [
+                                {
+                                    "reason": "14",
+                                    "reasonDescription": "Número de rastreo de la devolución 780747489547",
+                                    "action": "No se requiere ninguna acción.  El paquete está siendo devuelto al remitente.",
+                                    "actionDescription": "Imposible entregar el envío, devolver al remitente"
+                                }
+                            ],
+                            "delayDetail": {
+                                "status": "ON_TIME"
+                            }
+                        },
+                        "dateAndTimes": [
+                            {
+                                "type": "ACTUAL_PICKUP",
+                                "dateTime": "2023-06-28T17:10:00-06:00"
+                            },
+                            {
+                                "type": "SHIP",
+                                "dateTime": "2023-06-28T00:00:00-06:00"
+                            },
+                            {
+                                "type": "ACTUAL_TENDER",
+                                "dateTime": "2023-06-28T17:31:00-06:00"
+                            }
+                        ],
+                        "scanEvents": [
+                            {
+                                "date": "2023-07-05T17:52:00-05:00",
+                                "eventType": "RS",
+                                "eventDescription": "Retorno del paquete al remitente",
+                                "exceptionCode": "14",
+                                "exceptionDescription": "Número de rastreo de la devolución",
+                                "scanLocation": {
+                                    "streetLines": [
+                                        ""
+                                    ],
+                                    "city": "CANCUN",
+                                    "stateOrProvinceCode": "QR",
+                                    "postalCode": "77500",
+                                    "countryCode": "MX",
+                                    "residential": false,
+                                    "countryName": "Mexico"
+                                },
+                                "locationId": "CUNA",
+                                "locationType": "DELIVERY_LOCATION",
+                                "derivedStatusCode": "IT",
+                                "derivedStatus": "En tránsito"
+                            }
+                        ],
+                        "deliveryDetails": {
+                            "deliveryOptionEligibilityDetails": [
+                                {
+                                    "option": "INDIRECT_SIGNATURE_RELEASE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REDIRECT_TO_HOLD_AT_LOCATION",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REROUTE",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "RESCHEDULE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "RETURN_TO_SHIPPER",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "DISPUTE_DELIVERY",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "SUPPLEMENT_ADDRESS",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                }
+                            ],
+                            "destinationServiceArea": "EDDUNAVAILABLE"
+                        }
+                    }
+                ]
+            },
+            {
+                "trackingNumber": "780476724189",
+                "trackResults": [
+                    {
+                        "trackingNumberInfo": {
+                            "trackingNumber": "780476724189",
+                            "trackingNumberUniqueId": "2460124000~780476724189~FX",
+                            "carrierCode": "FDXE"
+                        },
+                        "latestStatusDetail": {
+                            "code": "DE",
+                            "derivedCode": "DE",
+                            "statusByLocale": "Excepción de entrega",
+                            "description": "Excepción de entrega",
+                            "scanLocation": {
+                                "city": "CIUDAD JUAREZ",
+                                "stateOrProvinceCode": "CH",
+                                "countryCode": "MX",
+                                "residential": false,
+                                "countryName": "Mexico"
+                            },
+                            "ancillaryDetails": [
+                                {
+                                    "reason": "14",
+                                    "reasonDescription": "Número de rastreo de la devolución 772702299582",
+                                    "action": "No se requiere ninguna acción.  El paquete está siendo devuelto al remitente.",
+                                    "actionDescription": "Imposible entregar el envío, devolver al remitente"
+                                }
+                            ],
+                            "delayDetail": {
+                                "status": "ON_TIME"
+                            }
+                        },
+                        "dateAndTimes": [
+                            {
+                                "type": "ACTUAL_PICKUP",
+                                "dateTime": "2023-06-28T17:10:00-06:00"
+                            },
+                            {
+                                "type": "SHIP",
+                                "dateTime": "2023-06-28T00:00:00-06:00"
+                            },
+                            {
+                                "type": "ACTUAL_TENDER",
+                                "dateTime": "2023-06-28T17:32:00-06:00"
+                            }
+                        ],
+                        "scanEvents": [
+                            {
+                                "date": "2023-07-11T10:55:00-06:00",
+                                "eventType": "RS",
+                                "eventDescription": "Retorno del paquete al remitente",
+                                "exceptionCode": "14",
+                                "exceptionDescription": "Número de rastreo de la devolución",
+                                "scanLocation": {
+                                    "streetLines": [
+                                        ""
+                                    ],
+                                    "city": "CIUDAD JUAREZ",
+                                    "stateOrProvinceCode": "CH",
+                                    "postalCode": "32471",
+                                    "countryCode": "MX",
+                                    "residential": false,
+                                    "countryName": "Mexico"
+                                },
+                                "locationId": "CJSA",
+                                "locationType": "DELIVERY_LOCATION",
+                                "derivedStatusCode": "IT",
+                                "derivedStatus": "En tránsito"
+                            }
+                        ],
+                        "deliveryDetails": {
+                            "deliveryOptionEligibilityDetails": [
+                                {
+                                    "option": "INDIRECT_SIGNATURE_RELEASE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REDIRECT_TO_HOLD_AT_LOCATION",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REROUTE",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "RESCHEDULE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "RETURN_TO_SHIPPER",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "DISPUTE_DELIVERY",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "SUPPLEMENT_ADDRESS",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                }
+                            ],
+                            "destinationServiceArea": "EDDUNAVAILABLE"
+                        }
+                    }
+                ]
+            },
+            {
+                "trackingNumber": "780476696954",
+                "trackResults": [
+                    {
+                        "trackingNumberInfo": {
+                            "trackingNumber": "780476696954",
+                            "trackingNumberUniqueId": "2460124000~780476696954~FX",
+                            "carrierCode": "FDXE"
+                        },
+                        "latestStatusDetail": {
+                            "code": "OD",
+                            "derivedCode": "IT",
+                            "statusByLocale": "En tránsito",
+                            "description": "En el vehículo de FedEx para entregar",
+                            "scanLocation": {
+                                "city": "CHETUMAL",
+                                "stateOrProvinceCode": "QR",
+                                "countryCode": "MX",
+                                "residential": false,
+                                "countryName": "Mexico"
+                            }
+                        },
+                        "dateAndTimes": [
+                            {
+                                "type": "ACTUAL_PICKUP",
+                                "dateTime": "2023-06-28T17:10:00-06:00"
+                            },
+                            {
+                                "type": "SHIP",
+                                "dateTime": "2023-06-28T00:00:00-06:00"
+                            },
+                            {
+                                "type": "ACTUAL_TENDER",
+                                "dateTime": "2023-06-28T17:16:00-06:00"
+                            },
+                            {
+                                "type": "ESTIMATED_RETURN_TO_STATION",
+                                "dateTime": "2023-07-04T21:00:00-05:00"
+                            },
+                            {
+                                "type": "ATTEMPTED_DELIVERY",
+                                "dateTime": "2023-07-04T16:31:00-05:00"
+                            }
+                        ],
+                        "scanEvents": [
+                            {
+                                "date": "2023-07-11T10:41:00-05:00",
+                                "eventType": "OD",
+                                "eventDescription": "En el vehículo de FedEx para entregar",
+                                "exceptionCode": "",
+                                "exceptionDescription": "",
+                                "scanLocation": {
+                                    "streetLines": [
+                                        ""
+                                    ],
+                                    "city": "CHETUMAL",
+                                    "stateOrProvinceCode": "QR",
+                                    "postalCode": "77000",
+                                    "countryCode": "MX",
+                                    "residential": false,
+                                    "countryName": "Mexico"
+                                },
+                                "locationId": "CTMA",
+                                "locationType": "VEHICLE",
+                                "derivedStatusCode": "IT",
+                                "derivedStatus": "En tránsito"
+                            }
+                        ],
+                        "deliveryDetails": {
+                            "deliveryOptionEligibilityDetails": [
+                                {
+                                    "option": "INDIRECT_SIGNATURE_RELEASE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REDIRECT_TO_HOLD_AT_LOCATION",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "REROUTE",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "RESCHEDULE",
+                                    "eligibility": "INELIGIBLE"
+                                },
+                                {
+                                    "option": "RETURN_TO_SHIPPER",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "DISPUTE_DELIVERY",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                },
+                                {
+                                    "option": "SUPPLEMENT_ADDRESS",
+                                    "eligibility": "POSSIBLY_ELIGIBLE"
+                                }
+                            ],
+                            "destinationServiceArea": "EDDUNAVAILABLE"
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+}

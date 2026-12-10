@@ -11,6 +11,9 @@
 - Add the USPS Media Mail and Library Mail single-piece, Priority Mail Cubic Soft Pack Tier 2, USPS Marketing Mail Parcels 3-Digit and USPS Marketing Mail Heavy Printed Matter service codes, which USPS returns but Shippy didn’t list.
 - Add the `requireSignature` setting to UPS, which asks for a signature (`required`) or an adult signature (`adult`) on delivery. It’s off by default. Stores that already pass it, such as through Postie’s Require Signature setting, will see UPS’s signature charge in their rates.
 - Add the `transmitShipment` label option to Canada Post, which transmits each shipment as it’s created instead of adding it to a group. It’s off by default.
+- Add the `rateType` setting to FedEx, which quotes your account rate (`ACCOUNT`, the default) or FedEx’s list rate (`LIST`).
+- Add the `trackingClientId` and `trackingClientSecret` settings to FedEx, for the keys of a separate FedEx Track API project. Tracking uses the `clientId` and `clientSecret` when they aren’t set.
+- Add the `freightClass` and `subPackagingType` settings to FedEx Freight. Freight class 50 is still the default.
 
 ### Changed
 - USPS now honours `isProduction`. When it’s off, rates, payment authorisation and labels use USPS’s Testing Environment for Mailers (`apis-tem.usps.com`) instead of production. Shippy used to send every request to production, so labels created with `isProduction` off were real and charged to your USPS account. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test rates and labels.** Tracking always uses production, as USPS has no test environment for it.
@@ -67,6 +70,13 @@
 - New Zealand Post labels now have New Zealand Post’s label ID, and tracking has the latest event’s description, who signed for the parcel, and each event’s status.
 - New Zealand Post tracking now takes its status from the latest event, and reports label created as pre-transit, delivery attempts and expired ParcelPods as failed delivery, parcels ready to collect as available for pickup, returns as returned to sender, international deliveries as delivered, and cancelled imports as cancelled.
 - New Zealand Post tracking numbers New Zealand Post can’t find now return a tracking result with the not found status, alongside their error.
+- FedEx rates now pick the account rate by its rate type, instead of whichever rate FedEx listed first. FedEx lists the account rate first, so prices only change if it didn’t.
+- FedEx tracking numbers FedEx can’t find now return a tracking result with the not found status, alongside their error.
+- FedEx addresses now leave out empty street lines and send the third line. States and provinces longer than two letters outside the US, Canada and Puerto Rico, such as `NSW`, are left out instead of being cut to two letters.
+- FedEx label contacts now send the company name. FedEx Freight labels use the shipment sender’s name and phone number when the `shipper` address doesn’t have them.
+- FedEx labels now ask FedEx to process every shipment straight away, instead of allowing it to process large shipments in the background, which Shippy never collected. A shipment FedEx still processes in the background is reported as an error.
+- FedEx Freight rates and labels now return a configuration error when the freight account number, shipper or billing address is missing. `FedExFreight::getShipper()` and `getBilling()` can return `null`.
+- FedEx Freight rates now send each package as one handling unit and one piece, instead of none. Prices didn’t change in FedEx’s sandbox, but they can change.
 
 ### Fixed
 - Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.
@@ -109,6 +119,11 @@
 - Fix New Zealand Post labels returning nothing when New Zealand Post couldn’t create them, or hadn’t finished within five seconds. Each label’s error is now reported with its tracking number.
 - Fix New Zealand Post error messages, such as an invalid address or an unknown tracking number, not being reported.
 - Fix New Zealand Post requests being sent with an empty access token when New Zealand Post doesn’t return one, instead of reporting why.
+- Fix FedEx labels for shipments with more than one package always failing. Each package now has its own label and tracking number.
+- Fix FedEx Freight labels always failing. They’re now created with FedEx’s Freight LTL API.
+- Fix most FedEx tracking statuses being unknown, and delivery updates, location changes and parcels ready for pickup being reported as errors. Each tracking event now has its own status.
+- Fix FedEx tracking failing for more than 30 tracking numbers.
+- Fix FedEx Freight comparing its 150 lb minimum with package weights in kilograms for shipments from outside the US.
 
 ### Deprecated
 - Deprecate the Sendle carrier. Sendle closed its API in January 2026, so every request now returns a configuration failure.
