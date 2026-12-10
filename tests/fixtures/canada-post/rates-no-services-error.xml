@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<messages xmlns="http://www.canadapost.ca/ws/messages">
+<message>
+<code>9111</code>
+<description>No services are appropriate for the shipment of the defined parcel.  Validate the parcel criteria against product specifications.</description></message></messages>

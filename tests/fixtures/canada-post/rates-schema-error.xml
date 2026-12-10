@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<messages xmlns="http://www.canadapost.ca/ws/messages">
+<message>
+<code>Server</code>
+<description>/rs/ship/price: cvc-simple-type 1: element {http://www.canadapost.ca/ws/ship/rate-v4}weight is not a valid instance of the element type. Value is '250.000'</description></message></messages>

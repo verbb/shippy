@@ -10,6 +10,7 @@
 - Add the `useShipmentPrices` setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel. It’s off by default, and rates are named by their product ID when it’s on.
 - Add the USPS Media Mail and Library Mail single-piece, Priority Mail Cubic Soft Pack Tier 2, USPS Marketing Mail Parcels 3-Digit and USPS Marketing Mail Heavy Printed Matter service codes, which USPS returns but Shippy didn’t list.
 - Add the `requireSignature` setting to UPS, which asks for a signature (`required`) or an adult signature (`adult`) on delivery. It’s off by default. Stores that already pass it, such as through Postie’s Require Signature setting, will see UPS’s signature charge in their rates.
+- Add the `transmitShipment` label option to Canada Post, which transmits each shipment as it’s created instead of adding it to a group. It’s off by default.
 
 ### Changed
 - USPS now honours `isProduction`. When it’s off, rates, payment authorisation and labels use USPS’s Testing Environment for Mailers (`apis-tem.usps.com`) instead of production. Shippy used to send every request to production, so labels created with `isProduction` off were real and charged to your USPS account. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test rates and labels.** Tracking always uses production, as USPS has no test environment for it.
@@ -42,6 +43,14 @@
 - UPS tracking numbers UPS can’t find now return a tracking result with the not found status, alongside their error.
 - UPS addresses now send the company name as the contact name, with the person’s name as the attention name, trimmed to UPS’s 35-character limit.
 - UPS access token requests now send the account number as the merchant ID, instead of the Client ID.
+- Canada Post rates now quote each package on its own and add the prices together, instead of quoting every package as one parcel with their total weight. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
+- Canada Post rates now send each package’s dimensions, so Canada Post applies its size limits and volumetric pricing. Prices can change for large, light parcels, and a service that can’t carry a parcel’s size is no longer offered for it, such as International Parcel Surface for some large parcels.
+- Canada Post rates now send the contract ID when `contractId` is set, so contract customers are quoted the contract prices their labels are billed at. Prices change for these stores.
+- Canada Post coverage (`COV`) is now bought for each package’s price, instead of always $100. Packages without a price still get $100 of coverage.
+- Canada Post labels now create a shipment with its own label for each package, instead of one shipment with every package’s weight. If a package fails, labels for the remaining packages aren’t created.
+- Canada Post labels are now picked up from the sender’s postal code, which Canada Post prices them from, instead of Canada Post’s Montreal sample postal code `H2B1A0`. The `requestedShippingPoint` label option still overrides it. Label prices can change.
+- Canada Post tracking numbers Canada Post can’t find now return a tracking result with the not found status, alongside their error.
+- Canada Post’s `DOM.LIB` service is now named Library Materials, and `USA.TP.LVM` is named Tracked Packet - USA (LVM), as Canada Post names them.
 
 ### Fixed
 - Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.
@@ -68,6 +77,11 @@
 - Fix the USPS `PRIORITY_MAIL__SP` service being named “PMOD DSCF Single-piece” instead of “Priority Mail Single-piece”.
 - Fix failed USPS Tracking 3.0 lookups having no tracking number and an unknown status, instead of a not found or error status.
 - Fix the USPS Tracking 3.2 error being lost when Tracking 3.0 also failed, and earlier results being looked up again on Tracking 3.0.
+- Fix most Canada Post tracking statuses being unknown. Tracking now reports pre-transit, in transit, out for delivery, available for pickup, failed delivery, returned and delivered statuses, from the newest event that has one, and each event has its own status.
+- Fix Canada Post tracking event times ignoring their time zone, and events without a date being dated now.
+- Fix Canada Post labels printing “Sender” as the sender’s company, and leaving out the sender’s phone, the second address line, and the destination’s company and phone. Names and addresses are now trimmed to Canada Post’s length limits.
+- Fix Canada Post labels failing for dimensions with more than one decimal place, such as parcels measured in inches.
+- Fix Canada Post error messages not being reported with their code and description.
 - Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
 - Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
 - Fix empty label downloads being returned as labels.
@@ -79,6 +93,7 @@
 
 ### Removed
 - Remove the USPS `SA__` and `USPS_MARKETING_MAIL__` service codes. They aren’t USPS mail classes, so they never returned a rate. USPS Marketing Mail rates use the `MARKETING_MAIL_PARCELS__` codes.
+- Remove the Canada Post Delivered Tonight (`DOM.DT`), Priority Worldwide (`USA.PW.ENV`, `USA.PW.PAK`, `USA.PW_PARCEL`, `INT.PW.ENV`, `INT.PW.PAK` and `INT.PW.PARCEL`) and `USA.SP.AIR.LVM` service codes, which Canada Post no longer offers.
 
 ## 1.4.1 - 2026-12-10
 
