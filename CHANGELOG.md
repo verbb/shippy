@@ -6,12 +6,24 @@
 - Add `Failure::getReference()`, which names the tracking number a failure relates to when several are fetched at once.
 - Add `fetchLabelFile()`, `mergeResponseErrors()`, `combineTrackingResponses()` and `createUnavailableResponseData()` for carriers, including custom carriers.
 - Add an optional `maxDimensionsSum` limit to static rate boxes, for carriers that limit a parcel’s length + width + height.
+- Add `ColissimoRates::ZONE_UK`, for Colissimo’s United Kingdom prices.
 
 ### Changed
+- Update Colissimo rates to La Poste’s public prices from 1 January 2027, replacing the 2018 prices. Most prices rise and some fall, so check your shipping markups.
+- Colissimo now prices the United Kingdom on its own, and Liechtenstein, San Marino and the Vatican with the European Union, as La Poste does.
+- Colissimo now quotes Saint-Pierre-et-Miquelon, Saint-Martin and Saint-Barthélemy at Outre-mer zone OM1 prices, including Economique Outre-mer.
+- Colissimo parcels are now limited to 100 cm long and 150 cm in length + width + height, and zone B and C parcels to 20 kg, as La Poste requires.
+- Colissimo Prêt-à-Envoyer rates now use La Poste’s current packs.
+- Colissimo Economique Outre-mer no longer returns rates for zone OM2 (New Caledonia, French Polynesia, Wallis and Futuna, and the French Southern Territories), because La Poste now only offers it to zone OM1.
 - Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
 - Binary responses, such as label files, are logged as their size rather than their content.
 
 ### Fixed
+- Fix Colissimo pricing Germany as a rest-of-world destination.
+- Fix Colissimo pricing French Guiana as a rest-of-world destination and Guyana as Outre-mer.
+- Fix Colissimo pricing Morocco as zone C and Macau as zone B.
+- Fix Colissimo zone B and C parcels between 10 and 20 kg having no rates.
+- Fix Colissimo Economique Outre-mer parcels between 20 and 30 kg getting the 20 kg price.
 - Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
 - Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
 - Fix empty label downloads being returned as labels.

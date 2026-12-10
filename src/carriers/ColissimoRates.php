@@ -17,6 +17,7 @@ class ColissimoRates extends StaticRates
     public const ZONE_INTERNATIONAL_A = 4;
     public const ZONE_INTERNATIONAL_B = 5;
     public const ZONE_INTERNATIONAL_C = 6;
+    public const ZONE_UK = 7;
 
 
     // Properties
@@ -25,17 +26,20 @@ class ColissimoRates extends StaticRates
     // France, Andorra, Monaco
     private static array $france = ['FR', 'AD', 'MC'];
 
-    // DOM
-    private static array $DOM = ['GP', 'MQ', 'GY', 'RE', 'YT'];
+    // Outre-mer zone OM1: Guadeloupe, Martinique, French Guiana, Réunion, Mayotte, Saint-Pierre-et-Miquelon, Saint-Martin, Saint-Barthélemy
+    private static array $DOM = ['GP', 'MQ', 'GF', 'RE', 'YT', 'PM', 'MF', 'BL'];
 
-    // TOM
-    private static array $TOM = ['PM', 'BL', 'MF', 'WF', 'PF', 'TF', 'NC'];
+    // Outre-mer zone OM2: New Caledonia, French Polynesia, Wallis and Futuna, French Southern Territories
+    private static array $TOM = ['NC', 'PF', 'WF', 'TF'];
 
-    // International Zone A: Europe, Switzerland
-    private static array $internationalZoneA = ['AT', 'BE', 'BG', 'CY', 'HR', 'DK', 'ES', 'EE', 'FI', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'CZ', 'RO', 'GB', 'SK', 'SI', 'SE', 'CH', 'VA'];
+    // International Zone A: the European Union, Switzerland, Liechtenstein, San Marino and the Vatican
+    private static array $internationalZoneA = ['AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'GR', 'HR', 'HU', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK', 'CH', 'LI', 'SM', 'VA'];
 
-    // International Zone B: Eastern Europe (except Russia and European Union), Norway, Maghreb
-    private static array $internationalZoneB = ['AL', 'AM', 'AZ', 'BY', 'BA', 'GE', 'IS', 'LI', 'MK', 'MD', 'ME', 'RS', 'TR', 'UA', 'NO', 'DZ', 'LY', 'MO', 'MR', 'TN'];
+    // The United Kingdom has its own prices, above zone A
+    private static array $unitedKingdom = ['GB'];
+
+    // International Zone B: Eastern Europe (except the European Union, Switzerland and Russia), Norway, Maghreb
+    private static array $internationalZoneB = ['AL', 'AM', 'AZ', 'BY', 'BA', 'GE', 'IS', 'MK', 'MD', 'ME', 'RS', 'TR', 'UA', 'NO', 'DZ', 'LY', 'MA', 'MR', 'TN'];
 
 
     // Public Methods
@@ -64,6 +68,7 @@ class ColissimoRates extends StaticRates
                 if ($price) {
                     // All pricing in cents
                     $rateBox['price'] = $price / 100;
+                    $rateBox['currency'] = 'EUR';
 
                     $boxRates[$key] = $rateBox;
                 }
@@ -88,6 +93,8 @@ class ColissimoRates extends StaticRates
             return self::ZONE_TOM;
         } else if (in_array($country, self::$internationalZoneA)) {
             return self::ZONE_INTERNATIONAL_A;
+        } else if (in_array($country, self::$unitedKingdom)) {
+            return self::ZONE_UK;
         } else if (in_array($country, self::$internationalZoneB)) {
             return self::ZONE_INTERNATIONAL_B;
         }

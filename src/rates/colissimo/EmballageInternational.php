@@ -10,65 +10,27 @@ class EmballageInternational extends ColissimoRates
 
     public static function getRates(): array
     {
+        // Colissimo public prices from 1 January 2027 (https://www.laposte.fr/tarif-colissimo), in cents.
+        // Colissimo Prêt-à-Envoyer Monde packs, using La Poste's published pack sizes. The world price is the same for zones B and C.
         return [
-            'pack-500' => [
-                'length' => 500,
-                'width' => 250,
-                'height' => 250,
-                'weight' => 500,
-                'price' => [
-                    self::ZONE_INTERNATIONAL_B => 1620,
-                    self::ZONE_INTERNATIONAL_C => 2370,
-                ],
-            ],
-            'pack-1000' => [
-                'length' => 500,
-                'width' => 250,
-                'height' => 250,
-                'weight' => 1000,
-                'price' => [
-                    self::ZONE_INTERNATIONAL_B => 1935,
-                    self::ZONE_INTERNATIONAL_C => 2630,
-                ],
-            ],
-            'pack-2000' => [
-                'length' => 500,
-                'width' => 250,
-                'height' => 250,
-                'weight' => 2000,
-                'price' => [
-                    self::ZONE_INTERNATIONAL_B => 2105,
-                    self::ZONE_INTERNATIONAL_C => 3610,
-                ],
-            ],
-            'pack-5000' => [
-                'length' => 500,
-                'width' => 250,
-                'height' => 250,
+            'box-L' => [
+                'length' => 290,
+                'width' => 210,
+                'height' => 150,
                 'weight' => 5000,
                 'price' => [
-                    self::ZONE_INTERNATIONAL_B => 2700,
-                    self::ZONE_INTERNATIONAL_C => 5300,
+                    self::ZONE_INTERNATIONAL_B => 6089,
+                    self::ZONE_INTERNATIONAL_C => 6089,
                 ],
             ],
-            'pack-10000' => [
-                'length' => 500,
-                'width' => 250,
-                'height' => 250,
-                'weight' => 10000,
+            'box-XL' => [
+                'length' => 400,
+                'width' => 275,
+                'height' => 195,
+                'weight' => 7000,
                 'price' => [
-                    self::ZONE_INTERNATIONAL_B => 4500,
-                    self::ZONE_INTERNATIONAL_C => 10000,
-                ],
-            ],
-            'pack-20000' => [
-                'length' => 500,
-                'width' => 250,
-                'height' => 250,
-                'weight' => 10000,
-                'price' => [
-                    self::ZONE_INTERNATIONAL_B => 7000,
-                    self::ZONE_INTERNATIONAL_C => 16000,
+                    self::ZONE_INTERNATIONAL_B => 8609,
+                    self::ZONE_INTERNATIONAL_C => 8609,
                 ],
             ],
         ];
