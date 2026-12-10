@@ -1,6 +1,7 @@
 <?php
 namespace verbb\shippy\carriers;
 
+use GuzzleHttp\Exception\ClientException;
 use Illuminate\Support\Arr;
 use verbb\shippy\helpers\Json;
 use verbb\shippy\models\Address;
@@ -42,7 +43,7 @@ class AramexAustralia extends AbstractCarrier
     {
         return [Label::FORMAT_PDF];
     }
-    
+
     public static function getTrackingUrl(string $trackingNumber): ?string
     {
         return "https://www.aramex.com.au/tools/track?l={$trackingNumber}";
@@ -69,6 +70,7 @@ class AramexAustralia extends AbstractCarrier
     public function setClientId(?string $clientId): AramexAustralia
     {
         $this->clientId = $clientId;
+
         return $this;
     }
 
@@ -80,6 +82,7 @@ class AramexAustralia extends AbstractCarrier
     public function setClientSecret(?string $clientSecret): AramexAustralia
     {
         $this->clientSecret = $clientSecret;
+
         return $this;
     }
 
@@ -261,15 +264,18 @@ class AramexAustralia extends AbstractCarrier
             return $cachedToken['token'];
         }
 
-        $authResponse = Json::decode((string)($this->createHttpClient())
-            ->request('POST', 'https://identity.aramexconnect.com.au/connect/token', [
-                'form_params' => [
-                    'grant_type' => 'client_credentials',
-                    'client_id' => $this->clientId,
-                    'client_secret' => $this->clientSecret,
-                    'scope' => 'ac-api-au',
-                ],
-            ])->getBody());
+        try {
+            $authResponse = $this->_requestAccessToken('ac-api-au');
+        } catch (ClientException $e) {
+            // Clients set up under myFastway may only be allowed the scope Fastway used, so fall back to it
+            $error = Json::decode((string)$e->getResponse()->getBody())['error'] ?? null;
+
+            if ($error !== 'invalid_scope') {
+                throw $e;
+            }
+
+            $authResponse = $this->_requestAccessToken('fw-fl2-api-au');
+        }
 
         $accessToken = $authResponse['access_token'] ?? '';
 
@@ -334,6 +340,19 @@ class AramexAustralia extends AbstractCarrier
 
     // Private Methods
     // =========================================================================
+
+    private function _requestAccessToken(string $scope): array
+    {
+        return Json::decode((string)($this->createHttpClient())
+            ->request('POST', 'https://identity.aramexconnect.com.au/connect/token', [
+                'form_params' => [
+                    'grant_type' => 'client_credentials',
+                    'client_id' => $this->clientId,
+                    'client_secret' => $this->clientSecret,
+                    'scope' => $scope,
+                ],
+            ])->getBody());
+    }
 
     private function _mapTrackingStatus(string $status): string
     {

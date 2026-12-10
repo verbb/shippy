@@ -26,7 +26,7 @@
 ### Changed
 - Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
 - Binary responses, such as label files, are logged as their size rather than their content.
-- Aramex Australia now uses aramexConnect’s current addresses (`api.aramexconnect.com.au` and `identity.aramexconnect.com.au`, with the `ac-api-au` scope), which replaced the Fastway addresses it used.
+- Aramex Australia now uses aramexConnect’s current addresses (`api.aramexconnect.com.au` and `identity.aramexconnect.com.au`, with the `ac-api-au` scope), which replaced the Fastway addresses it used. Clients that are refused the new scope fall back to the Fastway `fw-fl2-api-au` scope.
 - Aramex Australia and Aramex New Zealand now send package weights and dimensions as numbers, and the receiver’s email when the address has one.
 - Aramex Australia and Aramex New Zealand tracking now has the latest scan’s description, and each scan has its own status and location.
 - Aramex rates now have the product as their service code and name, such as `PPX` (Priority Parcel Express), instead of a blank one.

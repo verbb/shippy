@@ -65,6 +65,48 @@ class AramexTest extends TestCase
         $this->assertSame('https://api.aramexconnect.com.au/api/consignments/quote', (string)$quote->getUri());
     }
 
+    public function testAustraliaFallsBackToTheFastwayScopeWhenTheNewScopeIsRefused(): void
+    {
+        $transport = new FakeTransport();
+        $carrier = new AramexAustralia([
+            'clientId' => uniqid('aramex-test-', true),
+            'clientSecret' => 'secret',
+            'httpHandler' => $transport->handler(),
+        ]);
+
+        $transport->queueJson(['error' => 'invalid_scope'], 400);
+        $transport->queueJson(['access_token' => 'legacy-token', 'expires_in' => 3600, 'token_type' => 'Bearer']);
+        $transport->queueJson(['data' => ['price' => 10, 'tax' => 1, 'total' => 11]]);
+
+        $response = $carrier->getRates($this->shipment());
+        [$refused, $legacy, $quote] = $transport->requests();
+
+        $this->assertSame([], $response->getErrors());
+        $this->assertSame(11.0, (float)$response->getRates()[0]->getRate());
+        $this->assertSame('ac-api-au', Query::parse((string)$refused->getBody())['scope']);
+        $this->assertSame('fw-fl2-api-au', Query::parse((string)$legacy->getBody())['scope']);
+        $this->assertSame('https://identity.aramexconnect.com.au/connect/token', (string)$legacy->getUri());
+        $this->assertSame('Bearer legacy-token', $quote->getHeaderLine('Authorization'));
+    }
+
+    public function testAustraliaDoesNotRetryOtherTokenErrors(): void
+    {
+        $transport = new FakeTransport();
+        $carrier = new AramexAustralia([
+            'clientId' => uniqid('aramex-test-', true),
+            'clientSecret' => 'secret',
+            'httpHandler' => $transport->handler(),
+        ]);
+
+        $transport->queueJson(['error' => 'invalid_client'], 400);
+
+        $response = $carrier->getRates($this->shipment());
+
+        $this->assertCount(1, $transport->requests());
+        $this->assertSame([], $response->getRates());
+        $this->assertCount(1, $response->getErrors());
+    }
+
     /**
      * @dataProvider carrierProvider
      */
