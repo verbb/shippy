@@ -511,7 +511,8 @@ class CanadaPost extends AbstractCarrier
     {
         // Event identifiers can have leading zeros, such as 0174
         return match (ltrim($eventIdentifier, '0')) {
-            '1408', '1409', '1421', '1422', '1423', '1424', '1425', '1426', '1427', '1428', '1429', '1430', '1431', '1432', '1433', '1434', '1441', '1442', '1496', '1497', '1498', '1499' => Tracking::STATUS_DELIVERED,
+            // Every DELIVERED event in Canada Post's tracking scan events table, plus 1497 and 1499
+            '1405', '1406', '1408', '1409', '1421', '1422', '1423', '1424', '1425', '1426', '1427', '1428', '1429', '1430', '1431', '1432', '1433', '1434', '1441', '1442', '1461', '1462', '1463', '1465', '1466', '1467', '1468', '1469', '1471', '1472', '1475', '1476', '1496', '1497', '1498', '1499' => Tracking::STATUS_DELIVERED,
             '174', '500' => Tracking::STATUS_OUT_FOR_DELIVERY,
             '1407', '1435', '1436', '1437', '1438', '1479', '1488', '1701' => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
             '1420', '2600', '3001' => Tracking::STATUS_RETURN_TO_SENDER,
@@ -653,15 +654,17 @@ class CanadaPost extends AbstractCarrier
         $payload = [];
 
         // A transmitted shipment is billed straight away and can't be voided, while a grouped one waits for Transmit Shipments
+        // Booleans are sent as `true` and `false`, as the encoder would write `1` and `0`, and the schema fixes some
+        // elements to the literal `true`
         if (Arr::get($options, 'transmitShipment')) {
-            $payload['transmit-shipment'] = true;
+            $payload['transmit-shipment'] = 'true';
         } else {
             $payload['group-id'] = Arr::get($options, 'groupId', '4326432');
         }
 
         // Canada Post prices the shipment from where it picks it up
         $payload['requested-shipping-point'] = Arr::get($options, 'requestedShippingPoint') ?: $fromPostalCode;
-        $payload['cpc-pickup-indicator'] = true;
+        $payload['cpc-pickup-indicator'] = 'true';
         $payload['expected-mailing-date'] = (new DateTime())->modify('+1 day')->format('Y-m-d');
 
         $payload['delivery-spec'] = [
@@ -684,9 +687,9 @@ class CanadaPost extends AbstractCarrier
                 'encoding' => $labelFormat,
             ]),
             'preferences' => [
-                'show-packing-instructions' => true,
-                'show-postage-rate' => false,
-                'show-insured-value' => true,
+                'show-packing-instructions' => 'true',
+                'show-postage-rate' => 'false',
+                'show-insured-value' => 'true',
             ],
             'settlement-info' => [
                 'contract-id' => $this->contractId,

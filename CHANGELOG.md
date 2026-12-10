@@ -57,6 +57,7 @@
 - Canada Post coverage (`COV`) is now bought for each package’s price, instead of always $100. Packages without a price still get $100 of coverage.
 - Canada Post labels now create a shipment with its own label for each package, instead of one shipment with every package’s weight. If a package fails, labels for the remaining packages aren’t created.
 - Canada Post labels are now picked up from the sender’s postal code, which Canada Post prices them from, instead of Canada Post’s Montreal sample postal code `H2B1A0`. The `requestedShippingPoint` label option still overrides it. Label prices can change.
+- Canada Post labels now send their options as `true` and `false`, as Canada Post’s schema requires, instead of `1` and `0`.
 - Canada Post tracking numbers Canada Post can’t find now return a tracking result with the not found status, alongside their error.
 - Canada Post’s `DOM.LIB` service is now named Library Materials, and `USA.TP.LVM` is named Tracked Packet - USA (LVM), as Canada Post names them.
 - Update Colissimo rates to La Poste’s public prices from 1 January 2027, replacing the 2018 prices. Most prices rise and some fall, so check your shipping markups.
@@ -151,6 +152,7 @@
 - Fix Bring’s Mailbox Parcel service names being swapped. `3570` is the mailbox parcel with an RFID tag and full tracking, and `3584` the one without.
 - Fix most Canada Post tracking statuses being unknown. Tracking now reports pre-transit, in transit, out for delivery, available for pickup, failed delivery, returned and delivered statuses, from the newest event that has one, and each event has its own status.
 - Fix Canada Post tracking event times ignoring their time zone, and events without a date being dated now.
+- Fix Canada Post deliveries to parcel lockers, concierges, mailrooms and delivery partners keeping the previous tracking status. They’re now delivered, as Canada Post lists them.
 - Fix Canada Post labels printing “Sender” as the sender’s company, and leaving out the sender’s phone, the second address line, and the destination’s company and phone. Names and addresses are now trimmed to Canada Post’s length limits.
 - Fix Canada Post labels failing for dimensions with more than one decimal place, such as parcels measured in inches.
 - Fix Canada Post error messages not being reported with their code and description.

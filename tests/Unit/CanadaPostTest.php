@@ -427,6 +427,10 @@ XML);
             'processed' => [['0100', '3000'], Tracking::STATUS_IN_TRANSIT],
             'out for delivery' => [['0174', '0175'], Tracking::STATUS_OUT_FOR_DELIVERY],
             'signature recorded after delivery' => [['20', '1496'], Tracking::STATUS_DELIVERED],
+            'delivered to a parcel locker' => [['1405', '0174'], Tracking::STATUS_DELIVERED],
+            'picked up from a parcel locker' => [['1406', '1705'], Tracking::STATUS_DELIVERED],
+            'delivered to a mailroom' => [['1463', '0174'], Tracking::STATUS_DELIVERED],
+            'delivered to a concierge' => [['1461'], Tracking::STATUS_DELIVERED],
             'notice card left' => [['1488', '0174'], Tracking::STATUS_AVAILABLE_FOR_PICKUP],
             'returned' => [['2600', '1417'], Tracking::STATUS_RETURN_TO_SENDER],
             'not home' => [['1417', '0174'], Tracking::STATUS_FAILURE],
@@ -481,6 +485,18 @@ XML);
         $this->assertStringContainsString('<requested-shipping-point>H2B1A0</requested-shipping-point>', $body);
     }
 
+    public function testLabelBooleansAreSentAsTrueAndFalse(): void
+    {
+        $this->queueShipment();
+
+        $this->carrier->getLabels($this->shipment(), $this->rate());
+
+        // The shipment schema fixes `cpc-pickup-indicator` and `transmit-shipment` to the literal `true`
+        $body = (string)$this->transport->requests()[0]->getBody();
+        $this->assertStringContainsString('<cpc-pickup-indicator>true</cpc-pickup-indicator>', $body);
+        $this->assertStringContainsString('<preferences><show-packing-instructions>true</show-packing-instructions><show-postage-rate>false</show-postage-rate><show-insured-value>true</show-insured-value></preferences>', $body);
+    }
+
     public function testLabelsCanBeTransmittedWhenCreated(): void
     {
         $this->queueShipment();
@@ -488,7 +504,7 @@ XML);
         $this->carrier->getLabels($this->shipment(), $this->rate(), ['transmitShipment' => true]);
 
         $body = (string)$this->transport->requests()[0]->getBody();
-        $this->assertStringContainsString('<transmit-shipment>1</transmit-shipment>', $body);
+        $this->assertStringContainsString('<transmit-shipment>true</transmit-shipment>', $body);
         $this->assertStringNotContainsString('<group-id>', $body);
     }
 
