@@ -37,6 +37,8 @@
 - Binary responses, such as label files, are logged as their size rather than their content.
 
 ### Fixed
+- Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.
+- Fix UPS label requests missing the request option the Shipping API requires.
 - Fix Australia Post labels always failing, because package dimensions were sent with two decimal places.
 - Fix Australia Post multi-package rates from the Postage Assessment Calculator returning a blank rate when Australia Post rejected the combined parcel.
 - Fix Australia Post tracking for consignment numbers, which Shippy saves as a label’s tracking number, returning an unknown status and no events.

@@ -7,6 +7,7 @@ use verbb\shippy\Shippy;
 use verbb\shippy\exceptions\InvalidRequestException;
 use verbb\shippy\helpers\Json;
 use verbb\shippy\models\Address;
+use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
@@ -448,6 +449,10 @@ class UPS extends AbstractCarrier
 
         $payload = [
             'ShipmentRequest' => [
+                'Request' => [
+                    // Validates the postal code and state, but not the street address
+                    'RequestOption' => 'nonvalidate',
+                ],
                 'Shipment' => [
                     'Shipper' => $this->getContact($shipment->getFrom()),
                     'ShipFrom' => $this->getContact($shipment->getFrom()),
@@ -489,32 +494,59 @@ class UPS extends AbstractCarrier
             ],
         ]);
 
-        // Custom parsing for multipart response
-        $data = $this->fetchLabels($request, function(Response $response) {
-            return $response->json();
-        });
-
-        $shipmentId = Arr::get($data, 'ShipmentResponse.ShipmentResults.ShipmentIdentificationNumber', '');
-
+        $defaultFormat = (string)Arr::get($payload, 'ShipmentRequest.LabelSpecification.LabelImageFormat.Code', 'GIF');
         $labels = [];
 
-        if ($shipmentId) {
-            $labelFormat = (string)Arr::get(
-                $data,
-                'ShipmentResponse.ShipmentResults.PackageResults.ShippingLabel.ImageFormat.Code',
-                Arr::get($payload, 'ShipmentRequest.LabelSpecification.LabelImageFormat.Code', 'GIF')
-            );
+        $data = $this->fetchLabels($request, function(Response $response) use ($rate, $defaultFormat, &$labels) {
+            $data = $response->json();
 
-            $labels[] = new Label([
-                'carrier' => $this,
-                'response' => $data,
-                'rate' => $rate,
-                'trackingNumber' => Arr::get($data, 'ShipmentResponse.ShipmentResults.PackageResults.TrackingNumber', ''),
-                'labelId' => $shipmentId,
-                'labelData' => Arr::get($data, 'ShipmentResponse.ShipmentResults.PackageResults.ShippingLabel.GraphicImage', ''),
-                'labelMime' => $this->getLabelMime($labelFormat),
-            ]);
-        }
+            $shipmentId = (string)Arr::get($data, 'ShipmentResponse.ShipmentResults.ShipmentIdentificationNumber', '');
+
+            if ($shipmentId === '') {
+                return $data;
+            }
+
+            // From v2403, `PackageResults` is always a list, with one result per package
+            $packageResults = Arr::get($data, 'ShipmentResponse.ShipmentResults.PackageResults', []);
+
+            if (!is_array($packageResults)) {
+                $packageResults = [];
+            } else if (Arr::isAssoc($packageResults)) {
+                $packageResults = [$packageResults];
+            }
+
+            foreach ($packageResults as $packageResult) {
+                $labelData = (string)Arr::get($packageResult, 'ShippingLabel.GraphicImage', '');
+
+                if ($labelData === '') {
+                    continue;
+                }
+
+                $labels[] = new Label([
+                    'carrier' => $this,
+                    'response' => $data,
+                    'rate' => $rate,
+                    'trackingNumber' => (string)Arr::get($packageResult, 'TrackingNumber', ''),
+                    'labelId' => $shipmentId,
+                    'labelData' => $labelData,
+                    'labelMime' => $this->getLabelMime((string)Arr::get($packageResult, 'ShippingLabel.ImageFormat.Code', $defaultFormat)),
+                ]);
+            }
+
+            // UPS has created (and will bill) the shipment, so make sure a missing label isn't silent
+            if (!$packageResults || count($labels) < count($packageResults)) {
+                $message = "UPS created shipment {$shipmentId} but didn't return a label for every package.";
+
+                $data['__errors'][] = $message;
+                $data['__failures'][] = $this->createFailure(Failure::OPERATION_LABELS, [
+                    'category' => Failure::CATEGORY_PARSE,
+                    'message' => $message,
+                    'reference' => $shipmentId,
+                ]);
+            }
+
+            return $data;
+        });
 
         return new LabelResponse([
             'response' => $data,

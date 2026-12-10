@@ -3,26 +3,35 @@ namespace verbb\shippy\tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use verbb\shippy\carriers\UPS;
+use verbb\shippy\models\Address;
+use verbb\shippy\models\Failure;
+use verbb\shippy\models\Package;
+use verbb\shippy\models\Rate;
+use verbb\shippy\models\Shipment;
 use verbb\shippy\models\Tracking;
 use verbb\shippy\tests\Support\FakeTransport;
 
+/**
+ * The fixtures in `tests/fixtures/ups/` follow the schemas in UPS's published OpenAPI specs
+ * (https://github.com/UPS-API/api-documentation, commit 08140093b5f2adb99fb574bc870b42aebe8aa524):
+ * `Shipping.yaml` for `ShipmentResponse`, `Tracking.yaml` for `trackResponse` and its error `Response`,
+ * and `UPSTrackAlert.yaml` for the activity status types. Tracking numbers and label images are placeholders.
+ */
 class UPSTest extends TestCase
 {
+    private FakeTransport $transport;
+
+    protected function setUp(): void
+    {
+        $this->transport = new FakeTransport();
+    }
+
     public function testPackageWithoutActivityIsTrackedAsUnknown(): void
     {
-        $transport = new FakeTransport();
-
-        // Tokens are cached per client ID, so each test uses its own
-        $carrier = new UPS([
-            'clientId' => 'ups-empty-activity',
-            'clientSecret' => 'test-secret',
-            'httpHandler' => $transport->handler(),
-        ]);
-
-        $transport->queueJson(['token_type' => 'Bearer', 'access_token' => 'test-token', 'expires_in' => '14399', 'status' => 'approved']);
+        $carrier = $this->carrier();
 
         // Track API `trackResponse.shipment[].package[]` shape, with an empty `activity` array
-        $transport->queueJson([
+        $this->transport->queueJson([
             'trackResponse' => [
                 'shipment' => [
                     [
@@ -46,5 +55,106 @@ class UPSTest extends TestCase
         $this->assertSame(Tracking::STATUS_UNKNOWN, $tracking[0]->getStatus());
         $this->assertSame([], $tracking[0]->getDetails());
         $this->assertSame([], $response->getErrors());
+    }
+
+    public function testLabelsAreReadForEveryPackage(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('ups/ship-two-packages.json', 200, ['Content-Type' => 'application/json']);
+
+        $shipment = $this->shipment('US', 'US', 2);
+        $response = $carrier->getLabels($shipment, $this->rate($carrier, '03'));
+
+        $labels = $response->getLabels();
+        $this->assertCount(2, $labels);
+        $this->assertSame('1ZTEST000000000001', $labels[0]->getTrackingNumber());
+        $this->assertSame('1ZTEST000000000002', $labels[1]->getTrackingNumber());
+        $this->assertSame('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', $labels[0]->getLabelData());
+        $this->assertSame('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', $labels[1]->getLabelData());
+        $this->assertSame('1ZTEST000000000001', $labels[1]->getLabelId());
+        $this->assertSame('image/gif', $labels[0]->getLabelMime());
+        $this->assertSame([], $response->getErrors());
+
+        // `ShipmentRequest.Request.RequestOption` is required by the Shipping spec
+        $payload = $this->lastPayload();
+        $this->assertSame('nonvalidate', $payload['ShipmentRequest']['Request']['RequestOption']);
+    }
+
+    public function testShipmentWithoutLabelsIsReported(): void
+    {
+        $carrier = $this->carrier();
+
+        $this->transport->queueJson([
+            'ShipmentResponse' => [
+                'Response' => ['ResponseStatus' => ['Code' => '1', 'Description' => 'Success']],
+                'ShipmentResults' => [
+                    'ShipmentIdentificationNumber' => '1ZTEST000000000003',
+                ],
+            ],
+        ]);
+
+        $response = $carrier->getLabels($this->shipment('US', 'US'), $this->rate($carrier, '03'));
+
+        $this->assertSame([], $response->getLabels());
+        $this->assertCount(1, $response->getErrors());
+        $this->assertStringContainsString('1ZTEST000000000003', $response->getErrors()[0]);
+        $this->assertSame(Failure::CATEGORY_PARSE, $response->getFailures()[0]->getCategory());
+    }
+
+    private function carrier(array $config = []): UPS
+    {
+        // Access tokens are cached per client ID, so each carrier needs its own to use its queued token
+        $this->transport->queueJson(['token_type' => 'Bearer', 'access_token' => 'test-token', 'expires_in' => '14399', 'status' => 'approved']);
+
+        return new UPS(array_merge([
+            'clientId' => uniqid('ups-test-', true),
+            'clientSecret' => 'test-secret',
+            'accountNumber' => 'A1B2C3',
+            'httpHandler' => $this->transport->handler(),
+        ], $config));
+    }
+
+    private function rate(UPS $carrier, string $serviceCode): Rate
+    {
+        return new Rate([
+            'carrier' => $carrier,
+            'serviceCode' => $serviceCode,
+            'serviceName' => 'UPS',
+            'rate' => '10.00',
+        ]);
+    }
+
+    private function rateResponse(array $serviceCodes): array
+    {
+        return [
+            'RateResponse' => [
+                'Response' => ['ResponseStatus' => ['Code' => '1', 'Description' => 'Success']],
+                'RatedShipment' => array_map(fn($code) => [
+                    'Service' => ['Code' => $code, 'Description' => ''],
+                    'TotalCharges' => ['CurrencyCode' => 'USD', 'MonetaryValue' => '20.00'],
+                ], $serviceCodes),
+            ],
+        ];
+    }
+
+    private function shipment(string $fromCountry, string $toCountry, int $packageCount = 1): Shipment
+    {
+        $packages = [];
+
+        for ($i = 0; $i < $packageCount; $i++) {
+            $packages[] = new Package(['weight' => '3', 'width' => '10', 'length' => '20', 'height' => '5', 'price' => '50', 'weightUnit' => 'lb', 'dimensionUnit' => 'in']);
+        }
+
+        return new Shipment([
+            'currency' => 'USD',
+            'from' => new Address(['firstName' => 'Store', 'street1' => '1 Main St', 'city' => 'Atlanta', 'stateProvince' => 'GA', 'postalCode' => '30004', 'countryCode' => $fromCountry]),
+            'to' => new Address(['firstName' => 'Customer', 'street1' => '1 High St', 'city' => 'Charlotte', 'stateProvince' => 'NC', 'postalCode' => '28202', 'countryCode' => $toCountry]),
+            'packages' => $packages,
+        ]);
+    }
+
+    private function lastPayload(): array
+    {
+        return json_decode((string)$this->transport->lastRequest()->getBody(), true);
     }
 }

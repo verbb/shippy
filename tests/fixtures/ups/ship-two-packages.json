@@ -1,0 +1,81 @@
+{
+    "ShipmentResponse": {
+        "Response": {
+            "ResponseStatus": {
+                "Code": "1",
+                "Description": "Success"
+            },
+            "Alert": [
+                {
+                    "Code": "120900",
+                    "Description": "User Id and Shipper Number combination is not qualified to receive negotiated rates"
+                }
+            ],
+            "TransactionReference": {
+                "CustomerContext": "testing"
+            }
+        },
+        "ShipmentResults": {
+            "Disclaimer": [
+                {
+                    "Code": "01",
+                    "Description": "Taxes are included in the shipping cost and apply to the transportation charges but additional duties/taxes may apply and are not reflected in the total amount due."
+                }
+            ],
+            "ShipmentCharges": {
+                "TransportationCharges": {
+                    "CurrencyCode": "USD",
+                    "MonetaryValue": "48.36"
+                },
+                "ServiceOptionsCharges": {
+                    "CurrencyCode": "USD",
+                    "MonetaryValue": "0.00"
+                },
+                "TotalCharges": {
+                    "CurrencyCode": "USD",
+                    "MonetaryValue": "48.36"
+                }
+            },
+            "BillingWeight": {
+                "UnitOfMeasurement": {
+                    "Code": "LBS",
+                    "Description": "Pounds"
+                },
+                "Weight": "6.0"
+            },
+            "ShipmentIdentificationNumber": "1ZTEST000000000001",
+            "PackageResults": [
+                {
+                    "TrackingNumber": "1ZTEST000000000001",
+                    "ServiceOptionsCharges": {
+                        "CurrencyCode": "USD",
+                        "MonetaryValue": "0.00"
+                    },
+                    "ShippingLabel": {
+                        "ImageFormat": {
+                            "Code": "GIF",
+                            "Description": "GIF"
+                        },
+                        "GraphicImage": "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7",
+                        "HTMLImage": "PGh0bWw+PC9odG1sPg=="
+                    }
+                },
+                {
+                    "TrackingNumber": "1ZTEST000000000002",
+                    "ServiceOptionsCharges": {
+                        "CurrencyCode": "USD",
+                        "MonetaryValue": "0.00"
+                    },
+                    "ShippingLabel": {
+                        "ImageFormat": {
+                            "Code": "GIF",
+                            "Description": "GIF"
+                        },
+                        "GraphicImage": "R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==",
+                        "HTMLImage": "PGh0bWw+PC9odG1sPg=="
+                    }
+                }
+            ]
+        }
+    }
+}
