@@ -1,7 +1,7 @@
 <?php
 namespace verbb\shippy\rates\postnl;
 
-use verbb\shippy\carriers\PostNlRates;
+use verbb\shippy\carriers\PostNLRates;
 
 class DomesticBetaalservice extends PostNLRates
 {
@@ -10,52 +10,8 @@ class DomesticBetaalservice extends PostNLRates
 
     public static function getRates(): array
     {
-        return [
-            'pakket-2kg' => [
-                'length' => 1000,
-                'width' => 500,
-                'height' => 500,
-                'weight' => 2000,
-                'price' => [
-                    self::ZONE_NL => 1835,
-                ],
-            ],
-            'pakket-5kg' => [
-                'length' => 1000,
-                'width' => 500,
-                'height' => 500,
-                'weight' => 5000,
-                'price' => [
-                    self::ZONE_NL => 1835,
-                ],
-            ],
-            'pakket-10kg' => [
-                'length' => 1760,
-                'width' => 780,
-                'height' => 580,
-                'weight' => 10000,
-                'price' => [
-                    self::ZONE_NL => 1835,
-                ],
-            ],
-            'pakket-20kg' => [
-                'length' => 1760,
-                'width' => 780,
-                'height' => 580,
-                'weight' => 20000,
-                'price' => [
-                    self::ZONE_NL => 2320,
-                ],
-            ],
-            'pakket-30kg' => [
-                'length' => 1760,
-                'width' => 780,
-                'height' => 580,
-                'weight' => 30000,
-                'price' => [
-                    self::ZONE_NL => 2320,
-                ],
-            ],
-        ];
+        // PostNL no longer offers Betaalservice (cash on delivery) at consumer prices, so it has no rates.
+        // The service code stays so stores that list it keep working.
+        return [];
     }
 }

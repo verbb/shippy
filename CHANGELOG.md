@@ -10,20 +10,27 @@
 
 ### Changed
 - Update Colissimo rates to La Poste’s public prices from 1 January 2027, replacing the 2018 prices. Most prices rise and some fall, so check your shipping markups.
+- Update PostNL rates to PostNL’s consumer prices from 1 January 2027, replacing the 2018 prices. International parcels are now priced per country, using PostNL’s January 2026 prices until it publishes its 2027 prices per country. Most prices rise and some fall, so check your shipping markups.
 - Colissimo now prices the United Kingdom on its own, and Liechtenstein, San Marino and the Vatican with the European Union, as La Poste does.
 - Colissimo now quotes Saint-Pierre-et-Miquelon, Saint-Martin and Saint-Barthélemy at Outre-mer zone OM1 prices, including Economique Outre-mer.
 - Colissimo parcels are now limited to 100 cm long and 150 cm in length + width + height, and zone B and C parcels to 20 kg, as La Poste requires.
+- PostNL domestic parcels are now limited to 23 kg, and international parcels to 23 kg or 20 kg depending on the country, as PostNL requires.
 - Colissimo Prêt-à-Envoyer rates now use La Poste’s current packs.
+- PostNL Pakket rates now use the cheaper Klein pakket price for domestic parcels up to 3 kg and 34 x 28 x 15 cm.
+- PostNL Betaalservice no longer returns rates, because PostNL no longer offers cash on delivery at consumer prices. The service code still works.
 - Colissimo Economique Outre-mer no longer returns rates for zone OM2 (New Caledonia, French Polynesia, Wallis and Futuna, and the French Southern Territories), because La Poste now only offers it to zone OM1.
+- PostNL and Colissimo rates now have the `EUR` currency.
 - Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
 - Binary responses, such as label files, are logged as their size rather than their content.
 
 ### Fixed
+- Fix PostNL returning no rates for Norway, Switzerland, Greece, Cyprus, Malta and the other countries in PostNL’s former EUR3 zone.
 - Fix Colissimo pricing Germany as a rest-of-world destination.
 - Fix Colissimo pricing French Guiana as a rest-of-world destination and Guyana as Outre-mer.
 - Fix Colissimo pricing Morocco as zone C and Macau as zone B.
 - Fix Colissimo zone B and C parcels between 10 and 20 kg having no rates.
 - Fix Colissimo Economique Outre-mer parcels between 20 and 30 kg getting the 20 kg price.
+- Fix PostNL rate classes failing to load on case-sensitive file systems when used before `PostNLRates`.
 - Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
 - Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
 - Fix empty label downloads being returned as labels.

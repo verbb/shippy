@@ -1,7 +1,7 @@
 <?php
 namespace verbb\shippy\rates\postnl;
 
-use verbb\shippy\carriers\PostNlRates;
+use verbb\shippy\carriers\PostNLRates;
 
 class DomesticPakketNoTrackAndTrace extends PostNLRates
 {
