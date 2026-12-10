@@ -1,0 +1,9 @@
+{
+    "fieldErrors": [
+        {
+            "code": "INVALID_ARGUMENT",
+            "message": "Package details missing for consignment 1",
+            "field": ""
+        }
+    ]
+}

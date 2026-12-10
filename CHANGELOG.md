@@ -14,6 +14,8 @@
 - Add the `rateType` setting to FedEx, which quotes your account rate (`ACCOUNT`, the default) or FedEx’s list rate (`LIST`).
 - Add the `trackingClientId` and `trackingClientSecret` settings to FedEx, for the keys of a separate FedEx Track API project. Tracking uses the `clientId` and `clientSecret` when they aren’t set.
 - Add the `freightClass` and `subPackagingType` settings to FedEx Freight. Freight class 50 is still the default.
+- Add the `includeVat` setting to Bring. It’s on by default, and quotes rates without VAT when it’s off.
+- Add the `useNetPrices` setting to Bring, which quotes the net prices of your Bring customer agreement using your `customerNumber`. It’s off by default.
 
 - Add MyDHL API tracking to DHL Express. When `clientId` isn’t set, tracking uses the MyDHL `username` and `password`, instead of failing because the Shipment Tracking - Unified key is missing.
 - Add the `productType` and `domesticProductType` settings to Aramex. `productType` is the express product rates are quoted for (`PPX`, the default), and `domesticProductType` quotes shipments within one country as that domestic product. It isn’t set by default, so domestic shipments are quoted as before.
@@ -80,6 +82,16 @@
 - FedEx labels now ask FedEx to process every shipment straight away, instead of allowing it to process large shipments in the background, which Shippy never collected. A shipment FedEx still processes in the background is reported as an error.
 - FedEx Freight rates and labels now return a configuration error when the freight account number, shipper or billing address is missing. `FedExFreight::getShipper()` and `getBilling()` can return `null`.
 - FedEx Freight rates now send each package as one handling unit and one piece, instead of none. Prices didn’t change in FedEx’s sandbox, but they can change.
+- Bring rates now send package weights in grams, as Bring requires. They were sent in kilograms, so every rate was quoted for a package 1,000 times lighter and weight limits never applied. **Bring prices rise for most shipments, so check your shipping markups.**
+- Bring rates now have the currency Bring quotes them in, such as NOK, and the number of working days for delivery.
+- Bring rates now only quote the allowed service codes when they’re restricted, instead of every Bring service.
+- Bring services that Bring can’t quote no longer return a rate of zero, and every error for a service is kept.
+- Bring labels now use the Booking API’s current endpoint, and mark bookings made with `isProduction` off with Bring’s `X-Bring-Test-Indicator` header, as Bring no longer reads the test indicator in the request.
+- Bring labels now send whole-centimetre dimensions and the recipient’s phone number, and no longer send the Home Delivery half-pallet package type for every package.
+- Bring labels now use the label in Bring’s booking response when it has one, instead of downloading it.
+- Bring tracking now has the estimated delivery date, and a consignment number tracks every package in the consignment.
+- Bring tracking now reports packages loaded for delivery as out for delivery, and packages delivered back to the sender as returned to sender.
+- Bring tracking numbers Bring can’t find now return a tracking result with the not found status, alongside their error.
 
 - DHL Express rates and labels now send package weights and dimensions to three decimal places, instead of rounding them to whole kilograms and centimetres with a 1 kg minimum. Prices can change for parcels that aren’t a whole number of kilograms.
 - DHL Express rates and labels no longer send the `3BX` packaging type, which DHL reserves for packaging agreed with DHL.
@@ -143,6 +155,8 @@
 - Fix most FedEx tracking statuses being unknown, and delivery updates, location changes and parcels ready for pickup being reported as errors. Each tracking event now has its own status.
 - Fix FedEx tracking failing for more than 30 tracking numbers.
 - Fix FedEx Freight comparing its 150 lb minimum with package weights in kilograms for shipments from outside the US.
+- Fix Bring labels always failing, because the client URL header was misspelt.
+- Fix Bring rate requests that Bring rejects, such as for missing package details, only reporting a shortened HTTP error instead of Bring’s message.
 
 - Fix DHL Express failing when `shipDateTime` is blank, a date string or a `DateTimeImmutable`. A blank or invalid value now uses the current time, as an unset ship date does.
 - Fix Aramex Australia and Aramex New Zealand parcels that have been picked up being reported as available for pickup. The pick up scan now means in transit.
@@ -159,6 +173,7 @@
 ### Removed
 - Remove the USPS `SA__` and `USPS_MARKETING_MAIL__` service codes. They aren’t USPS mail classes, so they never returned a rate. USPS Marketing Mail rates use the `MARKETING_MAIL_PARCELS__` codes.
 - Remove the Canada Post Delivered Tonight (`DOM.DT`), Priority Worldwide (`USA.PW.ENV`, `USA.PW.PAK`, `USA.PW_PARCEL`, `INT.PW.ENV`, `INT.PW.PAK` and `INT.PW.PARCEL`) and `USA.SP.AIR.LVM` service codes, which Canada Post no longer offers.
+- Remove the Bring `0334`, `0335`, `0339`, `0345`, `0348`, `1000`, `1002`, `1020`, `1202`, `1206`, `1312`, `1736`, `1885`, `1988`, `3110`, `MAIL` and `VIP25` service codes, which Bring no longer offers. They returned an error on every rate request.
 
 ## 1.4.1 - 2026-12-10
 

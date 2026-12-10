@@ -1,0 +1,75 @@
+{
+    "apiVersion": "2",
+    "consignmentSet": [
+        {
+            "consignmentId": "SHIPMENTNUMBER",
+            "previousConsignmentId": "",
+            "packageSet": [
+                {
+                    "statusDescription": "Package will be delivered to recipient this evening between 1700 and 2100. The driver will call 30 - 60 minutes before delivery",
+                    "descriptions": [],
+                    "packageNumber": "TESTPACKAGELOADEDFORDELIVERY",
+                    "previousPackageNumber": "",
+                    "productName": "HOME DELIVERY",
+                    "productCode": "1736",
+                    "productLink": "http://www.bring.no/english/shortcuts/1736",
+                    "brand": "POSTEN",
+                    "lengthInCm": 41,
+                    "widthInCm": 38,
+                    "heightInCm": 29,
+                    "volumeInDm3": 45.2,
+                    "weightInKgs": 16.5,
+                    "eventSet": [
+                        {
+                            "recipientSignature": {
+                                "name": ""
+                            },
+                            "unitId": "971190",
+                            "unitType": "BRING",
+                            "postalCode": "0001",
+                            "city": "OSLO",
+                            "countryCode": "NO",
+                            "country": "Norway",
+                            "displayTime": "",
+                            "consignmentEvent": false,
+                            "insignificant": false,
+                            "status": "TRANSPORT_TO_RECIPIENT",
+                            "description": "The shipment has been loaded for delivery.",
+                            "dateIso": "2026-12-09T07:42:00+01:00"
+                        },
+                        {
+                            "recipientSignature": {
+                                "name": ""
+                            },
+                            "unitId": "032850",
+                            "unitType": "BRING",
+                            "postalCode": "0024",
+                            "city": "OSLO",
+                            "countryCode": "NO",
+                            "country": "Norway",
+                            "displayTime": "",
+                            "consignmentEvent": false,
+                            "insignificant": false,
+                            "status": "IN_TRANSIT",
+                            "description": "The shipment has been handed in at terminal and forwarded.",
+                            "dateIso": "2026-12-08T18:05:00+01:00"
+                        }
+                    ],
+                    "additionalServiceSet": [],
+                    "isLoggedInSenderOrReceiver": false
+                }
+            ],
+            "senderReference": "",
+            "senderCustomerNumber": "",
+            "senderCustomerMasterNumber": "",
+            "senderCustomerType": "",
+            "recipientCustomerNumber": "",
+            "recipientCustomerMasterNumber": "",
+            "recipientCustomerType": "",
+            "isLoggedInSenderOrReceiver": false,
+            "totalWeightInKgs": 16.5,
+            "totalVolumeInDm3": 45.2,
+            "isPickupNoticeAvailable": false
+        }
+    ]
+}

@@ -1,0 +1,127 @@
+{
+    "apiVersion": "2",
+    "consignmentSet": [
+        {
+            "consignmentId": "SHIPMENTNUMBER",
+            "previousConsignmentId": "",
+            "packageSet": [
+                {
+                    "statusDescription": "",
+                    "descriptions": [],
+                    "packageNumber": "TESTPARCELWITHETA",
+                    "previousPackageNumber": "",
+                    "productName": "Business parcel",
+                    "productCode": "5000",
+                    "productLink": "http://www.bring.no/english/shortcuts/5000",
+                    "brand": "UNDEFINED",
+                    "lengthInCm": 22,
+                    "widthInCm": 18,
+                    "heightInCm": 16,
+                    "volumeInDm3": 6.3,
+                    "weightInKgs": 0.3,
+                    "dateOfEstimatedDelivery": "20.04.2021",
+                    "estimatedTimeSpanOfDelivery": {
+                        "startTime": "08:00",
+                        "endTime": "16:00"
+                    },
+                    "senderName": "POSTEN NORGE AS",
+                    "senderAddress": {
+                        "addressLine1": "",
+                        "addressLine2": "",
+                        "postalCode": "",
+                        "city": "",
+                        "countryCode": "NO",
+                        "country": "Norway",
+                        "recipientId": ""
+                    },
+                    "recipientName": "MADE FOR MOVEMENT GROUP AS",
+                    "recipientAddress": {
+                        "addressLine1": "",
+                        "addressLine2": "",
+                        "postalCode": "",
+                        "city": "",
+                        "countryCode": "NO",
+                        "country": "Norway",
+                        "recipientId": ""
+                    },
+                    "recipientHandlingAddress": {
+                        "addressLine1": "",
+                        "addressLine2": "",
+                        "postalCode": "",
+                        "city": "",
+                        "countryCode": "NO",
+                        "country": "Norway",
+                        "recipientId": ""
+                    },
+                    "recipientEmailAddress": "",
+                    "eventSet": [
+                        {
+                            "lmCauseCode": "",
+                            "lmMeasureCode": "",
+                            "recipientSignature": {
+                                "name": ""
+                            },
+                            "unitId": "318704",
+                            "unitType": "BRING",
+                            "postalCode": "3702",
+                            "city": "SKIEN",
+                            "countryCode": "NO",
+                            "country": "Norway",
+                            "displayTime": "",
+                            "consignmentEvent": false,
+                            "insignificant": false,
+                            "gpsXCoordinate": "",
+                            "gpsYCoordinate": "",
+                            "gpsMapUrl": "",
+                            "status": "IN_TRANSIT",
+                            "description": "The shipment has been handed in at terminal and forwarded.",
+                            "dateIso": "2021-04-19T15:31:00+02:00"
+                        }
+                    ],
+                    "additionalServiceSet": [],
+                    "isLoggedInSenderOrReceiver": false
+                }
+            ],
+            "recipientName": "POSTEN NORGE AS",
+            "recipientAddress": {
+                "addressLine1": "",
+                "addressLine2": "",
+                "postalCode": "",
+                "city": "",
+                "countryCode": "NO",
+                "country": "Norway",
+                "recipientId": ""
+            },
+            "recipientHandlingAddress": {
+                "addressLine1": "",
+                "addressLine2": "",
+                "postalCode": "",
+                "city": "",
+                "countryCode": "NO",
+                "country": "Norway",
+                "recipientId": ""
+            },
+            "senderReference": "",
+            "senderCustomerNumber": "",
+            "senderCustomerMasterNumber": "",
+            "senderName": "POSTEN NORGE",
+            "senderAddress": {
+                "addressLine1": "",
+                "addressLine2": "",
+                "postalCode": "",
+                "city": "",
+                "countryCode": "NO",
+                "country": "Norway",
+                "recipientId": ""
+            },
+            "senderCustomerType": "",
+            "recipientCustomerNumber": "",
+            "recipientCustomerMasterNumber": "",
+            "recipientCustomerType": "",
+            "isLoggedInSenderOrReceiver": false,
+            "totalWeightInKgs": 0.3,
+            "totalVolumeInDm3": 6.3,
+            "isPickupNoticeAvailable": false
+        }
+    ]
+}

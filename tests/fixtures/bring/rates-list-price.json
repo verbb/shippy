@@ -1,0 +1,33 @@
+{
+    "consignments": [
+        {
+            "products": [
+                {
+                    "id": "5800",
+                    "productionCode": "5800",
+                    "shippingWeight": 1.0,
+                    "price": {
+                        "listPrice": {
+                            "priceWithoutAdditionalServices": {
+                                "amountWithoutVAT": "148.03",
+                                "vat": "37.01",
+                                "amountWithVAT": "185.04"
+                            },
+                            "priceWithAdditionalServices": {
+                                "amountWithoutVAT": "148.03",
+                                "vat": "37.01",
+                                "amountWithVAT": "185.04"
+                            },
+                            "currencyCode": "NOK"
+                        },
+                        "zones": {
+                            "totalZoneCount": 3
+                        }
+                    }
+                }
+            ],
+            "consignmentId": "1"
+        }
+    ],
+    "uniqueId": "66091c94-6565-4c42-9c49-34bab012236d"
+}

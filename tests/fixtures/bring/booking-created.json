@@ -1,0 +1,21 @@
+{
+    "consignments": [
+        {
+            "confirmation": {
+                "consignmentNumber": "70438101263797410",
+                "links": {
+                    "labels": "http://www.bring.no/label.pdf",
+                    "tracking": "https://sporing.posten.no/sporing/70438101263797410"
+                },
+                "dateAndTimes": {
+                    "expectedDelivery": "2022-06-28T22:00:00.000Z"
+                },
+                "packages": [
+                    {
+                        "packageNumber": "1234"
+                    }
+                ]
+            }
+        }
+    ]
+}

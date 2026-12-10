@@ -1,0 +1,21 @@
+{
+    "consignments": [
+        {
+            "products": [
+                {
+                    "id": "5800",
+                    "productionCode": "5800",
+                    "errors": [
+                        {
+                            "code": "INVALID_ARGUMENT",
+                            "errorCode": "PRODUCT_UNKNOWN",
+                            "description": "Unknown product ID or product ? not applicable for given EDI flag."
+                        }
+                    ]
+                }
+            ],
+            "consignmentId": "1"
+        }
+    ],
+    "uniqueId": "66091c94-6565-4c42-9c49-34bab012236d"
+}

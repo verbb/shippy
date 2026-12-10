@@ -1,0 +1,22 @@
+{
+    "consignments": [
+        {
+            "confirmation": null,
+            "errors": [
+                {
+                    "uniqueId": "b79b15c8-76f7-4dda-9a83-af7265455665",
+                    "code": "BOOK-AUTHORIZATION-001",
+                    "messages": [
+                        {
+                            "lang": "en",
+                            "message": "Did not find user on request/session",
+                            "details": ""
+                        }
+                    ],
+                    "consignmentCorrelationId": null,
+                    "packageCorrelationId": null
+                }
+            ]
+        }
+    ]
+}

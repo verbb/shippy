@@ -1,0 +1,70 @@
+{
+    "consignments": [
+        {
+            "products": [
+                {
+                    "id": "5600",
+                    "productionCode": "5600",
+                    "shippingWeight": 1.0,
+                    "price": {
+                        "listPrice": {
+                            "priceWithoutAdditionalServices": {
+                                "amountWithoutVAT": "228.77",
+                                "vat": "57.19",
+                                "amountWithVAT": "285.96"
+                            },
+                            "additionalServices": [
+                                {
+                                    "additionalServiceId": "2012",
+                                    "additionalServiceDescription": "",
+                                    "additionalServicePrice": {
+                                        "amountWithoutVAT": "30.00",
+                                        "vat": "7.50",
+                                        "amountWithVAT": "37.50"
+                                    },
+                                    "additionalServiceCodeFromProductionSystem": "2012"
+                                }
+                            ],
+                            "priceWithAdditionalServices": {
+                                "amountWithoutVAT": "258.77",
+                                "vat": "64.69",
+                                "amountWithVAT": "323.46"
+                            },
+                            "currencyCode": "NOK"
+                        },
+                        "netPrice": {
+                            "priceWithoutAdditionalServices": {
+                                "amountWithoutVAT": "228.77",
+                                "vat": "57.19",
+                                "amountWithVAT": "285.96"
+                            },
+                            "additionalServices": [
+                                {
+                                    "additionalServiceId": "2012",
+                                    "additionalServiceDescription": "",
+                                    "additionalServicePrice": {
+                                        "amountWithoutVAT": "30.00",
+                                        "vat": "7.50",
+                                        "amountWithVAT": "37.50"
+                                    },
+                                    "additionalServiceCodeFromProductionSystem": "2012"
+                                }
+                            ],
+                            "priceWithAdditionalServices": {
+                                "amountWithoutVAT": "258.77",
+                                "vat": "64.69",
+                                "amountWithVAT": "323.46"
+                            },
+                            "currencyCode": "NOK"
+                        },
+                        "zones": {
+                            "totalZoneCount": 5
+                        }
+                    }
+                }
+            ],
+            "consignmentId": "1"
+        }
+    ],
+    "uniqueId": "66091c94-6565-4c42-9c49-34bab012236d"
+}
