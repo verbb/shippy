@@ -7,8 +7,16 @@
 - Add `fetchLabelFile()`, `mergeResponseErrors()`, `combineTrackingResponses()` and `createUnavailableResponseData()` for carriers, including custom carriers.
 - Add an optional `maxDimensionsSum` limit to static rate boxes, for carriers that limit a parcel’s length + width + height.
 - Add `ColissimoRates::ZONE_UK`, for Colissimo’s United Kingdom prices.
+- Add the `useShipmentPrices` setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel. It’s off by default, and rates are named by their product ID when it’s on.
 
 ### Changed
+- Australia Post Postage Assessment Calculator rates now quote each package on its own and add the prices together, instead of quoting every package as one combined parcel. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
+- Australia Post Shipping and Tracking rates are now the total price for every package, instead of the first package’s price. Prices change for shipments with more than one package, and a product is only offered when it can carry every package.
+- Australia Post labels now fire the `beforeFetchLabels` and `afterFetchLabels` events instead of the rate events, and their failures have the `labels` operation.
+- Australia Post account numbers with fewer than 8 digits are now sent padded to 10 digits with leading zeros, as Australia Post requires. StarTrack account numbers are unchanged.
+- Australia Post tracking and labels now need the API key, password and account number. Without them, `canFetchTrackingStatus()` and `canCreateLabels()` return `false` and tracking returns a configuration error instead of sending the Postage Assessment Calculator key to the Shipping and Tracking API.
+- Australia Post Shipping and Tracking rates for destinations outside Australia now return a configuration error. They were priced as if the destination’s postcode were Australian.
+- Australia Post label requests now include the third address line and company name, and trim names to Australia Post’s length limits.
 - Update Colissimo rates to La Poste’s public prices from 1 January 2027, replacing the 2018 prices. Most prices rise and some fall, so check your shipping markups.
 - Update PostNL rates to PostNL’s consumer prices from 1 January 2027, replacing the 2018 prices. International parcels are now priced per country, using PostNL’s January 2026 prices until it publishes its 2027 prices per country. Most prices rise and some fall, so check your shipping markups.
 - Colissimo now prices the United Kingdom on its own, and Liechtenstein, San Marino and the Vatican with the European Union, as La Poste does.
@@ -24,6 +32,13 @@
 - Binary responses, such as label files, are logged as their size rather than their content.
 
 ### Fixed
+- Fix Australia Post labels always failing, because package dimensions were sent with two decimal places.
+- Fix Australia Post multi-package rates from the Postage Assessment Calculator returning a blank rate when Australia Post rejected the combined parcel.
+- Fix Australia Post tracking for consignment numbers, which Shippy saves as a label’s tracking number, returning an unknown status and no events.
+- Fix Australia Post tracking failing for more than 10 tracking numbers.
+- Fix Australia Post error messages not being reported, including errors for individual items in Shipping and Tracking rates.
+- Fix Australia Post label print preferences not matching the Shipping and Tracking API.
+- Fix international Australia Post rates using Australia Post’s service names instead of Shippy’s.
 - Fix PostNL returning no rates for Norway, Switzerland, Greece, Cyprus, Malta and the other countries in PostNL’s former EUR3 zone.
 - Fix Colissimo pricing Germany as a rest-of-world destination.
 - Fix Colissimo pricing French Guiana as a rest-of-world destination and Guyana as Outre-mer.
