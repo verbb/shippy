@@ -1,0 +1,15 @@
+{
+    "success": false,
+    "results": {
+        "message_id": "14290fd0-f437-11f1-95cd-02fff8d5c419",
+        "tracking_reference": "JP100000271NZ",
+        "message_datetime": "2026-12-10T01:14:42Z"
+    },
+    "errors": [
+        {
+            "code": 400002,
+            "message": "Invalid parameter(s)",
+            "details": "No data found for this Tracking Reference"
+        }
+    ]
+}

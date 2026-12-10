@@ -1,0 +1,11 @@
+{
+    "errors": [
+        {
+            "code": "400002",
+            "details": "When downloading a label in PNG format, the page requested must be greater than 0.",
+            "message": "Invalid parameter(s)"
+        }
+    ],
+    "message_id": "9903db80-381e-11e6-ade7-027b5f7c4691",
+    "success": false
+}

@@ -1,0 +1,11 @@
+{
+    "success": false,
+    "message_id": "ded71a90-0e36-11e5-aa3a-02b923c21ef3",
+    "errors": [
+        {
+            "code": "400002",
+            "message": "Invalid parameter(s)",
+            "details": "For domestic parcels , the field /delivery_address/street must have a value."
+        }
+    ]
+}

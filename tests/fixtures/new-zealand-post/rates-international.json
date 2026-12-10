@@ -1,0 +1,46 @@
+{
+    "success": true,
+    "contract_rates": true,
+    "message_id": "16f52b10-9136-11f1-a81b-06a6a287bad2",
+    "services": [
+        {
+            "service_code": "ICOU",
+            "description": "Courier",
+            "min_delivery_target": 2,
+            "max_delivery_target": 6,
+            "tracking_included": true,
+            "signature_included": true,
+            "channel": "Account",
+            "price_excluding_gst": 380.75,
+            "price_including_gst": 380.75,
+            "cms_code": "ICOUPD10,ISURCOUD",
+            "service_cost_breakdown": [
+                {"cms_code": "ICOUPD10", "type": "product", "price": 363.85},
+                {"cms_code": "ISURCOUD", "type": "surcharge", "price": 16.9}
+            ],
+            "customs_charges_options": [
+                {"incoterm": "DAP", "methods": ["COLLECT_FROM_RECEIVER"]},
+                {"incoterm": "DDP", "methods": ["TAX_NZP_REMIT", "TAX_SENDER_REMIT"]}
+            ]
+        },
+        {
+            "service_code": "IECOP",
+            "description": "Economy Plus",
+            "min_delivery_target": 3,
+            "max_delivery_target": 10,
+            "tracking_included": true,
+            "signature_included": false,
+            "channel": "Account",
+            "price_excluding_gst": 361.76,
+            "price_including_gst": 361.76,
+            "cms_code": "IECOPD10,ISURECOPD",
+            "service_cost_breakdown": [
+                {"cms_code": "IECOPD10", "type": "product", "price": 344.86},
+                {"cms_code": "ISURECOPD", "type": "surcharge", "price": 16.9}
+            ],
+            "customs_charges_options": [
+                {"incoterm": "DAP", "methods": ["COLLECT_FROM_RECEIVER"]}
+            ]
+        }
+    ]
+}

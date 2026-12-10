@@ -1,0 +1,18 @@
+{
+    "success": true,
+    "message_id": "16edae60-e4e4-11e5-a930-0694510f4d83",
+    "consignment_id": "X63CC2",
+    "consignment_status": "Failed",
+    "errors": [],
+    "labels": [
+        {"label_id": "X63CC2-1", "tracking_reference": "00794210309523272387", "label_generation_status": "Complete", "errors": []},
+        {
+            "label_id": "X63CC2-2",
+            "tracking_reference": "00794210309523272370",
+            "label_generation_status": "Failed",
+            "errors": [
+                {"code": 400002, "message": "Invalid Parameter(s)", "details": "Carrier is a mandatory field."}
+            ]
+        }
+    ]
+}

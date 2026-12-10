@@ -1,0 +1,17 @@
+{
+    "success": true,
+    "message_id": "16edae60-e4e4-11e5-a930-0694510f4d83",
+    "consignment_id": "X63CC2",
+    "consignment_status": "Complete",
+    "consignment_url": "https://api.uat.nzpost.co.nz/parcellabel/v3/labels/X63CC2?format=PDF",
+    "page_urls": [
+        "https://api.uat.nzpost.co.nz/parcellabel/v3/labels/X63CC2?format=PNG&page=1",
+        "https://api.uat.nzpost.co.nz/parcellabel/v3/labels/X63CC2?format=PNG&page=2"
+    ],
+    "expiry_date_utc": "2026-03-22T00:00:00Z",
+    "errors": [],
+    "labels": [
+        {"label_id": "X63CC2-1", "tracking_reference": "00794210309523272387", "label_generation_status": "Complete", "errors": [], "warnings": []},
+        {"label_id": "X63CC2-2", "tracking_reference": "00794210309523272370", "label_generation_status": "Complete", "errors": [], "warnings": []}
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "success": true,
+    "errors": [
+        {
+            "code": "200001",
+            "message": "Partial results returned, not all system(s) have responded",
+            "details": "There is an issue with retrieving ALL applicable options. Try again later for all options."
+        }
+    ],
+    "services": [
+        {
+            "carrier": "CourierPost",
+            "description": "CP Online Parcel",
+            "service_code": "CPOLP",
+            "price_excluding_gst": 2.44,
+            "price_including_gst": 2.81,
+            "estimated_delivery_time": null,
+            "service_standard": "Overnight",
+            "tracking_included": true,
+            "signature_included": false,
+            "addons": [
+                {
+                    "description": "CP Online Rural Delivery",
+                    "addon_code": "CPOLRD",
+                    "mandatory": true,
+                    "price_excluding_gst": 0,
+                    "price_including_gst": 0
+                }
+            ]
+        }
+    ],
+    "rated_weight": 10,
+    "message_id": "9d10c19c-3d85-4661-afcb-a292abffc615"
+}

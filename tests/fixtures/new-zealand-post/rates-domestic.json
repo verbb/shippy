@@ -1,0 +1,67 @@
+{
+    "success": true,
+    "services": [
+        {
+            "carrier": "Pace",
+            "description": "3 HOUR SERVICE AUCKLAND",
+            "service_code": "3HRA",
+            "price_excluding_gst": 30.09,
+            "price_including_gst": 34.6,
+            "estimated_delivery_time": "180",
+            "service_standard": "180 Minutes",
+            "tracking_included": true,
+            "signature_included": true,
+            "addons": []
+        },
+        {
+            "carrier": "CourierPost",
+            "description": "CP Online Parcel",
+            "service_code": "CPOLP",
+            "price_excluding_gst": 5.56,
+            "price_including_gst": 6.39,
+            "estimated_delivery_time": null,
+            "service_standard": "Next working day - delivery to remote or rural area's may take longer",
+            "tracking_included": true,
+            "signature_included": false,
+            "addons": [
+                {
+                    "description": "CP Online Sig Rq",
+                    "addon_code": "CPSR",
+                    "mandatory": false,
+                    "price_excluding_gst": 2.08,
+                    "price_including_gst": 2.39
+                },
+                {
+                    "description": "CP Online Rural Delivery",
+                    "addon_code": "CPOLRD",
+                    "mandatory": true,
+                    "price_excluding_gst": 2.88,
+                    "price_including_gst": 3.31
+                }
+            ]
+        },
+        {
+            "carrier": "Fliway",
+            "description": "Oversize by Fliway",
+            "service_code": "FLWY",
+            "price_excluding_gst": 34.20,
+            "price_including_gst": 39.34,
+            "estimated_delivery_time": null,
+            "tracking_included": true,
+            "signature_included": false,
+            "addons": [
+                {
+                    "description": "Oversize by Fliway Home Delivery add-on",
+                    "addon_code": "FLHD",
+                    "mandatory": false,
+                    "price_excluding_gst": 0.00,
+                    "price_including_gst": 0.00,
+                    "surcharge": 0.00,
+                    "price_including_surcharge_and_gst": 0.00
+                }
+            ]
+        }
+    ],
+    "rated_weight": 1,
+    "message_id": "7b067255-b43c-4ea8-8fdb-0308565b58ad"
+}
