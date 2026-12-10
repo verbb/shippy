@@ -30,6 +30,11 @@ new USPS([
 ]);
 ```
 
+## Rates
+USPS rates are the total USPS charges for a package, including fees such as the nonstandard length and volume fees, and pound postage for services priced by weight, such as Heavy Printed Matter.
+
+USPS returns several options for some services, such as machinable and nonstandard, or dropped off at a destination facility. Shippy returns one rate for each service code: the cheapest option that doesn't need a drop-off at a destination facility, or the cheapest drop-off option for a service that's only offered that way.
+
 ## Sandbox and Production
 USPS doesn't issue separate sandbox credentials. Its Testing Environment for Mailers (TEM) takes the same Consumer Key and Consumer Secret as production.
 

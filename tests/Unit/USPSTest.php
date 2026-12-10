@@ -341,6 +341,111 @@ class USPSTest extends TestCase
         ], $rates);
     }
 
+    public function testRatesQuoteTheTotalIncludingFees(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-rates-fees-', true));
+
+        // From a TEM response for a parcel over 2 cubic feet: USPS adds a nonstandard volume fee to the postage
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => [[
+            'rates' => [[
+                'mailClass' => 'PRIORITY_MAIL',
+                'priceType' => 'COMMERCIAL',
+                'rateIndicator' => 'SP',
+                'processingCategory' => 'NONSTANDARD',
+                'destinationEntryFacilityType' => 'NONE',
+                'description' => 'Priority Mail Nonstandard Single-piece',
+                'fees' => [['name' => 'Nonstandard Volume > 2 cu ft', 'SKU' => 'D813XXNXXXX0000', 'price' => 35]],
+                'SKU' => 'DPXX0XXXXC08400',
+                'price' => 164.36,
+                'weight' => 39.68,
+            ]],
+            'totalBasePrice' => 199.36,
+        ]]]);
+
+        $rates = $carrier->getRates($this->shipment())->getRates();
+
+        $this->assertCount(1, $rates);
+        $this->assertSame('199.36', $rates[0]->getRate());
+    }
+
+    public function testRatesQuoteTheTotalIncludingPoundPostage(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-rates-pound-', true));
+
+        // From a TEM response for 4.41 lb of Heavy Printed Matter: a piece price, and a pound price of 0.272 per pound
+        $rate = fn(float $price, string $sku) => [
+            'mailClass' => 'MARKETING_MAIL_PARCELS',
+            'priceType' => 'COMMERCIAL',
+            'rateIndicator' => 'PR',
+            'processingCategory' => 'MACHINABLE',
+            'destinationEntryFacilityType' => 'NONE',
+            'description' => 'USPS Marketing Mail Heavy Printed Matter Commercial Machinable Presorted',
+            'fees' => null,
+            'SKU' => $sku,
+            'price' => $price,
+            'weight' => 4.41,
+        ];
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => [[
+            'rates' => [$rate(2.393, 'DSPP0XXN1C00150'), $rate(0.272, 'DSPP0XXN1D00150')],
+            'totalBasePrice' => 3.59,
+        ]]]);
+
+        $rates = $carrier->getRates($this->shipment())->getRates();
+
+        $this->assertCount(1, $rates);
+        $this->assertSame('MARKETING_MAIL_PARCELS__PR', $rates[0]->getServiceCode());
+        $this->assertSame('3.59', $rates[0]->getRate());
+    }
+
+    public function testRatesWithoutATotalAddTheFeesToThePostage(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-rates-no-total-', true));
+
+        $withFee = $this->rateOption('PRIORITY_MAIL', 'SP', 164.36, 'NONE', 'Priority Mail Nonstandard Single-piece', 'NONSTANDARD');
+        $withFee['rates'][0]['fees'] = [['name' => 'Nonstandard Volume > 2 cu ft', 'price' => 35]];
+        unset($withFee['totalBasePrice']);
+
+        $withoutFees = $this->rateOption('USPS_GROUND_ADVANTAGE', 'SP', 7.45, 'NONE', 'USPS Ground Advantage Machinable Single-piece');
+        $withoutFees['rates'][0]['fees'] = null;
+        unset($withoutFees['totalBasePrice']);
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => [$withFee, $withoutFees]]);
+
+        $rates = [];
+
+        foreach ($carrier->getRates($this->shipment())->getRates() as $rate) {
+            $rates[$rate->getServiceCode()] = $rate->getRate();
+        }
+
+        $this->assertSame(['PRIORITY_MAIL__SP' => '199.36', 'USPS_GROUND_ADVANTAGE__SP' => '7.45'], $rates);
+    }
+
+    public function testRatesChooseEachServicesOptionByItsTotal(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-rates-choose-total-', true));
+
+        // The machinable option has the lower postage, but a fee makes it dearer than the nonstandard one
+        $machinable = $this->rateOption('USPS_GROUND_ADVANTAGE', 'SP', 7.45, 'NONE', 'USPS Ground Advantage Machinable Single-piece');
+        $machinable['rates'][0]['fees'] = [['name' => 'Nonstandard Length > 22 in', 'price' => 4.0]];
+        $machinable['totalBasePrice'] = 11.45;
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => [
+            $machinable,
+            $this->rateOption('USPS_GROUND_ADVANTAGE', 'SP', 7.95, 'NONE', 'USPS Ground Advantage Nonstandard Single-piece', 'NONSTANDARD'),
+        ]]);
+
+        $rates = $carrier->getRates($this->shipment())->getRates();
+
+        $this->assertCount(1, $rates);
+        $this->assertSame('7.95', $rates[0]->getRate());
+        $this->assertSame('USPS Ground Advantage Nonstandard Single-piece', $rates[0]->getServiceName());
+    }
+
     public function testLabelUsesTheProcessingCategoryAndEntryFacilityOfTheQuotedRate(): void
     {
         $carrier = $this->carrier(uniqid('usps-label-rate-', true));

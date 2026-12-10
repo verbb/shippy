@@ -303,7 +303,7 @@ class USPS extends AbstractCarrier
 
         foreach (Arr::get($data, 'rateOptions', []) as $shippingRate) {
             $serviceName = Arr::get($shippingRate, 'rates.0.description', '');
-            $rate = Arr::get($shippingRate, 'rates.0.price', 0);
+            $rate = $this->_getRateOptionPrice($shippingRate);
 
             // USPS's API doesn't support multi-box rates, so rates are for a single box. We need to multiply to get multi-box rates.
             $rate = $rate * count($shipment->getPackages());
@@ -833,6 +833,26 @@ class USPS extends AbstractCarrier
         }
 
         return Tracking::STATUS_UNKNOWN;
+    }
+
+    private function _getRateOptionPrice(array $rateOption): float
+    {
+        // `totalBasePrice` is what USPS charges: the postage, fees such as nonstandard length or volume, and pound
+        // postage, which USPS lists as a separate per-pound entry in `rates`.
+        $totalBasePrice = Arr::get($rateOption, 'totalBasePrice');
+
+        if (is_numeric($totalBasePrice)) {
+            return (float)$totalBasePrice;
+        }
+
+        // Without a total, add the listed fees to the postage. Pound postage can't be worked out from the response.
+        $price = (float)Arr::get($rateOption, 'rates.0.price', 0);
+
+        foreach ((array)Arr::get($rateOption, 'rates.0.fees') as $fee) {
+            $price += (float)Arr::get($fee, 'price', 0);
+        }
+
+        return $price;
     }
 
     private function _isDestinationEntryRate(Rate $rate): bool
