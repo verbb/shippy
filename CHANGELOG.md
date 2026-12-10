@@ -6,25 +6,29 @@
 - Add `Failure::getReference()`, which names the tracking number a failure relates to when several are fetched at once.
 - Add `fetchLabelFile()`, `mergeResponseErrors()`, `combineTrackingResponses()` and `createUnavailableResponseData()` for carriers, including custom carriers.
 - Add an optional `maxDimensionsSum` limit to static rate boxes, for carriers that limit a parcel’s length + width + height.
-- Add `ColissimoRates::ZONE_UK`, for Colissimo’s United Kingdom prices.
+- Add the `productType` and `domesticProductType` settings to Aramex. `productType` is the express product rates are quoted for (`PPX`, the default), and `domesticProductType` quotes shipments within one country as that domestic product. It isn’t set by default, so domestic shipments are quoted as before.
+- Add the Aramex `PPX`, `DPX` and `GPX` service codes.
 - Add the `useShipmentPrices` setting to Australia Post, which quotes Shipping and Tracking rates with the total Australia Post charges for the shipment, including surcharges such as fuel. It’s off by default, and rates are named by their product ID when it’s on.
-- Add the USPS Media Mail and Library Mail single-piece, Priority Mail Cubic Soft Pack Tier 2, USPS Marketing Mail Parcels 3-Digit and USPS Marketing Mail Heavy Printed Matter service codes, which USPS returns but Shippy didn’t list.
-- Add the `requireSignature` setting to UPS, which asks for a signature (`required`) or an adult signature (`adult`) on delivery. It’s off by default. Stores that already pass it, such as through Postie’s Require Signature setting, will see UPS’s signature charge in their rates.
+- Add the `includeVat` setting to Bring. It’s on by default, and quotes rates without VAT when it’s off.
+- Add the `useNetPrices` setting to Bring, which quotes the net prices of your Bring customer agreement using your `customerNumber`. It’s off by default.
 - Add the `transmitShipment` label option to Canada Post, which transmits each shipment as it’s created instead of adding it to a group. It’s off by default.
+- Add `ColissimoRates::ZONE_UK`, for Colissimo’s United Kingdom prices.
+- Add MyDHL API tracking to DHL Express. When `clientId` isn’t set, tracking uses the MyDHL `username` and `password`, instead of failing because the Shipment Tracking - Unified key is missing.
 - Add the `rateType` setting to FedEx, which quotes your account rate (`ACCOUNT`, the default) or FedEx’s list rate (`LIST`).
 - Add the `trackingClientId` and `trackingClientSecret` settings to FedEx, for the keys of a separate FedEx Track API project. Tracking uses the `clientId` and `clientSecret` when they aren’t set.
 - Add the `freightClass` and `subPackagingType` settings to FedEx Freight. Freight class 50 is still the default.
-- Add the `includeVat` setting to Bring. It’s on by default, and quotes rates without VAT when it’s off.
-- Add the `useNetPrices` setting to Bring, which quotes the net prices of your Bring customer agreement using your `customerNumber`. It’s off by default.
+- Add the `requireSignature` setting to UPS, which asks for a signature (`required`) or an adult signature (`adult`) on delivery. It’s off by default. Stores that already pass it, such as through Postie’s Require Signature setting, will see UPS’s signature charge in their rates.
+- Add the USPS Media Mail and Library Mail single-piece, Priority Mail Cubic Soft Pack Tier 2, USPS Marketing Mail Parcels 3-Digit and USPS Marketing Mail Heavy Printed Matter service codes, which USPS returns but Shippy didn’t list.
 
-- Add MyDHL API tracking to DHL Express. When `clientId` isn’t set, tracking uses the MyDHL `username` and `password`, instead of failing because the Shipment Tracking - Unified key is missing.
-- Add the `productType` and `domesticProductType` settings to Aramex. `productType` is the express product rates are quoted for (`PPX`, the default), and `domesticProductType` quotes shipments within one country as that domestic product. It isn’t set by default, so domestic shipments are quoted as before.
-- Add the Aramex `PPX`, `DPX` and `GPX` service codes.
 ### Changed
-- USPS now honours `isProduction`. When it’s off, rates, payment authorisation and labels use USPS’s Testing Environment for Mailers (`apis-tem.usps.com`) instead of production. Shippy used to send every request to production, so labels created with `isProduction` off were real and charged to your USPS account. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test rates and labels.** Tracking always uses production, as USPS has no test environment for it.
-- USPS rates now return one rate for each service code, preferring the standard rate over one that needs a drop-off at a destination facility, such as DDU or DSCF. Some services were listed more than once at different prices, and the cheapest could be a destination entry price that the label wouldn’t match. Prices change for these services.
-- USPS rate and label requests now send a package’s longest side as its length and the next longest as its width, as USPS requires. Prices can change for packages measured in another order.
-- USPS labels now use the processing category and destination entry facility of the rate from `getRates()`, instead of always machinable with no destination entry, and send the company name as the firm.
+- Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
+- Binary responses, such as label files, are logged as their size rather than their content.
+- Aramex Australia now uses aramexConnect’s current addresses (`api.aramexconnect.com.au` and `identity.aramexconnect.com.au`, with the `ac-api-au` scope), which replaced the Fastway addresses it used.
+- Aramex Australia and Aramex New Zealand now send package weights and dimensions as numbers, and the receiver’s email when the address has one.
+- Aramex Australia and Aramex New Zealand tracking now has the latest scan’s description, and each scan has its own status and location.
+- Aramex rates now have the product as their service code and name, such as `PPX` (Priority Parcel Express), instead of a blank one.
+- Aramex now leaves out a blank `source`, and sends it as a number, as Aramex requires.
+- Aramex tracking now returns a result for every tracking number, in the order they were given, and each event has its own status.
 - Australia Post Postage Assessment Calculator rates now quote each package on its own and add the prices together, instead of quoting every package as one combined parcel. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
 - Australia Post Shipping and Tracking rates are now the total price for every package, instead of the first package’s price. Prices change for shipments with more than one package, and a product is only offered when it can carry every package.
 - Australia Post labels now fire the `beforeFetchLabels` and `afterFetchLabels` events instead of the rate events, and their failures have the `labels` operation.
@@ -32,25 +36,16 @@
 - Australia Post tracking and labels now need the API key, password and account number. Without them, `canFetchTrackingStatus()` and `canCreateLabels()` return `false` and tracking returns a configuration error instead of sending the Postage Assessment Calculator key to the Shipping and Tracking API.
 - Australia Post Shipping and Tracking rates for destinations outside Australia now return a configuration error. They were priced as if the destination’s postcode were Australian.
 - Australia Post label requests now include the third address line and company name, and trim names to Australia Post’s length limits.
-- Update Colissimo rates to La Poste’s public prices from 1 January 2027, replacing the 2018 prices. Most prices rise and some fall, so check your shipping markups.
-- Update PostNL rates to PostNL’s consumer prices from 1 January 2027, replacing the 2018 prices. International parcels are now priced per country, using PostNL’s January 2026 prices until it publishes its 2027 prices per country. Most prices rise and some fall, so check your shipping markups.
-- Colissimo now prices the United Kingdom on its own, and Liechtenstein, San Marino and the Vatican with the European Union, as La Poste does.
-- Colissimo now quotes Saint-Pierre-et-Miquelon, Saint-Martin and Saint-Barthélemy at Outre-mer zone OM1 prices, including Economique Outre-mer.
-- Colissimo parcels are now limited to 100 cm long and 150 cm in length + width + height, and zone B and C parcels to 20 kg, as La Poste requires.
-- PostNL domestic parcels are now limited to 23 kg, and international parcels to 23 kg or 20 kg depending on the country, as PostNL requires.
-- Colissimo Prêt-à-Envoyer rates now use La Poste’s current packs.
-- PostNL Pakket rates now use the cheaper Klein pakket price for domestic parcels up to 3 kg and 34 x 28 x 15 cm.
-- PostNL Betaalservice no longer returns rates, because PostNL no longer offers cash on delivery at consumer prices. The service code still works.
-- Colissimo Economique Outre-mer no longer returns rates for zone OM2 (New Caledonia, French Polynesia, Wallis and Futuna, and the French Southern Territories), because La Poste now only offers it to zone OM1.
-- PostNL and Colissimo rates now have the `EUR` currency.
-- Label file downloads now go through the labels request pipeline, so `beforeFetchLabels` and `afterFetchLabels` fire for them too.
-- Binary responses, such as label files, are logged as their size rather than their content.
-- UPS `includeInsurance` now sends each package’s price as its declared value, the same as `addDeclaredValue`. It had no effect before, so rates change for stores that turned it on.
-- UPS labels for shipments that cross a border now send the packages’ description, or their content, as the description of goods UPS requires.
-- UPS tracking now reports a label that UPS hasn’t received yet as pre-transit instead of in transit, and adds out for delivery and cancelled (voided) statuses.
-- UPS tracking numbers UPS can’t find now return a tracking result with the not found status, alongside their error.
-- UPS addresses now send the company name as the contact name, with the person’s name as the attention name, trimmed to UPS’s 35-character limit.
-- UPS access token requests now send the account number as the merchant ID, instead of the Client ID.
+- Bring rates now send package weights in grams, as Bring requires. They were sent in kilograms, so every rate was quoted for a package 1,000 times lighter and weight limits never applied. **Bring prices rise for most shipments, so check your shipping markups.**
+- Bring rates now have the currency Bring quotes them in, such as NOK, and the number of working days for delivery.
+- Bring rates now only quote the allowed service codes when they’re restricted, instead of every Bring service.
+- Bring services that Bring can’t quote no longer return a rate of zero, and every error for a service is kept.
+- Bring labels now use the Booking API’s current endpoint, and mark bookings made with `isProduction` off with Bring’s `X-Bring-Test-Indicator` header, as Bring no longer reads the test indicator in the request.
+- Bring labels now send whole-centimetre dimensions and the recipient’s phone number, and no longer send the Home Delivery half-pallet package type for every package.
+- Bring labels now use the label in Bring’s booking response when it has one, instead of downloading it.
+- Bring tracking now has the estimated delivery date, and a consignment number tracks every package in the consignment.
+- Bring tracking now reports packages loaded for delivery as out for delivery, and packages delivered back to the sender as returned to sender.
+- Bring tracking numbers Bring can’t find now return a tracking result with the not found status, alongside their error.
 - Canada Post rates now quote each package on its own and add the prices together, instead of quoting every package as one parcel with their total weight. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
 - Canada Post rates now send each package’s dimensions, so Canada Post applies its size limits and volumetric pricing. Prices can change for large, light parcels, and a service that can’t carry a parcel’s size is no longer offered for it, such as International Parcel Surface for some large parcels.
 - Canada Post rates now send the contract ID when `contractId` is set, so contract customers are quoted the contract prices their labels are billed at. Prices change for these stores.
@@ -59,14 +54,32 @@
 - Canada Post labels are now picked up from the sender’s postal code, which Canada Post prices them from, instead of Canada Post’s Montreal sample postal code `H2B1A0`. The `requestedShippingPoint` label option still overrides it. Label prices can change.
 - Canada Post tracking numbers Canada Post can’t find now return a tracking result with the not found status, alongside their error.
 - Canada Post’s `DOM.LIB` service is now named Library Materials, and `USA.TP.LVM` is named Tracked Packet - USA (LVM), as Canada Post names them.
+- Update Colissimo rates to La Poste’s public prices from 1 January 2027, replacing the 2018 prices. Most prices rise and some fall, so check your shipping markups.
+- Colissimo now prices the United Kingdom on its own, and Liechtenstein, San Marino and the Vatican with the European Union, as La Poste does.
+- Colissimo now quotes Saint-Pierre-et-Miquelon, Saint-Martin and Saint-Barthélemy at Outre-mer zone OM1 prices, including Economique Outre-mer.
+- Colissimo parcels are now limited to 100 cm long and 150 cm in length + width + height, and zone B and C parcels to 20 kg, as La Poste requires.
+- Colissimo Prêt-à-Envoyer rates now use La Poste’s current packs.
+- Colissimo Economique Outre-mer no longer returns rates for zone OM2 (New Caledonia, French Polynesia, Wallis and Futuna, and the French Southern Territories), because La Poste now only offers it to zone OM1.
+- CouriersPlease rates now include CouriersPlease’s fuel surcharge and 10% GST, as CouriersPlease’s quote documentation requires. They were the freight charge alone. **CouriersPlease prices rise, so check your shipping markups.**
+- CouriersPlease rates now send package weights to two decimal places, instead of rounding them to whole kilograms, and round dimensions up to whole centimetres. Prices can change.
+- CouriersPlease requests now ask for JSON responses, as CouriersPlease requires.
+- DHL Express rates and labels now send package weights and dimensions to three decimal places, instead of rounding them to whole kilograms and centimetres with a 1 kg minimum. Prices can change for parcels that aren’t a whole number of kilograms.
+- DHL Express rates and labels no longer send the `3BX` packaging type, which DHL reserves for packaging agreed with DHL.
+- DHL Express rates now use the price in your billing currency (`BILLC`), instead of whichever price DHL lists first.
+- DHL Express requests now send the MyDHL API version they’re written for (`x-version: 3.4.1`).
+- DHL Express addresses now always send the postal code, which DHL requires even when it’s blank, and the third address line. Addresses and contacts are trimmed to DHL’s length limits.
+- DHL Express label contacts now use the company name as the person’s name when there isn’t one, and the other way around, and leave out a blank email or phone.
+- DHL Express tracking now has the latest event’s description, and each event has its own status.
+- FedEx rates now pick the account rate by its rate type, instead of whichever rate FedEx listed first. FedEx lists the account rate first, so prices only change if it didn’t.
+- FedEx tracking numbers FedEx can’t find now return a tracking result with the not found status, alongside their error.
+- FedEx addresses now leave out empty street lines and send the third line. States and provinces longer than two letters outside the US, Canada and Puerto Rico, such as `NSW`, are left out instead of being cut to two letters.
+- FedEx label contacts now send the company name. FedEx Freight labels use the shipment sender’s name and phone number when the `shipper` address doesn’t have them.
+- FedEx labels now ask FedEx to process every shipment straight away, instead of allowing it to process large shipments in the background, which Shippy never collected. A shipment FedEx still processes in the background is reported as an error.
+- FedEx Freight rates and labels now return a configuration error when the freight account number, shipper or billing address is missing. `FedExFreight::getShipper()` and `getBilling()` can return `null`.
+- FedEx Freight rates now send each package as one handling unit and one piece, instead of none. Prices didn’t change in FedEx’s sandbox, but they can change.
 - Interparcel rates now use Interparcel’s service codes, such as `CPRO` for Couriers Please Road, as their service code.
 - Interparcel package dimensions are now sent in whole centimetres, rounded up, as Interparcel requires. Prices can change for parcels with part-centimetre dimensions.
 - Interparcel shipments that are booked but not yet collected now have the pre-transit tracking status instead of in transit.
-- TNT Australia now honours `isProduction`. When it’s off, rates use TNT’s UAT environment (`uat.tntexpress.com.au`), which returns test prices. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test prices.**
-- TNT Australia now rounds package dimensions up to whole centimetres, as TNT requires, and sends weights to the gram instead of rounding them to the nearest kilogram. Prices can change.
-- TNT Australia’s shipping date is now the next working day in the collection address’s time zone, and moves to the following working day when TNT reports it’s a public holiday in the collection state.
-- TNT Australia rates for destinations outside Australia now return a configuration error without a request, as TNT only quotes domestic shipments.
-- TNT Australia rates now have the estimated delivery date.
 - New Zealand Post domestic rates now send your `accountNumber`, so they’re your account’s prices instead of New Zealand Post’s list prices, as international rates already were. **Domestic prices change, so check your shipping markups.**
 - New Zealand Post rates now quote each package on its own and add the prices together, instead of quoting every package as one parcel with their total weight and stacked height. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
 - New Zealand Post rates now send weights in kilograms with decimals, instead of rounding them to whole kilograms (at least 1 kg). Prices can change for parcels that aren’t a whole number of kilograms.
@@ -80,45 +93,36 @@
 - New Zealand Post labels now have New Zealand Post’s label ID, and tracking has the latest event’s description, who signed for the parcel, and each event’s status.
 - New Zealand Post tracking now takes its status from the latest event, and reports label created as pre-transit, delivery attempts and expired ParcelPods as failed delivery, parcels ready to collect as available for pickup, returns as returned to sender, international deliveries as delivered, and cancelled imports as cancelled.
 - New Zealand Post tracking numbers New Zealand Post can’t find now return a tracking result with the not found status, alongside their error.
-- FedEx rates now pick the account rate by its rate type, instead of whichever rate FedEx listed first. FedEx lists the account rate first, so prices only change if it didn’t.
-- FedEx tracking numbers FedEx can’t find now return a tracking result with the not found status, alongside their error.
-- FedEx addresses now leave out empty street lines and send the third line. States and provinces longer than two letters outside the US, Canada and Puerto Rico, such as `NSW`, are left out instead of being cut to two letters.
-- FedEx label contacts now send the company name. FedEx Freight labels use the shipment sender’s name and phone number when the `shipper` address doesn’t have them.
-- FedEx labels now ask FedEx to process every shipment straight away, instead of allowing it to process large shipments in the background, which Shippy never collected. A shipment FedEx still processes in the background is reported as an error.
-- FedEx Freight rates and labels now return a configuration error when the freight account number, shipper or billing address is missing. `FedExFreight::getShipper()` and `getBilling()` can return `null`.
-- FedEx Freight rates now send each package as one handling unit and one piece, instead of none. Prices didn’t change in FedEx’s sandbox, but they can change.
-- Bring rates now send package weights in grams, as Bring requires. They were sent in kilograms, so every rate was quoted for a package 1,000 times lighter and weight limits never applied. **Bring prices rise for most shipments, so check your shipping markups.**
-- Bring rates now have the currency Bring quotes them in, such as NOK, and the number of working days for delivery.
-- Bring rates now only quote the allowed service codes when they’re restricted, instead of every Bring service.
-- Bring services that Bring can’t quote no longer return a rate of zero, and every error for a service is kept.
-- Bring labels now use the Booking API’s current endpoint, and mark bookings made with `isProduction` off with Bring’s `X-Bring-Test-Indicator` header, as Bring no longer reads the test indicator in the request.
-- Bring labels now send whole-centimetre dimensions and the recipient’s phone number, and no longer send the Home Delivery half-pallet package type for every package.
-- Bring labels now use the label in Bring’s booking response when it has one, instead of downloading it.
-- Bring tracking now has the estimated delivery date, and a consignment number tracks every package in the consignment.
-- Bring tracking now reports packages loaded for delivery as out for delivery, and packages delivered back to the sender as returned to sender.
-- Bring tracking numbers Bring can’t find now return a tracking result with the not found status, alongside their error.
+- Update PostNL rates to PostNL’s consumer prices from 1 January 2027, replacing the 2018 prices. International parcels are now priced per country, using PostNL’s January 2026 prices until it publishes its 2027 prices per country. Most prices rise and some fall, so check your shipping markups.
+- PostNL domestic parcels are now limited to 23 kg, and international parcels to 23 kg or 20 kg depending on the country, as PostNL requires.
+- PostNL Pakket rates now use the cheaper Klein pakket price for domestic parcels up to 3 kg and 34 x 28 x 15 cm.
+- PostNL Betaalservice no longer returns rates, because PostNL no longer offers cash on delivery at consumer prices. The service code still works.
+- PostNL and Colissimo rates now have the `EUR` currency.
+- TNT Australia now honours `isProduction`. When it’s off, rates use TNT’s UAT environment (`uat.tntexpress.com.au`), which returns test prices. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test prices.**
+- TNT Australia now rounds package dimensions up to whole centimetres, as TNT requires, and sends weights to the gram instead of rounding them to the nearest kilogram. Prices can change.
+- TNT Australia’s shipping date is now the next working day in the collection address’s time zone, and moves to the following working day when TNT reports it’s a public holiday in the collection state.
+- TNT Australia rates for destinations outside Australia now return a configuration error without a request, as TNT only quotes domestic shipments.
+- TNT Australia rates now have the estimated delivery date.
+- UPS `includeInsurance` now sends each package’s price as its declared value, the same as `addDeclaredValue`. It had no effect before, so rates change for stores that turned it on.
+- UPS labels for shipments that cross a border now send the packages’ description, or their content, as the description of goods UPS requires.
+- UPS tracking now reports a label that UPS hasn’t received yet as pre-transit instead of in transit, and adds out for delivery and cancelled (voided) statuses.
+- UPS tracking numbers UPS can’t find now return a tracking result with the not found status, alongside their error.
+- UPS addresses now send the company name as the contact name, with the person’s name as the attention name, trimmed to UPS’s 35-character limit.
+- UPS access token requests now send the account number as the merchant ID, instead of the Client ID.
+- USPS now honours `isProduction`. When it’s off, rates, payment authorisation and labels use USPS’s Testing Environment for Mailers (`apis-tem.usps.com`) instead of production. Shippy used to send every request to production, so labels created with `isProduction` off were real and charged to your USPS account. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test rates and labels.** Tracking always uses production, as USPS has no test environment for it.
+- USPS rates now return one rate for each service code, preferring the standard rate over one that needs a drop-off at a destination facility, such as DDU or DSCF. Some services were listed more than once at different prices, and the cheapest could be a destination entry price that the label wouldn’t match. Prices change for these services.
+- USPS rate and label requests now send a package’s longest side as its length and the next longest as its width, as USPS requires. Prices can change for packages measured in another order.
+- USPS labels now use the processing category and destination entry facility of the rate from `getRates()`, instead of always machinable with no destination entry, and send the company name as the firm.
 
-- DHL Express rates and labels now send package weights and dimensions to three decimal places, instead of rounding them to whole kilograms and centimetres with a 1 kg minimum. Prices can change for parcels that aren’t a whole number of kilograms.
-- DHL Express rates and labels no longer send the `3BX` packaging type, which DHL reserves for packaging agreed with DHL.
-- DHL Express rates now use the price in your billing currency (`BILLC`), instead of whichever price DHL lists first.
-- DHL Express requests now send the MyDHL API version they’re written for (`x-version: 3.4.1`).
-- DHL Express addresses now always send the postal code, which DHL requires even when it’s blank, and the third address line. Addresses and contacts are trimmed to DHL’s length limits.
-- DHL Express label contacts now use the company name as the person’s name when there isn’t one, and the other way around, and leave out a blank email or phone.
-- DHL Express tracking now has the latest event’s description, and each event has its own status.
-- Aramex Australia now uses aramexConnect’s current addresses (`api.aramexconnect.com.au` and `identity.aramexconnect.com.au`, with the `ac-api-au` scope), which replaced the Fastway addresses it used.
-- Aramex Australia and Aramex New Zealand now send package weights and dimensions as numbers, and the receiver’s email when the address has one.
-- Aramex Australia and Aramex New Zealand tracking now has the latest scan’s description, and each scan has its own status and location.
-- Aramex rates now have the product as their service code and name, such as `PPX` (Priority Parcel Express), instead of a blank one.
-- Aramex now leaves out a blank `source`, and sends it as a number, as Aramex requires.
-- Aramex tracking now returns a result for every tracking number, in the order they were given, and each event has its own status.
-- CouriersPlease rates now include CouriersPlease’s fuel surcharge and 10% GST, as CouriersPlease’s quote documentation requires. They were the freight charge alone. **CouriersPlease prices rise, so check your shipping markups.**
-- CouriersPlease rates now send package weights to two decimal places, instead of rounding them to whole kilograms, and round dimensions up to whole centimetres. Prices can change.
-- CouriersPlease requests now ask for JSON responses, as CouriersPlease requires.
 ### Fixed
-- Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.
-- Fix blank UPS service names for shipments from the European Union, and for services such as UPS Express 12:00 and UPS Worldwide Express Freight.
-- Fix UPS rates sending a blank pickup type when none was set, instead of the Daily Pickup default.
-- Fix UPS label requests missing the request option the Shipping API requires.
+- Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
+- Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
+- Fix empty label downloads being returned as labels.
+- Fix Aramex Australia and Aramex New Zealand parcels that have been picked up being reported as available for pickup. The pick up scan now means in transit.
+- Fix Aramex Australia and Aramex New Zealand errors, such as an unknown suburb, only reporting a shortened HTTP error. They now report aramexConnect’s error code and message, and any suburbs it suggests.
+- Fix Aramex Australia and Aramex New Zealand labels failing when aramexConnect returns the new consignment as `consignmentId`, as its documentation describes. The label number is now looked up from the consignment.
+- Fix Aramex tracking for more than one tracking number, or for a number with one tracking update, returning no numbers or statuses. Several numbers are now sent as one list, as Aramex requires.
+- Fix Aramex tracking errors, such as invalid credentials, and numbers Aramex can’t find not being reported. Numbers Aramex can’t find now have the not found status.
 - Fix Australia Post labels always failing, because package dimensions were sent with two decimal places.
 - Fix Australia Post multi-package rates from the Postage Assessment Calculator returning a blank rate when Australia Post rejected the combined parcel.
 - Fix Australia Post tracking for consignment numbers, which Shippy saves as a label’s tracking number, returning an unknown status and no events.
@@ -126,53 +130,49 @@
 - Fix Australia Post error messages not being reported, including errors for individual items in Shipping and Tracking rates.
 - Fix Australia Post label print preferences not matching the Shipping and Tracking API.
 - Fix international Australia Post rates using Australia Post’s service names instead of Shippy’s.
-- Fix PostNL returning no rates for Norway, Switzerland, Greece, Cyprus, Malta and the other countries in PostNL’s former EUR3 zone.
+- Fix Bring labels always failing, because the client URL header was misspelt.
+- Fix Bring rate requests that Bring rejects, such as for missing package details, only reporting a shortened HTTP error instead of Bring’s message.
+- Fix most Canada Post tracking statuses being unknown. Tracking now reports pre-transit, in transit, out for delivery, available for pickup, failed delivery, returned and delivered statuses, from the newest event that has one, and each event has its own status.
+- Fix Canada Post tracking event times ignoring their time zone, and events without a date being dated now.
+- Fix Canada Post labels printing “Sender” as the sender’s company, and leaving out the sender’s phone, the second address line, and the destination’s company and phone. Names and addresses are now trimmed to Canada Post’s length limits.
+- Fix Canada Post labels failing for dimensions with more than one decimal place, such as parcels measured in inches.
+- Fix Canada Post error messages not being reported with their code and description.
 - Fix Colissimo pricing Germany as a rest-of-world destination.
 - Fix Colissimo pricing French Guiana as a rest-of-world destination and Guyana as Outre-mer.
 - Fix Colissimo pricing Morocco as zone C and Macau as zone B.
 - Fix Colissimo zone B and C parcels between 10 and 20 kg having no rates.
 - Fix Colissimo Economique Outre-mer parcels between 20 and 30 kg getting the 20 kg price.
+- Fix CouriersPlease rates always failing with a type error instead of returning rates or CouriersPlease’s error message.
+- Fix DHL Express failing when `shipDateTime` is blank, a date string or a `DateTimeImmutable`. A blank or invalid value now uses the current time, as an unset ship date does.
+- Fix FedEx labels for shipments with more than one package always failing. Each package now has its own label and tracking number.
+- Fix FedEx Freight labels always failing. They’re now created with FedEx’s Freight LTL API.
+- Fix most FedEx tracking statuses being unknown, and delivery updates, location changes and parcels ready for pickup being reported as errors. Each tracking event now has its own status.
+- Fix FedEx tracking failing for more than 30 tracking numbers.
+- Fix FedEx Freight comparing its 150 lb minimum with package weights in kilograms for shipments from outside the US.
+- Fix Interparcel rates and tracking always failing since Interparcel retired its `api.au.interparcel.com` API. Shippy now uses Interparcel’s current API at `api.interparcel.com`, with version 3 quotes and version 1 tracking.
+- Fix Interparcel’s “All” option (`*`) and blank values being sent as courier, service level and pickup type filters. They now return every option, and service levels are sent in lower case, so `sameDay` matches Interparcel’s `sameday`.
+- Fix Interparcel errors, such as an invalid address or an API key that isn’t authorised for the server’s IP address, being lost. Rates now return them as errors, and tracking numbers Interparcel can’t find return the not found status with Interparcel’s message.
+- Fix Interparcel’s out for delivery tracking status being unknown, and tracking events having no status.
+- Fix New Zealand Post domestic rates being zero, and so left out, when New Zealand Post returns only the GST-inclusive price its API documents.
+- Fix New Zealand Post labels returning nothing when New Zealand Post couldn’t create them, or hadn’t finished within five seconds. Each label’s error is now reported with its tracking number.
+- Fix New Zealand Post error messages, such as an invalid address or an unknown tracking number, not being reported.
+- Fix New Zealand Post requests being sent with an empty access token when New Zealand Post doesn’t return one, instead of reporting why.
+- Fix PostNL returning no rates for Norway, Switzerland, Greece, Cyprus, Malta and the other countries in PostNL’s former EUR3 zone.
 - Fix PostNL rate classes failing to load on case-sensitive file systems when used before `PostNLRates`.
+- Fix TNT Australia rates always failing, as TNT moved its Rated Transit Time service to `api.tntexpress.com.au` and the old address returns 404.
+- Fix TNT Australia errors, such as a wrong login or an invalid suburb and postcode, returning no rates without an error.
+- Fix TNT Australia returning no rates when TNT offers only one service.
+- Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.
+- Fix blank UPS service names for shipments from the European Union, and for services such as UPS Express 12:00 and UPS Worldwide Express Freight.
+- Fix UPS rates sending a blank pickup type when none was set, instead of the Daily Pickup default.
+- Fix UPS label requests missing the request option the Shipping API requires.
 - Fix USPS labels rounding weight and dimensions to whole pounds and inches, which could label a 0.4 lb parcel at 1 lb.
 - Fix most USPS tracking statuses being unknown and out for delivery parcels showing as in transit. Tracking now includes USPS’s expected delivery date.
 - Fix USPS tracking returning nothing when USPS returns a single result instead of a list.
 - Fix the USPS `PRIORITY_MAIL__SP` service being named “PMOD DSCF Single-piece” instead of “Priority Mail Single-piece”.
 - Fix failed USPS Tracking 3.0 lookups having no tracking number and an unknown status, instead of a not found or error status.
 - Fix the USPS Tracking 3.2 error being lost when Tracking 3.0 also failed, and earlier results being looked up again on Tracking 3.0.
-- Fix most Canada Post tracking statuses being unknown. Tracking now reports pre-transit, in transit, out for delivery, available for pickup, failed delivery, returned and delivered statuses, from the newest event that has one, and each event has its own status.
-- Fix Canada Post tracking event times ignoring their time zone, and events without a date being dated now.
-- Fix Canada Post labels printing “Sender” as the sender’s company, and leaving out the sender’s phone, the second address line, and the destination’s company and phone. Names and addresses are now trimmed to Canada Post’s length limits.
-- Fix Canada Post labels failing for dimensions with more than one decimal place, such as parcels measured in inches.
-- Fix Canada Post error messages not being reported with their code and description.
-- Fix Interparcel rates and tracking always failing since Interparcel retired its `api.au.interparcel.com` API. Shippy now uses Interparcel’s current API at `api.interparcel.com`, with version 3 quotes and version 1 tracking.
-- Fix Interparcel’s “All” option (`*`) and blank values being sent as courier, service level and pickup type filters. They now return every option, and service levels are sent in lower case, so `sameDay` matches Interparcel’s `sameday`.
-- Fix Interparcel errors, such as an invalid address or an API key that isn’t authorised for the server’s IP address, being lost. Rates now return them as errors, and tracking numbers Interparcel can’t find return the not found status with Interparcel’s message.
-- Fix Interparcel’s out for delivery tracking status being unknown, and tracking events having no status.
-- Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.
-- Fix failed label downloads throwing an exception or being lost for Australia Post, Bring, Canada Post and New Zealand Post. They’re now reported as label errors.
-- Fix empty label downloads being returned as labels.
-- Fix New Zealand Post domestic rates being zero, and so left out, when New Zealand Post returns only the GST-inclusive price its API documents.
-- Fix New Zealand Post labels returning nothing when New Zealand Post couldn’t create them, or hadn’t finished within five seconds. Each label’s error is now reported with its tracking number.
-- Fix New Zealand Post error messages, such as an invalid address or an unknown tracking number, not being reported.
-- Fix New Zealand Post requests being sent with an empty access token when New Zealand Post doesn’t return one, instead of reporting why.
-- Fix FedEx labels for shipments with more than one package always failing. Each package now has its own label and tracking number.
-- Fix FedEx Freight labels always failing. They’re now created with FedEx’s Freight LTL API.
-- Fix most FedEx tracking statuses being unknown, and delivery updates, location changes and parcels ready for pickup being reported as errors. Each tracking event now has its own status.
-- Fix FedEx tracking failing for more than 30 tracking numbers.
-- Fix TNT Australia rates always failing, as TNT moved its Rated Transit Time service to `api.tntexpress.com.au` and the old address returns 404.
-- Fix TNT Australia errors, such as a wrong login or an invalid suburb and postcode, returning no rates without an error.
-- Fix TNT Australia returning no rates when TNT offers only one service.
-- Fix FedEx Freight comparing its 150 lb minimum with package weights in kilograms for shipments from outside the US.
-- Fix Bring labels always failing, because the client URL header was misspelt.
-- Fix Bring rate requests that Bring rejects, such as for missing package details, only reporting a shortened HTTP error instead of Bring’s message.
 
-- Fix DHL Express failing when `shipDateTime` is blank, a date string or a `DateTimeImmutable`. A blank or invalid value now uses the current time, as an unset ship date does.
-- Fix Aramex Australia and Aramex New Zealand parcels that have been picked up being reported as available for pickup. The pick up scan now means in transit.
-- Fix Aramex Australia and Aramex New Zealand errors, such as an unknown suburb, only reporting a shortened HTTP error. They now report aramexConnect’s error code and message, and any suburbs it suggests.
-- Fix Aramex Australia and Aramex New Zealand labels failing when aramexConnect returns the new consignment as `consignmentId`, as its documentation describes. The label number is now looked up from the consignment.
-- Fix Aramex tracking for more than one tracking number, or for a number with one tracking update, returning no numbers or statuses. Several numbers are now sent as one list, as Aramex requires.
-- Fix Aramex tracking errors, such as invalid credentials, and numbers Aramex can’t find not being reported. Numbers Aramex can’t find now have the not found status.
-- Fix CouriersPlease rates always failing with a type error instead of returning rates or CouriersPlease’s error message.
 ### Deprecated
 - Deprecate the Sendle carrier. Sendle closed its API in January 2026, so every request now returns a configuration failure.
 - Deprecate the UPS Freight carrier. UPS stopped supporting its freight APIs on 1 May 2024, so every request now returns a configuration failure.
