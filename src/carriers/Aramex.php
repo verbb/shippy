@@ -51,7 +51,7 @@ class Aramex extends AbstractCarrier
     {
         return [
             'PPX' => 'Priority Parcel Express',
-            'DPX' => 'Deferred Parcel Express',
+            'DPX' => 'Value Express Parcels',
             'GPX' => 'Ground Parcel Express',
         ];
     }

@@ -32,6 +32,7 @@
 - Aramex rates now have the product as their service code and name, such as `PPX` (Priority Parcel Express), instead of a blank one.
 - Aramex now leaves out a blank `source`, and sends it as a number, as Aramex requires.
 - Aramex tracking now returns a result for every tracking number, in the order they were given, and each event has its own status.
+- The Aramex `DPX` service is now named Value Express Parcels, as Aramex names it, instead of Deferred Parcel Express.
 - Australia Post Postage Assessment Calculator rates now quote each package on its own and add the prices together, instead of quoting every package as one combined parcel. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
 - Australia Post Shipping and Tracking rates are now the total price for every package, instead of the first package’s price. Prices change for shipments with more than one package, and a product is only offered when it can carry every package.
 - Australia Post labels now fire the `beforeFetchLabels` and `afterFetchLabels` events instead of the rate events, and their failures have the `labels` operation.

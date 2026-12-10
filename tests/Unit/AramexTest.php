@@ -290,6 +290,16 @@ class AramexTest extends TestCase
         $this->assertSame(['EXP', 'PPX'], [$payload['ShipmentDetails']['ProductGroup'], $payload['ShipmentDetails']['ProductType']]);
     }
 
+    public function testGlobalProductNamesMatchAramexsOwnIntegrations(): void
+    {
+        // As named in Aramex's WooCommerce, Magento and PrestaShop extensions
+        $this->assertSame([
+            'PPX' => 'Priority Parcel Express',
+            'DPX' => 'Value Express Parcels',
+            'GPX' => 'Ground Parcel Express',
+        ], Aramex::getServiceCodes());
+    }
+
     private function globalShipment(string $to): Shipment
     {
         return new Shipment([
