@@ -62,6 +62,11 @@
 - Interparcel rates now use Interparcel’s service codes, such as `CPRO` for Couriers Please Road, as their service code.
 - Interparcel package dimensions are now sent in whole centimetres, rounded up, as Interparcel requires. Prices can change for parcels with part-centimetre dimensions.
 - Interparcel shipments that are booked but not yet collected now have the pre-transit tracking status instead of in transit.
+- TNT Australia now honours `isProduction`. When it’s off, rates use TNT’s UAT environment (`uat.tntexpress.com.au`), which returns test prices. **If you use production credentials with `isProduction` off, turn it on when you update, or you’ll get test prices.**
+- TNT Australia now rounds package dimensions up to whole centimetres, as TNT requires, and sends weights to the gram instead of rounding them to the nearest kilogram. Prices can change.
+- TNT Australia’s shipping date is now the next working day in the collection address’s time zone, and moves to the following working day when TNT reports it’s a public holiday in the collection state.
+- TNT Australia rates for destinations outside Australia now return a configuration error without a request, as TNT only quotes domestic shipments.
+- TNT Australia rates now have the estimated delivery date.
 - New Zealand Post domestic rates now send your `accountNumber`, so they’re your account’s prices instead of New Zealand Post’s list prices, as international rates already were. **Domestic prices change, so check your shipping markups.**
 - New Zealand Post rates now quote each package on its own and add the prices together, instead of quoting every package as one parcel with their total weight and stacked height. Prices change for shipments with more than one package, and a service is only offered when it can carry every package.
 - New Zealand Post rates now send weights in kilograms with decimals, instead of rounding them to whole kilograms (at least 1 kg). Prices can change for parcels that aren’t a whole number of kilograms.
@@ -154,6 +159,9 @@
 - Fix FedEx Freight labels always failing. They’re now created with FedEx’s Freight LTL API.
 - Fix most FedEx tracking statuses being unknown, and delivery updates, location changes and parcels ready for pickup being reported as errors. Each tracking event now has its own status.
 - Fix FedEx tracking failing for more than 30 tracking numbers.
+- Fix TNT Australia rates always failing, as TNT moved its Rated Transit Time service to `api.tntexpress.com.au` and the old address returns 404.
+- Fix TNT Australia errors, such as a wrong login or an invalid suburb and postcode, returning no rates without an error.
+- Fix TNT Australia returning no rates when TNT offers only one service.
 - Fix FedEx Freight comparing its 150 lb minimum with package weights in kilograms for shipments from outside the US.
 - Fix Bring labels always failing, because the client URL header was misspelt.
 - Fix Bring rate requests that Bring rejects, such as for missing package details, only reporting a shortened HTTP error instead of Bring’s message.
