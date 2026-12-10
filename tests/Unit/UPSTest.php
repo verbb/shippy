@@ -139,6 +139,73 @@ class UPSTest extends TestCase
         $this->assertSame(404, $response->getFailures()[0]->getStatusCode());
     }
 
+    public function testRatesHaveServiceNamesForEuropeanAndOtherOrigins(): void
+    {
+        $carrier = $this->carrier();
+
+        $this->transport->queueJson($this->rateResponse(['70', '74', '96']));
+        $rates = $carrier->getRates($this->shipment('DE', 'FR'))->getRates();
+
+        $this->assertSame('UPS Access Point Economy', $rates[0]->getServiceName());
+        $this->assertSame('UPS Express 12:00', $rates[1]->getServiceName());
+        $this->assertSame('UPS Worldwide Express Freight', $rates[2]->getServiceName());
+
+        $this->transport->queueJson($this->rateResponse(['65', '71']));
+        $rates = $carrier->getRates($this->shipment('GB', 'US'))->getRates();
+
+        $this->assertSame('UPS Worldwide Saver', $rates[0]->getServiceName());
+        $this->assertSame('UPS Worldwide Express Freight Midday', $rates[1]->getServiceName());
+    }
+
+    public function testRatesUseDailyPickupWhenPickupTypeIsBlank(): void
+    {
+        $carrier = $this->carrier(['pickupType' => null]);
+        $this->transport->queueJson($this->rateResponse(['03']));
+
+        $carrier->getRates($this->shipment('US', 'US'));
+
+        $this->assertSame('01', $this->lastPayload()['RateRequest']['PickupType']['Code']);
+    }
+
+    public function testTokenRequestSendsAccountNumberAsMerchantId(): void
+    {
+        $carrier = $this->carrier(['accountNumber' => 'A1B2C3']);
+        $this->transport->queueJson($this->rateResponse(['03']));
+
+        $carrier->getRates($this->shipment('US', 'US'));
+
+        $tokenRequest = $this->transport->requests()[0];
+        $this->assertSame('A1B2C3', $tokenRequest->getHeaderLine('x-merchant-id'));
+
+        $carrier = $this->carrier(['accountNumber' => null]);
+        $this->transport->queueJson($this->rateResponse(['03']));
+
+        $carrier->getRates($this->shipment('US', 'US'));
+
+        $tokenRequest = $this->transport->requests()[2];
+        $this->assertFalse($tokenRequest->hasHeader('x-merchant-id'));
+    }
+
+    public function testContactsUseTheCompanyNameWithinUpsLimits(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueJson($this->rateResponse(['03']));
+
+        $shipment = $this->shipment('US', 'US');
+        $shipment->getFrom()->setCompanyName('Verbb Testing Supplies and Equipment Company');
+        $shipment->getFrom()->setFirstName('Josh');
+        $shipment->getTo()->setFirstName('Jane');
+        $shipment->getTo()->setLastName('Citizen');
+
+        $carrier->getRates($shipment);
+
+        $payload = $this->lastPayload()['RateRequest']['Shipment'];
+        $this->assertSame('Verbb Testing Supplies and Equipmen', $payload['Shipper']['Name']);
+        $this->assertSame('Josh', $payload['Shipper']['AttentionName']);
+        $this->assertSame('Jane Citizen', $payload['ShipTo']['Name']);
+        $this->assertSame('Jane Citizen', $payload['ShipTo']['AttentionName']);
+    }
+
     private function carrier(array $config = []): UPS
     {
         // Access tokens are cached per client ID, so each carrier needs its own to use its queued token

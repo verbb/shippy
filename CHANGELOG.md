@@ -37,9 +37,13 @@
 - Binary responses, such as label files, are logged as their size rather than their content.
 - UPS tracking now reports a label that UPS hasn’t received yet as pre-transit instead of in transit, and adds out for delivery and cancelled (voided) statuses.
 - UPS tracking numbers UPS can’t find now return a tracking result with the not found status, alongside their error.
+- UPS addresses now send the company name as the contact name, with the person’s name as the attention name, trimmed to UPS’s 35-character limit.
+- UPS access token requests now send the account number as the merchant ID, instead of the Client ID.
 
 ### Fixed
 - Fix UPS labels returning no tracking number or label image since the move to the v2409 Shipping API. Shipments with several packages now return a label for each package, and a shipment UPS created without a label is reported as an error.
+- Fix blank UPS service names for shipments from the European Union, and for services such as UPS Express 12:00 and UPS Worldwide Express Freight.
+- Fix UPS rates sending a blank pickup type when none was set, instead of the Daily Pickup default.
 - Fix UPS label requests missing the request option the Shipping API requires.
 - Fix Australia Post labels always failing, because package dimensions were sent with two decimal places.
 - Fix Australia Post multi-package rates from the Postage Assessment Calculator returning a blank rate when Australia Post rejected the combined parcel.

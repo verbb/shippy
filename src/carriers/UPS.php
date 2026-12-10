@@ -22,6 +22,27 @@ use verbb\shippy\models\TrackingResponse;
 
 class UPS extends AbstractCarrier
 {
+    // Constants
+    // =========================================================================
+
+    // Codes UPS returns that aren't in a region's list, from the Shipping API's service codes
+    private const EXTRA_SERVICE_NAMES = [
+        '17' => 'UPS Worldwide Economy DDU',
+        '71' => 'UPS Worldwide Express Freight Midday',
+        '72' => 'UPS Worldwide Economy DDP',
+        '74' => 'UPS Express 12:00',
+        '96' => 'UPS Worldwide Express Freight',
+    ];
+
+    private const EU_COUNTRY_CODES = [
+        'AT', 'BE', 'BG', 'CY', 'CZ', 'DE', 'DK', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'HU',
+        'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+    ];
+
+    // UPS's limit for contact names
+    private const NAME_LENGTH = 35;
+
+
     // Static Methods
     // =========================================================================
 
@@ -229,7 +250,8 @@ class UPS extends AbstractCarrier
         $payload = [
             'RateRequest' => [
                 'PickupType' => [
-                    'Code' => $this->getPickupType(),
+                    // Postie sends `null` for a pickup type that was never saved
+                    'Code' => $this->getPickupType() ?: '01',
                 ],
                 'Shipment' => [
                     'Shipper' => $this->getContact($shipment->getFrom()),
@@ -277,13 +299,10 @@ class UPS extends AbstractCarrier
             // Negotiated rates will be different to regular rates, and we should also check for taxes included
             $rate = Arr::get($shippingRate, 'NegotiatedRateCharges.TotalChargesWithTaxes.MonetaryValue') ?? Arr::get($shippingRate, 'NegotiatedRateCharges.TotalCharge.MonetaryValue') ?? Arr::get($shippingRate, 'TotalChargesWithTaxes.MonetaryValue') ?? Arr::get($shippingRate, 'TotalCharges.MonetaryValue');
 
-            // Convert the service code to a nicer description
-            $serviceRegion = Arr::get(self::getServiceCodes(), $shipment->getFrom()->getCountryCode(), Arr::get(self::getServiceCodes(), 'international'));
-            $serviceCode = Arr::get($shippingRate, 'Service.Code');
-            $serviceName = Arr::get($serviceRegion, $serviceCode, '');
+            $serviceCode = (string)Arr::get($shippingRate, 'Service.Code');
 
             // Sanity check in case a code can't be found
-            if (!$serviceCode) {
+            if ($serviceCode === '') {
                 Shippy::debug('{name} Rate Request: Unable to find "Service.Code" for rate: {payload}', [
                     'name' => static::getName(),
                     'payload' => Json::encode($shippingRate),
@@ -295,7 +314,7 @@ class UPS extends AbstractCarrier
             $rates[] = new Rate([
                 'carrier' => $this,
                 'response' => $shippingRate,
-                'serviceName' => $serviceName,
+                'serviceName' => $this->_getServiceName($shipment->getFrom()->getCountryCode(), $serviceCode),
                 'serviceCode' => $serviceCode,
                 'rate' => $rate,
                 'currency' => Arr::get($shippingRate, 'TotalCharges.CurrencyCode'),
@@ -609,12 +628,18 @@ class UPS extends AbstractCarrier
             return $cachedToken['token'];
         }
 
+        $headers = [
+            'Content-Type' => 'application/x-www-form-urlencoded',
+        ];
+
+        // UPS's optional merchant ID is the shipper account number
+        if ($this->accountNumber) {
+            $headers['x-merchant-id'] = $this->accountNumber;
+        }
+
         $authResponse = Json::decode((string)($this->createHttpClient())
             ->request('POST', $url . "security/v1/oauth/token", [
-                'headers' => [
-                    'Content-Type' => 'application/x-www-form-urlencoded',
-                    'x-merchant-id' => $this->clientId,
-                ],
+                'headers' => $headers,
                 'auth' => [$this->clientId, $this->clientSecret],
                 'form_params' => [
                     'grant_type' => 'client_credentials',
@@ -661,9 +686,13 @@ class UPS extends AbstractCarrier
 
     protected function getContact(Address $address): array
     {
+        // UPS expects the company name, with the person's name to the attention of
+        $fullName = trim($address->getFullName());
+        $companyName = trim($address->getCompanyName()) ?: $fullName;
+
         $contact = [
-            'Name' => $address->getFullName(),
-            'AttentionName' => $address->getFullName(),
+            'Name' => mb_substr($companyName, 0, self::NAME_LENGTH),
+            'AttentionName' => mb_substr($fullName ?: $companyName, 0, self::NAME_LENGTH),
             'Address' => $this->getAddress($address),
         ];
 
@@ -757,6 +786,26 @@ class UPS extends AbstractCarrier
             'X' => Tracking::STATUS_ERROR,
             default => Tracking::STATUS_UNKNOWN,
         };
+    }
+
+    private function _getServiceName(string $countryCode, string $serviceCode): string
+    {
+        $serviceCodes = self::getServiceCodes();
+
+        if (!isset($serviceCodes[$countryCode]) && in_array($countryCode, self::EU_COUNTRY_CODES, true)) {
+            $countryCode = 'EU';
+        }
+
+        // Fall back to the international names, then any other region's name for the code
+        $regions = array_merge([$countryCode, 'international'], array_keys($serviceCodes));
+
+        foreach ($regions as $region) {
+            if (isset($serviceCodes[$region][$serviceCode])) {
+                return $serviceCodes[$region][$serviceCode];
+            }
+        }
+
+        return self::EXTRA_SERVICE_NAMES[$serviceCode] ?? '';
     }
 
     private function _getWeightUnit(Shipment $shipment): string
