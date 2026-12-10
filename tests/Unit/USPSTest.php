@@ -116,9 +116,40 @@ class USPSTest extends TestCase
         $labels = $response->getLabels();
         $this->assertCount(1, $labels);
         $this->assertSame('9400100000000000000000', $labels[0]->getTrackingNumber());
-        $this->assertSame('DVXR0XXXXC04080', $labels[0]->getLabelId());
+        // USPS's SKU names the price, not the label, so the tracking number is the label's ID
+        $this->assertSame('9400100000000000000000', $labels[0]->getLabelId());
         $this->assertSame('JVBERi0xLjQK', $labels[0]->getLabelData());
         $this->assertSame('application/pdf', $labels[0]->getLabelMime());
+    }
+
+    public function testLabelWithoutASkuUsesTheTrackingNumberAsItsId(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-no-sku-', true));
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+
+        $boundary = 'usps-boundary';
+        $body = implode("\r\n", [
+            "--$boundary",
+            'Content-Type: application/json',
+            '',
+            json_encode(['trackingNumber' => '9400100000000000000009', 'postage' => 5.6]),
+            "--$boundary",
+            'Content-Type: application/pdf',
+            '',
+            'JVBERi0xLjQK',
+            "--$boundary--",
+            '',
+        ]);
+
+        $this->transport->queue(200, $body, ['Content-Type' => "multipart/form-data; boundary=\"$boundary\""]);
+
+        $response = $carrier->getLabels($this->shipment(), $this->rate($carrier));
+
+        $this->assertSame([], $response->getErrors());
+        $this->assertCount(1, $response->getLabels());
+        $this->assertSame('9400100000000000000009', $response->getLabels()[0]->getLabelId());
     }
 
     public function testTrackingKeepsTheErrorsOfEveryChunk(): void
@@ -431,7 +462,7 @@ class USPSTest extends TestCase
         $this->assertSame([], $response->getErrors());
         $this->assertCount(1, $response->getLabels());
         $this->assertSame('EZ000012162US', $response->getLabels()[0]->getTrackingNumber());
-        $this->assertSame('IEXX0XXXXX', $response->getLabels()[0]->getLabelId());
+        $this->assertSame('EZ000012162US', $response->getLabels()[0]->getLabelId());
     }
 
     public function testTrackingMapsStatusCategoriesAndExpectedDelivery(): void

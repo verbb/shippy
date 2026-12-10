@@ -529,7 +529,8 @@ class USPS extends AbstractCarrier
                 'response' => $data,
                 'rate' => $rate,
                 'trackingNumber' => $trackingNumber,
-                'labelId' => Arr::get($data, 'data.SKU'),
+                // USPS's `SKU` identifies the price, not the label, so the tracking number is the label's ID
+                'labelId' => $trackingNumber,
                 'labelData' => Arr::get($data, 'label'),
                 'labelMime' => $this->getLabelMime((string)Arr::get($data, 'labelMime', $labelFormat)),
             ]);
