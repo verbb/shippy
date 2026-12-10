@@ -14,6 +14,7 @@
 - Add the `transmitShipment` label option to Canada Post, which transmits each shipment as it’s created instead of adding it to a group. It’s off by default.
 - Add `ColissimoRates::ZONE_UK`, for Colissimo’s United Kingdom prices.
 - Add MyDHL API tracking to DHL Express. When `clientId` isn’t set, tracking uses the MyDHL `username` and `password`, instead of failing because the Shipment Tracking - Unified key is missing.
+- Add the DHL Express Economy Breakbulk (`A`) service code.
 - Add the `rateType` setting to FedEx, which quotes your account rate (`ACCOUNT`, the default) or FedEx’s list rate (`LIST`).
 - Add the `trackingClientId` and `trackingClientSecret` settings to FedEx, for the keys of a separate FedEx Track API project. Tracking uses the `clientId` and `clientSecret` when they aren’t set.
 - Add the `freightClass` and `subPackagingType` settings to FedEx Freight. Freight class 50 is still the default.
@@ -72,6 +73,8 @@
 - DHL Express addresses now always send the postal code, which DHL requires even when it’s blank, and the third address line. Addresses and contacts are trimmed to DHL’s length limits.
 - DHL Express label contacts now use the company name as the person’s name when there isn’t one, and the other way around, and leave out a blank email or phone.
 - DHL Express tracking now has the latest event’s description, and each event has its own status.
+- DHL Express services `1`, `9`, `I`, `O` and `R` are now named Express Domestic 12:00, Parcel Product, Express Domestic 9:00, Express Domestic 10:30 and Globalmail, as DHL names them.
+- DHL Express MyDHL tracking now asks DHL for each event’s time zone, and orders events by time instead of relying on the order DHL lists them in.
 - FedEx rates now pick the account rate by its rate type, instead of whichever rate FedEx listed first. FedEx lists the account rate first, so prices only change if it didn’t.
 - FedEx tracking numbers FedEx can’t find now return a tracking result with the not found status, alongside their error.
 - FedEx addresses now leave out empty street lines and send the third line. States and provinces longer than two letters outside the US, Canada and Puerto Rico, such as `NSW`, are left out instead of being cut to two letters.
@@ -155,6 +158,8 @@
 - Fix Colissimo Economique Outre-mer parcels between 20 and 30 kg getting the 20 kg price.
 - Fix CouriersPlease rates always failing with a type error instead of returning rates or CouriersPlease’s error message.
 - Fix DHL Express failing when `shipDateTime` is blank, a date string or a `DateTimeImmutable`. A blank or invalid value now uses the current time, as an unset ship date does.
+- Fix DHL Express MyDHL tracking reporting customs clearance, clearance delays, missed deliveries and several other DHL events as unknown.
+- Fix DHL Express labels for shipments with more than one piece only returning the first label. Each label page DHL returns is now its own label.
 - Fix FedEx labels for shipments with more than one package always failing. Each package now has its own label and tracking number.
 - Fix FedEx Freight labels always failing. They’re now created with FedEx’s Freight LTL API.
 - Fix most FedEx tracking statuses being unknown, and delivery updates, location changes and parcels ready for pickup being reported as errors. Each tracking event now has its own status.

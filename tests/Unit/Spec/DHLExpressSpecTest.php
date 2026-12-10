@@ -98,14 +98,15 @@ class DHLExpressSpecTest extends TestCase
             $response = $carrier->getLabels($this->international(), new Rate(['carrier' => $carrier, 'serviceCode' => 'P']));
             $labels = $response->getLabels();
 
-            $this->assertCount(1, $labels, $name);
-            $this->assertSame($example->shipmentTrackingNumber, $labels[0]->getTrackingNumber(), $name);
+            // One label for each label document, such as one per piece, or one without documents
+            $labelDocuments = array_values(array_filter($example->documents ?? [], fn($document) => $document->typeCode === 'label'));
 
-            $firstLabel = array_values(array_filter($example->documents ?? [], fn($document) => $document->typeCode === 'label'))[0] ?? null;
+            $this->assertCount(max(1, count($labelDocuments)), $labels, $name);
 
-            if ($firstLabel) {
-                $this->assertSame($firstLabel->content, $labels[0]->getLabelData(), $name);
-                $this->assertSame('application/pdf', $labels[0]->getLabelMime(), $name);
+            foreach ($labelDocuments as $index => $labelDocument) {
+                $this->assertSame($example->shipmentTrackingNumber, $labels[$index]->getTrackingNumber(), $name);
+                $this->assertSame($labelDocument->content, $labels[$index]->getLabelData(), $name);
+                $this->assertSame('application/pdf', $labels[$index]->getLabelMime(), $name);
             }
 
             $this->assertSame([], $response->getErrors(), $name);

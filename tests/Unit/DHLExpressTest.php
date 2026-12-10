@@ -250,6 +250,137 @@ class DHLExpressTest extends TestCase
         $this->assertSame([], $response->getErrors());
     }
 
+    public function testMyDhlTrackingAsksForEachEventsGmtOffset(): void
+    {
+        $this->transport->queueJson(['shipments' => []]);
+
+        $this->carrier->getTrackingStatus(['1234567890']);
+
+        $query = Query::parse($this->transport->lastRequest()->getUri()->getQuery());
+        $this->assertSame('true', $query['requestGMTOffsetPerEvent']);
+    }
+
+    public function testMyDhlEventsListedNewestFirstAreReadFromTheLatest(): void
+    {
+        // DHL's examples are oldest first, but other MyDHL clients read events newest first
+        $this->transport->queueJson([
+            'shipments' => [
+                [
+                    'shipmentTrackingNumber' => '1234567890',
+                    'events' => [
+                        ['date' => '2027-01-05', 'time' => '11:59:23', 'GMTOffset' => '+13:00', 'typeCode' => 'OK', 'description' => 'Delivered'],
+                        ['date' => '2027-01-05', 'time' => '08:10:00', 'GMTOffset' => '+13:00', 'typeCode' => 'WC', 'description' => 'With delivering courier'],
+                        ['date' => '2027-01-04', 'time' => '13:56:21', 'GMTOffset' => '+11:00', 'typeCode' => 'PU', 'description' => 'Shipment picked up'],
+                    ],
+                ],
+                [
+                    'shipmentTrackingNumber' => '2345678901',
+                    'events' => [
+                        ['date' => '2027-01-05', 'time' => '11:59:23', 'typeCode' => 'OK', 'description' => 'Delivered'],
+                        ['date' => '2027-01-04', 'time' => '13:56:21', 'typeCode' => 'PU', 'description' => 'Shipment picked up'],
+                    ],
+                ],
+            ],
+        ]);
+
+        $tracking = $this->carrier->getTrackingStatus(['1234567890', '2345678901'])->getTracking();
+
+        $this->assertSame(Tracking::STATUS_DELIVERED, $tracking[0]->getStatus());
+        $this->assertSame('Delivered', $tracking[0]->getStatusDetail());
+        $this->assertSame(['Delivered', 'With delivering courier', 'Shipment picked up'], array_map(fn($detail) => $detail->getDescription(), $tracking[0]->getDetails()));
+
+        // Without GMT offsets, the list is only reversed when it's oldest first
+        $this->assertSame(Tracking::STATUS_DELIVERED, $tracking[1]->getStatus());
+        $this->assertSame('Delivered', $tracking[1]->getDetails()[0]->getDescription());
+    }
+
+    public function testMyDhlEventsAtTheSameTimeKeepTheirOrder(): void
+    {
+        $this->transport->queueJson([
+            'shipments' => [
+                [
+                    'shipmentTrackingNumber' => '1234567890',
+                    'events' => [
+                        ['date' => '2027-01-05', 'time' => '10:00:00', 'GMTOffset' => '+13:00', 'typeCode' => 'AR', 'description' => 'Arrived'],
+                        ['date' => '2027-01-05', 'time' => '10:00:00', 'GMTOffset' => '+13:00', 'typeCode' => 'WC', 'description' => 'With delivering courier'],
+                    ],
+                ],
+            ],
+        ]);
+
+        $tracking = $this->carrier->getTrackingStatus(['1234567890'])->getTracking();
+
+        $this->assertSame(Tracking::STATUS_OUT_FOR_DELIVERY, $tracking[0]->getStatus());
+    }
+
+    /**
+     * @dataProvider myDhlEventCodes
+     */
+    public function testMyDhlEventCodesMapToStatuses(string $typeCode, string $status): void
+    {
+        $this->transport->queueJson([
+            'shipments' => [
+                ['shipmentTrackingNumber' => '1234567890', 'events' => [['date' => '2027-01-05', 'time' => '10:00:00', 'typeCode' => $typeCode]]],
+            ],
+        ]);
+
+        $tracking = $this->carrier->getTrackingStatus(['1234567890'])->getTracking();
+
+        $this->assertSame($status, $tracking[0]->getStatus());
+    }
+
+    public function myDhlEventCodes(): array
+    {
+        // Customer-visible codes from the MyDHL reference data (`trackingEventCode`)
+        return [
+            'information received' => ['DUMMY_PU', Tracking::STATUS_PRE_TRANSIT],
+            'in clearance' => ['IC', Tracking::STATUS_IN_TRANSIT],
+            'broker release' => ['BR', Tracking::STATUS_IN_TRANSIT],
+            'clearance delay' => ['CD', Tracking::STATUS_IN_TRANSIT],
+            'uncontrollable clearance delay' => ['UD', Tracking::STATUS_IN_TRANSIT],
+            'forward destination' => ['FD', Tracking::STATUS_IN_TRANSIT],
+            'transfer' => ['TR', Tracking::STATUS_IN_TRANSIT],
+            'agreed delivery' => ['AD', Tracking::STATUS_IN_TRANSIT],
+            'not delivered' => ['ND', Tracking::STATUS_FAILURE],
+            'missed delivery cycle' => ['MD', Tracking::STATUS_FAILURE],
+            'shipment stopped' => ['SS', Tracking::STATUS_FAILURE],
+            'destroyed' => ['DS', Tracking::STATUS_FAILURE],
+            'delivered' => ['OK', Tracking::STATUS_DELIVERED],
+        ];
+    }
+
+    public function testEachLabelPageIsItsOwnLabel(): void
+    {
+        // DHL's `linkLabelsByPieces` example, with one label document per piece
+        $this->transport->queueJson([
+            'shipmentTrackingNumber' => '5374534616',
+            'documents' => [
+                ['imageFormat' => 'PDF', 'content' => 'cGllY2Ux', 'typeCode' => 'label', 'packageReferenceNumber' => 1],
+                ['imageFormat' => 'PDF', 'content' => 'cGllY2Uy', 'typeCode' => 'label', 'packageReferenceNumber' => 2],
+                ['imageFormat' => 'PDF', 'content' => 'd2F5YmlsbA==', 'typeCode' => 'waybillDoc'],
+            ],
+        ], 201);
+
+        $rate = new Rate(['carrier' => $this->carrier, 'serviceCode' => 'P']);
+        $labels = $this->carrier->getLabels($this->shipment(), $rate)->getLabels();
+
+        $this->assertCount(2, $labels);
+        $this->assertSame(['cGllY2Ux', 'cGllY2Uy'], array_map(fn($label) => $label->getLabelData(), $labels));
+        $this->assertSame(['5374534616', '5374534616'], array_map(fn($label) => $label->getTrackingNumber(), $labels));
+    }
+
+    public function testServiceNamesMatchDhlsProductCodes(): void
+    {
+        $services = DHLExpress::getServiceCodes();
+
+        $this->assertSame('Express Domestic 12:00', $services['1']);
+        $this->assertSame('Parcel Product', $services['9']);
+        $this->assertSame('Express Domestic 9:00', $services['I']);
+        $this->assertSame('Express Domestic 10:30', $services['O']);
+        $this->assertSame('Globalmail', $services['R']);
+        $this->assertSame('Economy Breakbulk', $services['A']);
+    }
+
     public function testMyDhlTrackingReportsNoShipmentsFound(): void
     {
         $this->transport->queueJson([

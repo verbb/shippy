@@ -73,7 +73,7 @@ class DHLExpress extends AbstractCarrier
             '5' => 'Sprintline',
             '6' => 'Secureline',
             '7' => 'Express Easy',
-            '9' => 'Europack',
+            '9' => 'Parcel Product',
             'B' => 'Break Bulk Express',
             'C' => 'Medical Express',
             'D' => 'Express Worldwide',
@@ -82,16 +82,17 @@ class DHLExpress extends AbstractCarrier
             'L' => 'Express 10:30',
             'G' => 'Domestic Economy Select',
             'W' => 'Economy Select',
-            'I' => 'Break Bulk Economy',
+            'I' => 'Express Domestic 9:00',
             'N' => 'Domestic Express',
-            'O' => 'Others',
-            'R' => 'Globalmail Business',
+            'O' => 'Express Domestic 10:30',
+            'R' => 'Globalmail',
             'S' => 'Same Day',
             'T' => 'Express 12:00',
             'X' => 'Express Envelope',
+            'A' => 'Economy Breakbulk',
 
             // Non-documents
-            '1' => 'Customer Services',
+            '1' => 'Express Domestic 12:00',
             '3' => 'Easy Shop',
             '4' => 'Jetline',
             '8' => 'Express Easy',
@@ -407,28 +408,31 @@ class DHLExpress extends AbstractCarrier
         $labels = [];
 
         $documents = Arr::get($data, 'documents', []);
-        $document = Arr::get($documents, '0', []);
 
-        // Other requested documents can remain PDFs when the shipping label uses a thermal format.
-        foreach ($documents as $responseDocument) {
-            if (strtolower((string)Arr::get($responseDocument, 'typeCode')) === 'label') {
-                $document = $responseDocument;
-                break;
-            }
+        // With `splitDocumentsByPages`, DHL returns one label document per page, so a shipment with several pieces
+        // has several. Other requested documents can remain PDFs when the shipping label uses a thermal format.
+        $labelDocuments = array_values(array_filter($documents, function($document) {
+            return strtolower((string)Arr::get($document, 'typeCode')) === 'label';
+        }));
+
+        if (!$labelDocuments) {
+            $labelDocuments = [Arr::get($documents, '0', [])];
         }
-
-        $imageFormat = (string)Arr::get($document, 'imageFormat', Arr::get($payload, 'outputImageProperties.encodingFormat', 'pdf'));
 
         // A failed request has no tracking number, so keep DHL's errors rather than building a label
         if ($trackingNumber = Arr::get($data, 'shipmentTrackingNumber')) {
-            $labels[] = new Label([
-                'carrier' => $this,
-                'response' => $data,
-                'rate' => $rate,
-                'trackingNumber' => (string)$trackingNumber,
-                'labelData' => Arr::get($document, 'content', ''),
-                'labelMime' => $this->getLabelMime($imageFormat),
-            ]);
+            foreach ($labelDocuments as $document) {
+                $imageFormat = (string)Arr::get($document, 'imageFormat', Arr::get($payload, 'outputImageProperties.encodingFormat', 'pdf'));
+
+                $labels[] = new Label([
+                    'carrier' => $this,
+                    'response' => $data,
+                    'rate' => $rate,
+                    'trackingNumber' => (string)$trackingNumber,
+                    'labelData' => Arr::get($document, 'content', ''),
+                    'labelMime' => $this->getLabelMime($imageFormat),
+                ]);
+            }
         }
 
         return new LabelResponse([
@@ -488,6 +492,8 @@ class DHLExpress extends AbstractCarrier
                         'shipmentTrackingNumber' => $chunk,
                         'trackingView' => 'all-checkpoints',
                         'levelOfDetail' => 'shipment',
+                        // Without it, events have no time zone
+                        'requestGMTOffsetPerEvent' => 'true',
                     ]),
                 ],
             ]);
@@ -519,9 +525,10 @@ class DHLExpress extends AbstractCarrier
                 continue;
             }
 
-            // Events are listed oldest first
-            $events = Arr::get($shipment, 'events', []);
-            $lastEvent = $events ? end($events) : [];
+            // DHL's examples list events oldest first, but other MyDHL clients read them newest first, so they're
+            // sorted by date rather than trusting the order
+            $events = $this->_sortMyDhlEventsNewestFirst(Arr::get($shipment, 'events', []));
+            $lastEvent = $events[0] ?? [];
 
             $tracking[] = new Tracking([
                 'carrier' => $this,
@@ -537,7 +544,7 @@ class DHLExpress extends AbstractCarrier
                         'date' => trim(implode(' ', [Arr::get($event, 'date', ''), Arr::get($event, 'time', ''), Arr::get($event, 'GMTOffset', '')])),
                         'status' => $this->_mapMyDhlEventStatus((string)Arr::get($event, 'typeCode', '')),
                     ]);
-                }, array_reverse($events)),
+                }, $events),
             ]);
         }
 
@@ -637,14 +644,56 @@ class DHLExpress extends AbstractCarrier
     private function _mapMyDhlEventStatus(string $code): string
     {
         return match (strtoupper($code)) {
+            'DUMMY_PU' => Tracking::STATUS_PRE_TRANSIT,
             'OK', 'DD' => Tracking::STATUS_DELIVERED,
             'WC' => Tracking::STATUS_OUT_FOR_DELIVERY,
             'CC' => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
             'RT' => Tracking::STATUS_RETURN_TO_SENDER,
-            'BA', 'CA', 'CM', 'NH', 'RD' => Tracking::STATUS_FAILURE,
-            'PU', 'PL', 'DF', 'AF', 'AR', 'RR', 'CR', 'CI', 'TP', 'MS', 'OH', 'HP', 'PD', 'SA' => Tracking::STATUS_IN_TRANSIT,
+            'BA', 'CA', 'CM', 'NH', 'RD', 'ND', 'MD', 'SS', 'DS' => Tracking::STATUS_FAILURE,
+            'PU', 'PL', 'DF', 'AF', 'AR', 'RR', 'CR', 'CI', 'TP', 'MS', 'OH', 'HP', 'PD', 'SA',
+            'IC', 'BR', 'CD', 'UD', 'BN', 'FD', 'TR', 'SC', 'MC', 'AD' => Tracking::STATUS_IN_TRANSIT,
             default => Tracking::STATUS_UNKNOWN,
         };
+    }
+
+    /**
+     * MyDHL events, newest first. DHL's examples list them oldest first, while other MyDHL clients read them newest
+     * first, so the order isn't trusted. With a GMT offset on every event they're sorted by time. Without one, local
+     * times from different countries can't be compared closely, so the list is only reversed when its first event is
+     * older than its last.
+     */
+    private function _sortMyDhlEventsNewestFirst(array $events): array
+    {
+        $events = array_values(array_filter($events, 'is_array'));
+        $timestamps = [];
+        $hasOffsets = true;
+
+        foreach ($events as $event) {
+            $date = trim(Arr::get($event, 'date', '') . ' ' . Arr::get($event, 'time', ''));
+            $offset = trim((string)Arr::get($event, 'GMTOffset', ''));
+            $hasOffsets = $hasOffsets && $offset !== '';
+
+            try {
+                $timestamps[] = $date !== '' ? (new DateTime(trim($date . ' ' . $offset)))->getTimestamp() : null;
+            } catch (Throwable) {
+                $timestamps[] = null;
+            }
+        }
+
+        if (count($events) < 2 || in_array(null, $timestamps, true)) {
+            return array_reverse($events);
+        }
+
+        if ($hasOffsets) {
+            $keys = array_keys($events);
+
+            // Events at the same time keep their order, read as oldest first
+            usort($keys, fn($a, $b) => [$timestamps[$b], $b] <=> [$timestamps[$a], $a]);
+
+            return array_map(fn($key) => $events[$key], $keys);
+        }
+
+        return $timestamps[0] > $timestamps[count($timestamps) - 1] ? $events : array_reverse($events);
     }
 
     /**
