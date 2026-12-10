@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.5.0 - 2026-12-10
 
 ### Added
 - Add `Failure::getReference()`, which names the tracking number a failure relates to when several are fetched at once.
