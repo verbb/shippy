@@ -565,14 +565,14 @@ class FedEx extends AbstractCarrier
                         'quantityUnits' => 'PCS',
                         'weight' => [
                             'units' => strtoupper(self::getWeightUnit($shipment)),
-                            'value' => $package->getWeight(),
+                            'value' => (float)$package->getWeight(),
                         ],
                         'unitPrice' => [
-                            'amount' => $package->getPrice(),
+                            'amount' => (float)$package->getPrice(),
                             'currency' => $shipment->getCurrency(),
                         ],
                         'customsValue' => [
-                            'amount' => $package->getPrice(),
+                            'amount' => (float)$package->getPrice(),
                             'currency' => $shipment->getCurrency(),
                         ],
                     ];
@@ -630,7 +630,7 @@ class FedEx extends AbstractCarrier
                     'labelRotation' => Arr::get($options, 'labelRotation', 'UPSIDE_DOWN'),
                     'imageType' => Arr::get($options, 'imageType', 'PDF'),
                     'labelPrintingOrientation' => Arr::get($options, 'labelPrintingOrientation', 'TOP_EDGE_OF_TEXT_FIRST'),
-                    'returnedDispositionDetail' => Arr::get($options, 'returnedDispositionDetail', true),
+                    'returnedDispositionDetail' => Arr::get($options, 'returnedDispositionDetail'),
                 ]),
                 'rateRequestType' => [
                     'LIST',
@@ -664,14 +664,14 @@ class FedEx extends AbstractCarrier
                         'quantityUnits' => 'PCS',
                         'weight' => [
                             'units' => strtoupper(self::getWeightUnit($shipment)),
-                            'value' => $package->getWeight(),
+                            'value' => (float)$package->getWeight(),
                         ],
                         'unitPrice' => [
-                            'amount' => $package->getPrice(),
+                            'amount' => (float)$package->getPrice(),
                             'currency' => $shipment->getCurrency(),
                         ],
                         'customsValue' => [
-                            'amount' => $package->getPrice(),
+                            'amount' => (float)$package->getPrice(),
                             'currency' => $shipment->getCurrency(),
                         ],
                     ];
@@ -773,12 +773,13 @@ class FedEx extends AbstractCarrier
                 'groupPackageCount' => 1,
                 'weight' => [
                     'units' => strtoupper(self::getWeightUnit($shipment)),
-                    'value' => $package->getWeight(),
+                    'value' => (float)$package->getWeight(),
                 ],
+                // FedEx takes whole-number dimensions
                 'dimensions' => [
-                    'length' => $package->getLength(0),
-                    'width' => $package->getWidth(0),
-                    'height' => $package->getHeight(0),
+                    'length' => (int)$package->getLength(0),
+                    'width' => (int)$package->getWidth(0),
+                    'height' => (int)$package->getHeight(0),
                     'units' => strtoupper(self::getDimensionUnit($shipment)),
                 ],
             ];

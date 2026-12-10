@@ -69,6 +69,12 @@ class FedExFreightTest extends TestCase
         $this->assertSame('BAG', $detail['lineItem'][0]['subPackagingType']);
         $this->assertSame(1, $detail['lineItem'][1]['pieces']);
         $this->assertSame(1, $detail['lineItem'][1]['handlingUnits']);
+
+        // Weights and dimensions are numbers
+        $package = $this->payload()['freightRequestedShipment']['requestedPackageLineItems'][0];
+        $this->assertSame(200, $detail['lineItem'][0]['weight']['value']);
+        $this->assertSame(200, $package['weight']['value']);
+        $this->assertSame(['length' => 48, 'width' => 40, 'height' => 48, 'units' => 'IN'], $package['dimensions']);
     }
 
     public function testFreightClassDefaultsToClass50(): void

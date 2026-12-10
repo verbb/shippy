@@ -255,6 +255,49 @@ class FedExTest extends TestCase
         $this->assertSame(['FedEx is processing the shipment in the background (job abc123), so no labels were returned.'], $response->getErrors());
     }
 
+    public function testRequestsSendWeightsDimensionsAndValuesAsNumbers(): void
+    {
+        $shipment = $this->shipment('US', 'CA');
+        $shipment->getPackages()[0]->setWeight('2.5');
+        $shipment->getPackages()[0]->setPrice('49.95');
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['output' => ['rateReplyDetails' => []]]);
+        $carrier->getRates($shipment);
+        $rates = $this->payload()['requestedShipment'];
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['errors' => [['code' => 'STOP', 'message' => 'Stop after the request']]], 400);
+        $carrier->getLabels($shipment, new Rate(['carrier' => $carrier, 'serviceCode' => 'FEDEX_INTERNATIONAL_PRIORITY']));
+        $labels = $this->payload()['requestedShipment'];
+
+        foreach ([$rates, $labels] as $request) {
+            $package = $request['requestedPackageLineItems'][0];
+            $this->assertSame(['units' => 'LB', 'value' => 2.5], $package['weight']);
+            $this->assertSame(['length' => 20, 'width' => 10, 'height' => 5, 'units' => 'IN'], $package['dimensions']);
+
+            $commodity = $request['customsClearanceDetail']['commodities'][0];
+            $this->assertSame(2.5, $commodity['weight']['value']);
+            $this->assertSame(49.95, $commodity['unitPrice']['amount']);
+            $this->assertSame(49.95, $commodity['customsValue']['amount']);
+        }
+    }
+
+    public function testLabelsOnlySendAReturnedDispositionWhenAsked(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['errors' => [['code' => 'STOP', 'message' => 'Stop after the request']]], 400);
+        $carrier->getLabels($this->shipment('US', 'US'), new Rate(['carrier' => $carrier, 'serviceCode' => 'FEDEX_GROUND']));
+
+        $this->assertArrayNotHasKey('returnedDispositionDetail', $this->payload()['requestedShipment']['labelSpecification']);
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['errors' => [['code' => 'STOP', 'message' => 'Stop after the request']]], 400);
+        $carrier->getLabels($this->shipment('US', 'US'), new Rate(['carrier' => $carrier, 'serviceCode' => 'FEDEX_GROUND']), ['returnedDispositionDetail' => 'RETURNED']);
+
+        $this->assertSame('RETURNED', $this->payload()['requestedShipment']['labelSpecification']['returnedDispositionDetail']);
+    }
+
     private function carrier(array $settings = []): FedEx
     {
         // Access tokens are cached per client ID, so each test needs its own to use its queued token

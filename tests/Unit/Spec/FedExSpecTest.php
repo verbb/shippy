@@ -89,38 +89,22 @@ class FedExSpecTest extends TestCase
 
     /**
      * Requests Shippy sends today that the spec doesn't allow, listed so new mismatches fail and fixed ones can be
-     * removed. These are reported, not fixed, in this test.
+     * removed. Each is kept on purpose, with the evidence.
      */
     private function knownMismatches(string $operation, string $shipment): array
     {
         $known = [];
 
+        // The Rate schema leaves out `shippingChargesPayment`, but FedEx's own rate samples in the same spec send it
+        // (`FDGSamplePayload-RateResourceDetails-IntraEurope` and `FreightSamplePayload-RateResourceDetails_1`), and the
+        // sandbox accepts it. Removing it could change which account FedEx prices against, which the sandbox can't show
         if ($operation === 'rates') {
             $known[] = '$.requestedShipment.shippingChargesPayment: is not defined in the spec.';
         }
 
-        if ($operation === 'ship') {
-            $known[] = '$.requestedShipment.labelSpecification.returnedDispositionDetail: expected string, got true.';
-        }
-
-        // International commodities send their weight and values as strings, and labels have no commercial invoice
-        if ($shipment === 'international') {
-            $known[] = '$.requestedShipment.customsClearanceDetail.commodities[0].weight.value: expected number, got "2.00".';
-            $known[] = '$.requestedShipment.customsClearanceDetail.commodities[0].unitPrice.amount: expected number, got "50".';
-            $known[] = '$.requestedShipment.customsClearanceDetail.commodities[0].customsValue.amount: expected number, got "50".';
-
-            if ($operation === 'ship') {
-                $known[] = '$.requestedShipment.customsClearanceDetail.commercialInvoice: is required.';
-            }
-        }
-
-        // Weights and dimensions are sent as strings
-        foreach ([0, 1] as $index) {
-            $known[] = "\$.requestedShipment.requestedPackageLineItems[{$index}].weight.value: expected number, got \"2.00\".";
-
-            foreach (['length' => 20, 'width' => 10, 'height' => 5] as $dimension => $value) {
-                $known[] = "\$.requestedShipment.requestedPackageLineItems[{$index}].dimensions.{$dimension}: expected integer, got \"{$value}\".";
-            }
+        // Customs is a separate project (see the FedEx dossier). `CommercialInvoice` has no required fields of its own
+        if ($operation === 'ship' && $shipment === 'international') {
+            $known[] = '$.requestedShipment.customsClearanceDetail.commercialInvoice: is required.';
         }
 
         return $known;

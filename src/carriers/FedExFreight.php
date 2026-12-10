@@ -291,9 +291,9 @@ class FedExFreight extends FedEx
                 'handlingUnits' => 1,
                 'weight' => [
                     'units' => strtoupper(self::getWeightUnit($shipment)),
-                    'value' => $package->getWeight(),
+                    'value' => (float)$package->getWeight(),
                 ],
-                'dimensions' => $this->getFreightDimensions($shipment, $package, $forLabel),
+                'dimensions' => $this->getFreightDimensions($shipment, $package),
             ];
 
             if ($forLabel) {
@@ -314,7 +314,7 @@ class FedExFreight extends FedEx
                 'groupPackageCount' => 1,
                 'weight' => [
                     'units' => strtoupper(self::getWeightUnit($shipment)),
-                    'value' => $package->getWeight(),
+                    'value' => (float)$package->getWeight(),
                 ],
                 'dimensions' => $this->getFreightDimensions($shipment, $package),
                 'associatedFreightLineItems' => [
@@ -326,15 +326,13 @@ class FedExFreight extends FedEx
         }, array_keys($packages), $packages);
     }
 
-    protected function getFreightDimensions(Shipment $shipment, Package $package, bool $integers = false): array
+    protected function getFreightDimensions(Shipment $shipment, Package $package): array
     {
-        // Dimensions are whole numbers, which freight labels need as integers
-        $dimension = fn(string $value) => $integers ? (int)$value : $value;
-
+        // FedEx takes whole-number dimensions
         return [
-            'length' => $dimension($package->getLength(0)),
-            'width' => $dimension($package->getWidth(0)),
-            'height' => $dimension($package->getHeight(0)),
+            'length' => (int)$package->getLength(0),
+            'width' => (int)$package->getWidth(0),
+            'height' => (int)$package->getHeight(0),
             'units' => strtoupper(self::getDimensionUnit($shipment)),
         ];
     }
