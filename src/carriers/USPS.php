@@ -544,6 +544,20 @@ class USPS extends AbstractCarrier
         ]);
     }
 
+    /**
+     * @throws InvalidRequestException
+     */
+    public function beforeFetchLabels(Request $request): void
+    {
+        parent::beforeFetchLabels($request);
+
+        // USPS refuses international labels without a customs form. Shippy doesn't build one yet, but it can be added
+        // to the request in the `beforeFetchLabels` event, so this is only checked after the event.
+        if (str_starts_with($request->getEndpoint(), 'international-labels/') && !Arr::get($request->getPayload(), 'json.customsForm')) {
+            throw new InvalidRequestException('USPS international labels need a customs form, which Shippy doesn’t send yet. Add one to the label request in the `beforeFetchLabels` event.');
+        }
+    }
+
     public function getHttpClient(): HttpClient
     {
         $domain = $this->_getDomain();

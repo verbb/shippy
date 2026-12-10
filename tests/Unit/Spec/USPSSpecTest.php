@@ -3,6 +3,7 @@ namespace verbb\shippy\tests\Unit\Spec;
 
 use PHPUnit\Framework\TestCase;
 use verbb\shippy\carriers\USPS;
+use verbb\shippy\events\LabelEvent;
 use verbb\shippy\models\Address;
 use verbb\shippy\models\Package;
 use verbb\shippy\models\Rate;
@@ -73,6 +74,12 @@ class USPSSpecTest extends TestCase
 
         foreach (['US' => 'labels.json', 'CA' => 'international-labels.json'] as $country => $file) {
             $carrier = $this->carrier();
+
+            // Shippy doesn't build customs forms yet, so international labels need one added in the event
+            if ($country !== 'US') {
+                $this->addCustomsFormInEvent($carrier);
+            }
+
             $this->queueToken();
             $payments->queueExample($this->transport, 'post', '/payment-authorization', 200);
             $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Stop after the request']], 400);
@@ -105,9 +112,6 @@ class USPSSpecTest extends TestCase
         }
 
         return [
-            // International labels need a customs form, which is a separate project. USPS rejects them until then.
-            '$.customsForm: is required.',
-
             // The spec is too strict. `InternationalPackageDescription` extends `PackageDescription`, which defines
             // these fields, but its second `allOf` branch sets `additionalProperties: false` without listing them,
             // while also requiring `length`, `width`, `height` and `weight`. USPS's own "3.0 International Label"
@@ -119,6 +123,22 @@ class USPSSpecTest extends TestCase
             '$.packageDescription.height: is not allowed.',
             '$.packageDescription.weight: is not allowed.',
         ];
+    }
+
+    private function addCustomsFormInEvent(USPS $carrier): void
+    {
+        $carrier->on(USPS::EVENT_BEFORE_FETCH_LABELS, function(LabelEvent $event) {
+            $payload = $event->getRequest()->getPayload();
+            $payload['json']['customsForm'] = [
+                'customsContentType' => 'MERCHANDISE',
+                'AESITN' => 'NO EEI 30.37(a)',
+                'contents' => [
+                    ['itemDescription' => 'Cotton T-shirt', 'itemQuantity' => 1, 'itemTotalValue' => 25, 'itemTotalWeight' => 2, 'countryofOrigin' => 'US'],
+                ],
+            ];
+
+            $event->getRequest()->setPayload($payload);
+        });
     }
 
     private function spec(string $file): Spec

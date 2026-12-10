@@ -133,6 +133,7 @@
 - USPS rates now return one rate for each service code, preferring the standard rate over one that needs a drop-off at a destination facility, such as DDU or DSCF. Some services were listed more than once at different prices, and the cheapest could be a destination entry price that the label wouldn’t match. Prices change for these services.
 - USPS rate and label requests now send a package’s longest side as its length and the next longest as its width, as USPS requires. Prices can change for packages measured in another order.
 - USPS labels now use the processing category and destination entry facility of the rate from `getRates()`, instead of always machinable with no destination entry, and send the company name as the firm.
+- USPS international labels now return a configuration failure without sending the label request when the request has no customs form, which USPS requires and Shippy doesn’t build yet. A customs form added to the request in the `beforeFetchLabels` event is still sent.
 
 ### Fixed
 - Fix tracking errors being lost for every tracking number except the last, for Aramex Australia, Aramex New Zealand, Bring, Canada Post, DHL Express, Interparcel, New Zealand Post, Royal Mail, UPS and USPS.

@@ -37,6 +37,42 @@ When `isProduction` is `false`, Shippy sends rate, payment authorisation and lab
 
 USPS has no test environment for tracking, so tracking always uses the production API, whatever `isProduction` is set to.
 
+## International Labels
+USPS needs a customs form for every international label, and Shippy doesn't build one yet. Without one, `getLabels()` returns a configuration failure for international shipments and doesn't send the label request.
+
+To create international labels now, add the customs form to the label request in the `beforeFetchLabels` event. Shippy checks for it after the event runs. The form's fields are described in USPS's International Labels API.
+
+```php
+use verbb\shippy\carriers\USPS;
+use verbb\shippy\events\LabelEvent;
+
+$carrier->on(USPS::EVENT_BEFORE_FETCH_LABELS, function(LabelEvent $event) {
+    $request = $event->getRequest();
+
+    // Only international label requests need a customs form
+    if (!str_starts_with($request->getEndpoint(), 'international-labels/')) {
+        return;
+    }
+
+    $payload = $request->getPayload();
+    $payload['json']['customsForm'] = [
+        'customsContentType' => 'MERCHANDISE',
+        'AESITN' => 'NO EEI 30.37(a)',
+        'contents' => [
+            [
+                'itemDescription' => 'Cotton T-shirt',
+                'itemQuantity' => 1,
+                'itemTotalValue' => 25,
+                'itemTotalWeight' => 0.5,
+                'countryofOrigin' => 'US',
+            ],
+        ],
+    ];
+
+    $request->setPayload($payload);
+});
+```
+
 ## Label Formats
 USPS creates labels as PDFs by default. You can request another output type with the carrier-independent label options. Set `resolution` to `203` or `300` for ZPL output.
 

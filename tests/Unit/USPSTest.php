@@ -3,6 +3,7 @@ namespace verbb\shippy\tests\Unit;
 
 use PHPUnit\Framework\TestCase;
 use verbb\shippy\carriers\USPS;
+use verbb\shippy\events\LabelEvent;
 use verbb\shippy\models\Address;
 use verbb\shippy\models\Failure;
 use verbb\shippy\models\Package;
@@ -381,10 +382,11 @@ class USPSTest extends TestCase
     {
         $carrier = $this->carrier(uniqid('usps-label-international-', true));
         $rate = new Rate(['carrier' => $carrier, 'serviceCode' => 'PRIORITY_MAIL_INTERNATIONAL__SP']);
+        $this->addCustomsFormInEvent($carrier);
 
         $this->queueToken();
         $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
-        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'customsForm is required.']], 400);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid postal code.']], 400);
 
         $carrier->getLabels($this->shipment('CA'), $rate);
 
@@ -414,6 +416,64 @@ class USPSTest extends TestCase
         $this->assertSame('PRIORITY_MAIL_INTERNATIONAL', $payload['packageDescription']['mailClass']);
     }
 
+    public function testInternationalLabelWithoutACustomsFormIsAConfigurationFailure(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-no-customs-', true));
+        $rate = new Rate(['carrier' => $carrier, 'serviceCode' => 'PRIORITY_MAIL_INTERNATIONAL__SP']);
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+
+        $response = $carrier->getLabels($this->shipment('CA'), $rate);
+
+        // USPS refuses international labels without a customs form, so the label request isn't sent
+        $this->assertSame(['https://apis-tem.usps.com/oauth2/v3/token', 'https://apis-tem.usps.com/payments/v3/payment-authorization'], $this->requestedUrls());
+        $this->assertSame([], $response->getLabels());
+        $this->assertCount(1, $response->getFailures());
+
+        $failure = $response->getFailures()[0];
+        $this->assertSame(Failure::CATEGORY_CONFIGURATION, $failure->getCategory());
+        $this->assertSame(Failure::OPERATION_LABELS, $failure->getOperation());
+        $this->assertStringContainsString('customs form', $failure->getMessage());
+        $this->assertStringContainsString('beforeFetchLabels', $failure->getMessage());
+        $this->assertSame([$failure->getMessage()], $response->getErrors());
+    }
+
+    public function testInternationalLabelWithACustomsFormFromTheEventIsSent(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-event-customs-', true));
+        $rate = new Rate(['carrier' => $carrier, 'serviceCode' => 'PRIORITY_MAIL_INTERNATIONAL__SP']);
+        $this->addCustomsFormInEvent($carrier);
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid postal code.']], 400);
+
+        $response = $carrier->getLabels($this->shipment('CA'), $rate);
+
+        $this->assertSame('https://apis-tem.usps.com/international-labels/v3/international-label', (string)$this->transport->lastRequest()->getUri());
+        $this->assertSame('MERCHANDISE', $this->lastJson()['customsForm']['customsContentType']);
+
+        // USPS's own error is reported, not the customs form failure
+        $this->assertNotSame(Failure::CATEGORY_CONFIGURATION, $response->getFailures()[0]->getCategory());
+        $this->assertStringContainsString('Invalid postal code.', $response->getErrors()[0]);
+    }
+
+    public function testDomesticLabelDoesNotNeedACustomsForm(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-domestic-customs-', true));
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid ZIP Code.']], 400);
+
+        $response = $carrier->getLabels($this->shipment(), $this->rate($carrier));
+
+        $this->assertSame('https://apis-tem.usps.com/labels/v3/label', (string)$this->transport->lastRequest()->getUri());
+        $this->assertArrayNotHasKey('customsForm', $this->lastJson());
+        $this->assertStringContainsString('Invalid ZIP Code.', $response->getErrors()[0]);
+    }
+
     public function testDomesticLabelKeepsTheDomesticLabelShape(): void
     {
         $carrier = $this->carrier(uniqid('usps-label-domestic-', true));
@@ -436,6 +496,7 @@ class USPSTest extends TestCase
     {
         $carrier = $this->carrier(uniqid('usps-label-international-success-', true));
         $rate = new Rate(['carrier' => $carrier, 'serviceCode' => 'PRIORITY_MAIL_INTERNATIONAL__SP']);
+        $this->addCustomsFormInEvent($carrier);
 
         $this->queueToken();
         $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
@@ -642,6 +703,22 @@ class USPSTest extends TestCase
     private function queueToken(): void
     {
         $this->transport->queueJson(['access_token' => 'test-token', 'token_type' => 'Bearer', 'expires_in' => 28799]);
+    }
+
+    private function addCustomsFormInEvent(USPS $carrier): void
+    {
+        $carrier->on(USPS::EVENT_BEFORE_FETCH_LABELS, function(LabelEvent $event) {
+            $payload = $event->getRequest()->getPayload();
+            $payload['json']['customsForm'] = [
+                'customsContentType' => 'MERCHANDISE',
+                'AESITN' => 'NO EEI 30.37(a)',
+                'contents' => [
+                    ['itemDescription' => 'Cotton T-shirt', 'itemQuantity' => 1, 'itemTotalValue' => 25, 'itemTotalWeight' => 2, 'countryofOrigin' => 'US'],
+                ],
+            ];
+
+            $event->getRequest()->setPayload($payload);
+        });
     }
 
     private function rate(USPS $carrier): Rate
