@@ -65,8 +65,8 @@ class Bring extends AbstractCarrier
             '0349' => 'Home Delivery Parcel',
 
             // Parcel Domestic
-            '3570' => 'Pakke i postkassen',
-            '3584' => 'Pakke i postkassen (sporbar)',
+            '3570' => 'Pakke i postkassen (sporbar)',
+            '3584' => 'Pakke i postkassen',
             '4850' => 'Ekspress neste dag',
             '5000' => 'Pakke til bedrift',
             '5100' => 'Stykkgods til bedrift',
@@ -192,13 +192,6 @@ class Bring extends AbstractCarrier
             'toPostalCode' => $shipment->getTo()->getPostalCode(),
             'toCountryCode' => $shipment->getTo()->getCountryCode(),
 
-            // Tells whether the parcel is delivered at a post office when it is shipped.
-            // A surcharge will be applied for SERVICEPAKKE and BPAKKE_DOR-DOR
-            'postingAtPostoffice' => false,
-            'withExpectedDelivery' => true,
-            'withGuiInformation' => true,
-            'withPrice' => true,
-
             'products' => array_map(function($code) {
                 $product = ['id' => $code];
 
@@ -212,7 +205,7 @@ class Bring extends AbstractCarrier
 
             'packages' => array_map(function($key, Package $package) {
                 return [
-                    'id' => ($key + 1),
+                    'id' => (string)($key + 1),
                     // Shipping Guide weighs packages in grams, but labels use the carrier's kilograms
                     'grossWeight' => (int)round((float)$package->getWeight(3) * 1000),
                     'height' => (float)$package->getHeight(),
@@ -226,7 +219,16 @@ class Bring extends AbstractCarrier
             'method' => 'POST',
             'endpoint' => 'shippingguide/api/v2/products',
             'payload' => [
-                'json' => ['consignments' => [$payload]],
+                // Options belong to the request, beside its consignments
+                'json' => [
+                    // Tells whether the parcel is delivered at a post office when it is shipped.
+                    // A surcharge will be applied for SERVICEPAKKE and BPAKKE_DOR-DOR
+                    'postingAtPostoffice' => false,
+                    'withExpectedDelivery' => true,
+                    'withGuiInformation' => true,
+                    'withPrice' => true,
+                    'consignments' => [$payload],
+                ],
             ],
         ]);
 

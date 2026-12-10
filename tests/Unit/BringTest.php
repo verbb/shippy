@@ -160,6 +160,30 @@ class BringTest extends TestCase
         $this->assertEquals(5, $package['height']);
     }
 
+    public function testRateOptionsAreSentBesideTheConsignments(): void
+    {
+        $this->transport->queueFixture('bring/rates-list-price.json');
+
+        $this->carrier->getRates($this->shipment('2.5'));
+
+        // The Shipping Guide request holds the options, and each package's `id` is a string
+        $json = $this->requestJson();
+        $this->assertSame(false, $json['postingAtPostoffice']);
+        $this->assertSame(true, $json['withExpectedDelivery']);
+        $this->assertSame(true, $json['withGuiInformation']);
+        $this->assertSame(true, $json['withPrice']);
+        $this->assertArrayNotHasKey('withPrice', $json['consignments'][0]);
+        $this->assertArrayNotHasKey('postingAtPostoffice', $json['consignments'][0]);
+        $this->assertSame('1', $json['consignments'][0]['packages'][0]['id']);
+    }
+
+    public function testMailboxParcelNamesMatchBringsProducts(): void
+    {
+        // 3570 is the RFID-tagged mailbox parcel with full tracking, and 3584 the plain one
+        $this->assertSame('Pakke i postkassen (sporbar)', Bring::getServiceCodes()['3570']);
+        $this->assertSame('Pakke i postkassen', Bring::getServiceCodes()['3584']);
+    }
+
     public function testRatesRequestOnlyCurrentServices(): void
     {
         $this->transport->queueFixture('bring/rates-list-price.json');

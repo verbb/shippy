@@ -43,6 +43,7 @@
 - Bring rates now send package weights in grams, as Bring requires. They were sent in kilograms, so every rate was quoted for a package 1,000 times lighter and weight limits never applied. **Bring prices rise for most shipments, so check your shipping markups.**
 - Bring rates now have the currency Bring quotes them in, such as NOK, and the number of working days for delivery.
 - Bring rates now only quote the allowed service codes when they’re restricted, instead of every Bring service.
+- Bring rates now send their price, delivery date and display options on the request instead of inside the consignment, and package IDs as text, as Bring’s API describes them.
 - Bring services that Bring can’t quote no longer return a rate of zero, and every error for a service is kept.
 - Bring labels now use the Booking API’s current endpoint, and mark bookings made with `isProduction` off with Bring’s `X-Bring-Test-Indicator` header, as Bring no longer reads the test indicator in the request.
 - Bring labels now send whole-centimetre dimensions and the recipient’s phone number, and no longer send the Home Delivery half-pallet package type for every package.
@@ -147,6 +148,7 @@
 - Fix international Australia Post rates using Australia Post’s service names instead of Shippy’s.
 - Fix Bring labels always failing, because the client URL header was misspelt.
 - Fix Bring rate requests that Bring rejects, such as for missing package details, only reporting a shortened HTTP error instead of Bring’s message.
+- Fix Bring’s Mailbox Parcel service names being swapped. `3570` is the mailbox parcel with an RFID tag and full tracking, and `3584` the one without.
 - Fix most Canada Post tracking statuses being unknown. Tracking now reports pre-transit, in transit, out for delivery, available for pickup, failed delivery, returned and delivered statuses, from the newest event that has one, and each event has its own status.
 - Fix Canada Post tracking event times ignoring their time zone, and events without a date being dated now.
 - Fix Canada Post labels printing “Sender” as the sender’s company, and leaving out the sender’s phone, the second address line, and the destination’s company and phone. Names and addresses are now trimmed to Canada Post’s length limits.
