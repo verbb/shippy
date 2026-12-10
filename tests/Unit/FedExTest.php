@@ -298,6 +298,47 @@ class FedExTest extends TestCase
         $this->assertSame('RETURNED', $this->payload()['requestedShipment']['labelSpecification']['returnedDispositionDetail']);
     }
 
+    public function testCommoditiesDescribeWhatEachPackageHolds(): void
+    {
+        $shipment = $this->shipment('US', 'CA', 3);
+        $shipment->getPackages()[0]->setDescription('Cotton T-shirts');
+        $shipment->getPackages()[0]->setContent('Clothing');
+        $shipment->getPackages()[1]->setContent('Ceramic mugs');
+        $shipment->getPackages()[1]->setDescription('   ');
+        $shipment->getPackages()[2]->setDescription('   ');
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['output' => ['rateReplyDetails' => []]]);
+        $carrier->getRates($shipment);
+        $rates = $this->payload()['requestedShipment'];
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['errors' => [['code' => 'STOP', 'message' => 'Stop after the request']]], 400);
+        $carrier->getLabels($shipment, new Rate(['carrier' => $carrier, 'serviceCode' => 'FEDEX_INTERNATIONAL_PRIORITY']));
+        $labels = $this->payload()['requestedShipment'];
+
+        foreach ([$rates, $labels] as $request) {
+            $descriptions = array_column($request['customsClearanceDetail']['commodities'], 'description');
+
+            // The description wins over the content, a blank one falls back to the content, and an empty package keeps
+            // the old default
+            $this->assertSame(['Cotton T-shirts', 'Ceramic mugs', 'Products'], $descriptions);
+        }
+    }
+
+    public function testCommodityDescriptionsAreCutToFedExsLimit(): void
+    {
+        $shipment = $this->shipment('US', 'CA');
+        $shipment->getPackages()[0]->setDescription(str_repeat('é', 500));
+
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['errors' => [['code' => 'STOP', 'message' => 'Stop after the request']]], 400);
+        $carrier->getLabels($shipment, new Rate(['carrier' => $carrier, 'serviceCode' => 'FEDEX_INTERNATIONAL_PRIORITY']));
+
+        $description = $this->payload()['requestedShipment']['customsClearanceDetail']['commodities'][0]['description'];
+        $this->assertSame(str_repeat('é', FedEx::COMMODITY_DESCRIPTION_LENGTH), $description);
+    }
+
     private function carrier(array $settings = []): FedEx
     {
         // Access tokens are cached per client ID, so each test needs its own to use its queued token

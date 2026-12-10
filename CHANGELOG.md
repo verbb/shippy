@@ -88,6 +88,7 @@
 - FedEx Freight rates now send each package as one handling unit and one piece, instead of none. Prices didn’t change in FedEx’s sandbox, but they can change.
 - FedEx and FedEx Freight requests now send weights, dimensions, prices and customs values as numbers, as FedEx’s API expects, instead of as text.
 - FedEx labels no longer send `returnedDispositionDetail` unless it’s passed as a label option. Shippy sent `true`, which isn’t a value FedEx’s API takes.
+- FedEx rates and labels for shipments that cross a border now describe each package’s goods with its description, or its content, instead of always sending “Products”, which FedEx rejects as too vague for a label. Packages with neither are still described as “Products”.
 - Interparcel rates now use Interparcel’s service codes, such as `CPRO` for Couriers Please Road, as their service code.
 - Interparcel package dimensions are now sent in whole centimetres, rounded up, as Interparcel requires. Prices can change for parcels with part-centimetre dimensions.
 - Interparcel shipments that are booked but not yet collected now have the pre-transit tracking status instead of in transit.

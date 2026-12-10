@@ -30,6 +30,9 @@ class FedEx extends AbstractCarrier
     // FedEx tracks at most 30 numbers in each request
     public const TRACKING_NUMBERS_PER_REQUEST = 30;
 
+    // FedEx's limit for a commodity description
+    public const COMMODITY_DESCRIPTION_LENGTH = 450;
+
 
     // Static Methods
     // =========================================================================
@@ -560,7 +563,7 @@ class FedEx extends AbstractCarrier
             $payload['requestedShipment']['customsClearanceDetail'] = [
                 'commodities' => array_map(function(Package $package) use ($shipment) {
                     return [
-                        'description' => 'Products',
+                        'description' => $this->getCommodityDescription($package),
                         'quantity' => 1,
                         'quantityUnits' => 'PCS',
                         'weight' => [
@@ -656,9 +659,9 @@ class FedEx extends AbstractCarrier
                 'dutiesPayment' => [
                     'paymentType' => 'SENDER',
                 ],
-                'commodities' => array_map(function($package) use ($shipment) {
+                'commodities' => array_map(function(Package $package) use ($shipment) {
                     return [
-                        'description' => 'Products',
+                        'description' => $this->getCommodityDescription($package),
                         'countryOfManufacture' => 'US',
                         'quantity' => 1,
                         'quantityUnits' => 'PCS',
@@ -764,6 +767,18 @@ class FedEx extends AbstractCarrier
         }
 
         return round($totalWeight, 1);
+    }
+
+    protected function getCommodityDescription(Package $package): string
+    {
+        // FedEx rejects vague descriptions like "Products", so prefer what the package says it holds
+        $description = trim($package->getDescription()) ?: trim($package->getContent());
+
+        if ($description === '') {
+            return 'Products';
+        }
+
+        return mb_substr($description, 0, self::COMMODITY_DESCRIPTION_LENGTH);
     }
 
     protected function getPackages(Shipment $shipment): array

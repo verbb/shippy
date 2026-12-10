@@ -63,6 +63,11 @@ A shipment with several packages is created as one FedEx shipment, and returns o
 
 FedEx can process shipments of more than 40 packages in the background. Shippy doesn't wait for these, so it asks FedEx to process every shipment straight away. If you pass `'processingOptionType' => 'ALLOW_ASYNCHRONOUS'` in the label options and FedEx processes the shipment in the background, the response has no labels and an error with FedEx's job ID.
 
+### International Shipments
+FedEx needs a description of the goods for shipments that cross a border. Each package is sent as one item, with the package's `description`, or its `content` when it has no description, trimmed to FedEx's 450-character limit. A package with neither is described as "Products", which FedEx rejects as too vague when creating a label, so give each package a specific description, such as "Cotton T-shirts".
+
+Shippy doesn't send customs documents with FedEx labels yet. FedEx still creates the label, but expects a commercial invoice (or a pro forma invoice) to travel with the shipment, so print your own and attach it to the package.
+
 ## Label Formats
 FedEx creates labels as PDFs by default. You can request another output type with the carrier-independent label options. Shippy selects a 4 × 6 stock type for thermal formats automatically.
 
