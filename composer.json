@@ -54,6 +54,10 @@
         }
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "live": [
+            "Composer\\Config::disableProcessTimeout",
+            "php tests/Live/run.php"
+        ]
     }
 }
