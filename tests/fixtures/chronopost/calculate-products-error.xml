@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns2:calculateProductsResponse xmlns:ns2="http://cxf.quickcost.soap.chronopost.fr/"><return><errorCode>3</errorCode><errorMessage>Identifiant ou mot de passe incorrect</errorMessage></return></ns2:calculateProductsResponse></soap:Body></soap:Envelope>

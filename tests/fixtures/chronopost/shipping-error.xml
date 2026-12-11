@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="UTF-8"?><soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><ns1:shippingMultiParcelV5Response xmlns:ns1="http://cxf.shipping.soap.chronopost.fr/"><return><errorCode>33</errorCode><errorMessage>Code postal destinataire invalide</errorMessage></return></ns1:shippingMultiParcelV5Response></soap:Body></soap:Envelope>
