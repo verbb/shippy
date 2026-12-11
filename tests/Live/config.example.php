@@ -49,6 +49,37 @@ return static fn(callable $env) => [
         ],
     ],
 
+    'DPDGermany' => [
+        // DPD Cloud Service stage, with credentials from a DPD developer sign-up. Rates need a price table
+        'sandbox' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'partnerName' => $env('DPD_GERMANY_SANDBOX_PARTNER_NAME'),
+                'partnerToken' => $env('DPD_GERMANY_SANDBOX_PARTNER_TOKEN'),
+                'cloudUserId' => $env('DPD_GERMANY_SANDBOX_CLOUD_USER_ID'),
+                'userToken' => $env('DPD_GERMANY_SANDBOX_USER_TOKEN'),
+            ],
+            'trackingNumbers' => array_filter([$env('DPD_GERMANY_SANDBOX_TRACKING_NUMBER')]),
+            'labels' => ['serviceCode' => 'Classic'],
+        ],
+    ],
+
+    'PostNord' => [
+        // Developer Portal sandbox. Tracking and service points need only the key
+        'sandbox' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'apiKey' => $env('POSTNORD_SANDBOX_API_KEY'),
+                'customerNumber' => $env('POSTNORD_SANDBOX_CUSTOMER_NUMBER') ?? '1111111111',
+                'applicationId' => $env('POSTNORD_SANDBOX_APPLICATION_ID') ?? '1438',
+                'priceTable' => ['rows' => [['service' => '19', 'countries' => 'domestic', 'maxWeight' => 20, 'price' => 79]]],
+            ],
+            'required' => ['apiKey'],
+            'trackingNumbers' => array_filter([$env('POSTNORD_SANDBOX_TRACKING_NUMBER')]),
+            'labels' => ['serviceCode' => '19'],
+        ],
+    ],
+
     // Static carriers need no credentials
     'RoyalMail' => [
         'online' => ['settings' => ['ratesType' => 'online']],

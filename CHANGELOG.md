@@ -7,9 +7,18 @@
 - Add pickup point lookups. `getPickupPoints()` returns the pickup points near an address for carriers that support them, `canFetchPickupPoints()` and `isPickupPointService()` say which carriers and services use them, and the `pickupPoint` label option sends the chosen point with the label.
 - Add the `beforeFetchPickupPoints` and `afterFetchPickupPoints` events.
 - Add `fetchPickupPoints()`, `getPickupPointOption()` and `getPriceTableRateResponse()` for carriers, including custom carriers.
+- Add the DPD Germany carrier, with labels, tracking and parcel shop lookups through the DPD Cloud Service. Rates come from your own price table, as DPD Germany has no public prices.
+- Add the PostNord carrier, with tracking, PDF and ZPL labels, and service point lookups for MyPack Collect. Rates come from your own price table, as PostNord has no public prices.
+- Add StarTrack to Australia Post, with the `isStarTrack` and `starTrackPackagingType` settings and the StarTrack Road Express (`EXP`), Premium (`PRM`) and Fixed Price Premium (`FPP`) service codes.
+- Add the `layoutTypes` label option to Australia Post, which sets the label layout for each print group.
 
 ### Changed
 - Royal Mail, PostNL and Colissimo quote rates from a carrier’s price table in place of their built-in prices when one is set.
+- Australia Post labels now send print settings for every label group, including International, Commercial, StarTrack, StarTrack Courier and On Demand.
+
+### Fixed
+- Fix Australia Post ZPL labels failing with the default layout.
+- Fix Australia Post labels failing when the layout wasn’t valid for one of the print groups.
 
 ## 1.5.0 - 2026-12-10
 

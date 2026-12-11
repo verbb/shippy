@@ -38,6 +38,8 @@ return [
         'nl-amsterdam' => $contact('0200000000') + ['street1' => 'Dam 1', 'city' => 'Amsterdam', 'postalCode' => '1012 JS', 'countryCode' => 'NL'],
         'nl-rotterdam' => $contact('0100000000') + ['street1' => 'Coolsingel 40', 'city' => 'Rotterdam', 'postalCode' => '3011 AD', 'countryCode' => 'NL'],
         'no-oslo' => $contact('22000000') + ['street1' => 'Karl Johans gate 22', 'city' => 'Oslo', 'postalCode' => '0026', 'countryCode' => 'NO'],
+        'se-stockholm' => $contact('0812345678') + ['street1' => 'Hantverkargatan 1', 'city' => 'Stockholm', 'postalCode' => '11221', 'countryCode' => 'SE'],
+        'dk-copenhagen' => $contact('33000000') + ['street1' => 'Rådhuspladsen 1', 'city' => 'København V', 'postalCode' => '1550', 'countryCode' => 'DK'],
         'no-bergen' => $contact('55000000') + ['street1' => 'Rådhusgaten 10', 'city' => 'Bergen', 'postalCode' => '5014', 'countryCode' => 'NO'],
         'ch-zurich' => $contact('0440000000') + ['street1' => 'Stadthausquai 17', 'city' => 'Zürich', 'postalCode' => '8001', 'countryCode' => 'CH'],
         'ie-dublin' => $contact('0100000000') + ['street1' => 'Dame Street', 'city' => 'Dublin', 'postalCode' => 'D02 X285', 'countryCode' => 'IE'],
@@ -57,12 +59,14 @@ return [
         'Colissimo' => 'fr-paris',
         'CouriersPlease' => 'au-melbourne',
         'DHLExpress' => 'au-melbourne',
+        'DPDGermany' => 'de-berlin',
         'Fastway' => 'au-melbourne',
         'FedEx' => 'us-new-york',
         'FedExFreight' => 'us-new-york',
         'Interparcel' => 'au-melbourne',
         'NewZealandPost' => 'nz-auckland',
         'PostNL' => 'nl-amsterdam',
+        'PostNord' => 'se-stockholm',
         'RoyalMail' => 'gb-london',
         'Sendle' => 'au-melbourne',
         'TNTAustralia' => 'au-melbourne',
@@ -72,7 +76,7 @@ return [
     ],
 
     'currencies' => [
-        'AU' => 'AUD', 'NZ' => 'NZD', 'US' => 'USD', 'CA' => 'CAD', 'GB' => 'GBP', 'NL' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'NO' => 'NOK',
+        'AU' => 'AUD', 'NZ' => 'NZD', 'US' => 'USD', 'CA' => 'CAD', 'GB' => 'GBP', 'NL' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'NO' => 'NOK', 'SE' => 'SEK', 'DK' => 'DKK', 'FI' => 'EUR',
     ],
 
     'packages' => [

@@ -92,18 +92,22 @@ Shippy supports the following carriers and features.
 | Canada Post         | ☑️ | ☑️ | ☑️ |
 | Colissimo           | ☑️ |    |    |
 | DHL Express         | ☑️ | ☑️ | ☑️ |
+| DPD Germany         | ☑️ | ☑️ | ☑️ |
 | Fastway             | ☑️ | ☑️ |    |
 | FedEx               | ☑️ | ☑️ | ☑️ |
 | FedEx Freight       | ☑️ | ☑️ | ☑️ |
 | Interparcel         | ☑️ | ☑️ |    |
 | New Zealand Post    | ☑️ | ☑️ | ☑️ |
 | PostNL              | ☑️ |    |    |
+| PostNord            | ☑️ | ☑️ | ☑️ |
 | Royal Mail          | ☑️ | ☑️ | ☑️ |
 | Sendle              | ☑️ | ☑️ | ☑️ |
 | TNT Australia       | ☑️ |    |    |
 | UPS                 | ☑️ | ☑️ | ☑️ |
 | UPS Freight         | ☑️ | ☑️ | ☑️ |
 | USPS                | ☑️ | ☑️ | ☑️ |
+
+DPD Germany and PostNord have no public prices, so their rates come from a price table you provide.
 
 ### New Carriers
 We'd love to grow the package to support as many carriers as we can. You can either:

@@ -15,10 +15,14 @@ return [
     'CouriersPlease' => ['https://api-test.couriersplease.com.au/'],
     // MyDHL API test environment. Shipment Tracking - Unified has no sandbox
     'DHLExpress' => ['https://express.api.dhl.com/mydhlapi/test/'],
+    // DPD Cloud Service stage
+    'DPDGermany' => ['https://cloud-stage.dpd.com/api/v1/'],
     'FedEx' => ['https://apis-sandbox.fedex.com/'],
     'FedExFreight' => ['https://apis-sandbox.fedex.com/'],
     // UAT, with tokens from New Zealand Post's single OAuth server
     'NewZealandPost' => ['https://api.uat.nzpost.co.nz/', 'https://oauth.nzpost.co.nz/as/token.oauth2'],
+    // Developer Portal sandbox
+    'PostNord' => ['https://atapi2.postnord.com/'],
     'TNTAustralia' => ['https://uat.tntexpress.com.au/'],
     // Static rate tables, which make no requests. Royal Mail's tracking and Click & Drop APIs have no sandbox
     'Colissimo' => [],
