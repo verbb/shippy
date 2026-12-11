@@ -1,0 +1,44 @@
+{
+    "sender": {
+        "countryCode": "PL",
+        "settlementId": null,
+        "divisionId": null
+    },
+    "recipient": {
+        "countryCode": "PL",
+        "settlementId": null,
+        "divisionId": null
+    },
+    "services": [
+        {
+            "shipmentId": null,
+            "shipmentParcelRowNumber": 1,
+            "serviceId": "5637146077",
+            "serviceType": "DeliveryToAddress",
+            "serviceName": "Delivery to address",
+            "serviceCode": "DeliveryToAddress",
+            "amount": 1,
+            "contractNumber": null,
+            "payerType": "Sender",
+            "paymentStatus": "NeedPay",
+            "divisionId": null,
+            "price": 21.5,
+            "discount": 0,
+            "cost": 21.5,
+            "user": "",
+            "shipmentLockVersion": 1,
+            "additionalParameters": {
+                "cod": null,
+                "date": null,
+                "from": null,
+                "to": null,
+                "string": null,
+                "fullName": null,
+                "phone": null
+            },
+            "createdAt": null,
+            "updatedAt": null,
+            "currencyCode": "PLN"
+        }
+    ]
+}

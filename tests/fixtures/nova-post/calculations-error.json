@@ -1,0 +1,6 @@
+{
+    "errors": {
+        "recipient.addressParts.postCode": "validation.required",
+        "parcels.0.actualWeight": "validation.max.numeric"
+    }
+}

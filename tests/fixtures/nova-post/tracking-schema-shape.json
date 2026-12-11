@@ -1,0 +1,132 @@
+{
+    "currentStatus": [
+        {
+            "number": "SHPL2326420334",
+            "createdDate": "2025-07-01T09:18:44.000000Z",
+            "scheduledDate": "2025-07-01T15:00:00.000000Z",
+            "scheduledDateOriginal": null,
+            "adjustedDate": null,
+            "closingDate": "2025-07-01T09:20:04.000000Z",
+            "statusCode": 9,
+            "status": "Delivered 01.07",
+            "statusDate": "2025-07-01T09:20:11.299982Z",
+            "deliveryType": "Division",
+            "deliveryCountry": "DE"
+        },
+        {
+            "number": "SHPL1234567890",
+            "createdDate": "2025-07-02T08:00:00.000000Z",
+            "scheduledDate": "2025-07-04T15:00:00.000000Z",
+            "scheduledDateOriginal": null,
+            "adjustedDate": null,
+            "closingDate": null,
+            "statusCode": "8",
+            "status": "Arrived at the parcel locker",
+            "statusDate": "2025-07-03T10:00:00.000000Z",
+            "deliveryType": "Postomat",
+            "deliveryCountry": "PL"
+        }
+    ],
+    "detailsTracking": [
+        {
+            "number": "SHPL2326420334",
+            "date": "2025-07-01T09:18:46.000000Z",
+            "event": "ArrivalSenderDoors",
+            "eventStatus": "passed",
+            "countryCode": "NL",
+            "code": "5",
+            "divisionName": "",
+            "settlementName": "",
+            "eventName": "The courier picked up the parcel"
+        },
+        {
+            "number": "SHPL2326420334",
+            "date": "2025-07-01T09:18:50.000000Z",
+            "event": "Arrival",
+            "eventStatus": "passed",
+            "countryCode": "NL",
+            "code": "5",
+            "divisionName": null,
+            "settlementName": "Amsterdam",
+            "eventName": "Arrived at branch 2"
+        },
+        {
+            "number": "103-00160415",
+            "date": "2025-07-01T09:19:37.000000Z",
+            "event": "OrderRedirecting",
+            "eventStatus": "passed",
+            "code": "104",
+            "divisionName": "",
+            "settlementName": "",
+            "eventName": "Delivery location has been changed",
+            "countryCode": null
+        },
+        {
+            "number": "SHPL2326420334",
+            "date": "2025-07-01T09:20:04.000000Z",
+            "event": "ReceivedWarehouse",
+            "eventStatus": "now",
+            "code": "9",
+            "divisionName": "branch 5",
+            "settlementName": "Amsterdam",
+            "eventName": "Delivered at branch 5",
+            "countryCode": "NL"
+        },
+        {
+            "number": "SHPL1234567890",
+            "date": "2025-07-02T08:05:00.000000Z",
+            "event": "CreateID",
+            "eventStatus": "passed",
+            "countryCode": "PL",
+            "code": "1",
+            "divisionName": "",
+            "settlementName": "Warszawa",
+            "eventName": "Shipment created"
+        },
+        {
+            "number": "SHPL1234567890",
+            "date": "2025-07-03T10:00:00.000000Z",
+            "event": "ArrivalRecipientPostomat",
+            "eventStatus": "now",
+            "countryCode": "PL",
+            "code": "8",
+            "divisionName": "Paczkomat 2",
+            "settlementName": "Wrocław",
+            "eventName": "Arrived at the parcel locker"
+        },
+        {
+            "number": "SHPL1234567890",
+            "date": null,
+            "event": "ReceivedWarehouse",
+            "eventStatus": "future",
+            "countryCode": "PL",
+            "code": "9",
+            "divisionName": "",
+            "settlementName": "",
+            "eventName": "Received"
+        }
+    ],
+    "parcels": [
+        {
+            "number": "SHPL2326420334",
+            "rowNumber": null,
+            "untied": false,
+            "cargoCategoryGroup": "parcel",
+            "cargoCategoryId": "",
+            "categoryCargoName": "Parcel",
+            "parcelDescription": null,
+            "insuranceCost": 25,
+            "insuranceCostCurrencyCode": "EUR",
+            "length": 25,
+            "width": 15,
+            "height": 18,
+            "actualWeight": 5,
+            "volumetricWeight": 1.69,
+            "lengthCheck": null,
+            "widthCheck": null,
+            "heightCheck": null,
+            "actualWeightCheck": null,
+            "volumetricWeightCheck": null
+        }
+    ]
+}

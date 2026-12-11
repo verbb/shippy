@@ -1,0 +1,142 @@
+{
+    "items": [
+        {
+            "currentStatus": {
+                "number": "SHPL2326420334",
+                "createdDate": "2025-07-01T09:18:44.000000Z",
+                "scheduledDate": "2025-07-01T15:00:00.000000Z",
+                "scheduledDateOriginal": null,
+                "adjustedDate": null,
+                "closingDate": "2025-07-01T09:20:04.000000Z",
+                "statusCode": 9,
+                "status": "Delivered 01.07",
+                "statusDate": "2025-07-01T09:20:11.299982Z",
+                "deliveryType": "Division",
+                "deliveryCountry": "DE"
+            },
+            "detailsTracking": [
+                {
+                    "number": "SHPL2326420334",
+                    "date": "2025-07-01T09:18:46.000000Z",
+                    "event": "ArrivalSenderDoors",
+                    "eventStatus": "passed",
+                    "countryCode": "NL",
+                    "code": "5",
+                    "divisionName": "",
+                    "settlementName": "",
+                    "eventName": "The courier picked up the parcel"
+                },
+                {
+                    "number": "SHPL2326420334",
+                    "date": "2025-07-01T09:18:50.000000Z",
+                    "event": "Arrival",
+                    "eventStatus": "passed",
+                    "countryCode": "NL",
+                    "code": "5",
+                    "divisionName": null,
+                    "settlementName": "Amsterdam",
+                    "eventName": "Arrived at branch 2"
+                },
+                {
+                    "number": "103-00160415",
+                    "date": "2025-07-01T09:19:37.000000Z",
+                    "event": "OrderRedirecting",
+                    "eventStatus": "passed",
+                    "code": "104",
+                    "divisionName": "",
+                    "settlementName": "",
+                    "eventName": "Delivery location has been changed",
+                    "countryCode": null
+                },
+                {
+                    "number": "SHPL2326420334",
+                    "date": "2025-07-01T09:20:04.000000Z",
+                    "event": "ReceivedWarehouse",
+                    "eventStatus": "now",
+                    "code": "9",
+                    "divisionName": "branch 5",
+                    "settlementName": "Amsterdam",
+                    "eventName": "Delivered at branch 5",
+                    "countryCode": "NL"
+                }
+            ],
+            "historyOnlineTracking": [
+                {
+                    "number": "SHPL2326420334",
+                    "date": "2025-07-01T09:18:46.000000Z",
+                    "event": "ArrivalSenderDoors",
+                    "eventStatus": "passed",
+                    "countryCode": "NL",
+                    "code": "5",
+                    "divisionName": "",
+                    "settlementName": "",
+                    "eventName": "The courier picked up the parcel"
+                },
+                {
+                    "number": "103-00160415",
+                    "date": "2025-07-01T09:19:37.000000Z",
+                    "event": "OrderRedirecting",
+                    "eventStatus": "passed",
+                    "code": "104",
+                    "divisionName": "",
+                    "settlementName": "",
+                    "eventName": "Delivery location has been changed",
+                    "countryCode": null
+                },
+                {
+                    "number": "51499647910100",
+                    "date": "2025-07-01T09:20:04.000000Z",
+                    "event": "ReceivedWarehouse",
+                    "eventStatus": "now",
+                    "code": "9",
+                    "divisionName": "branch 5",
+                    "settlementName": "Amsterdam",
+                    "eventName": "Delivered at branch 5",
+                    "countryCode": "NL"
+                }
+            ],
+            "parcels": [
+                {
+                    "number": "SHPL2326420334",
+                    "rowNumber": null,
+                    "untied": false,
+                    "cargoCategoryGroup": "parcel",
+                    "cargoCategoryId": "",
+                    "categoryCargoName": "Parcel",
+                    "parcelDescription": null,
+                    "insuranceCost": 25,
+                    "insuranceCostCurrencyCode": "EUR",
+                    "length": 25,
+                    "width": 15,
+                    "height": 18,
+                    "actualWeight": 5,
+                    "volumetricWeight": 1.69,
+                    "lengthCheck": null,
+                    "widthCheck": null,
+                    "heightCheck": null,
+                    "actualWeightCheck": null,
+                    "volumetricWeightCheck": null
+                }
+            ],
+            "alternativeNumbers": [],
+            "alternativeNumbersGW": [],
+            "deliveryInfo": null,
+            "undeliveryReasons": [
+                {
+                    "reasonName": "Delivery date rescheduling has been agreed with the client",
+                    "reasonDate": "2025-07-01T09:35:46.000000Z",
+                    "reasonId": "66a936c6-f223-11dd-a18e-001d92f78697",
+                    "subtypeOfReasonId": "c30ec884-d9ff-11ed-a361-48df37b92096",
+                    "subtypeOfReasonName": "Recipient does not respond / Sender rescheduled the date to"
+                }
+            ],
+            "createdOnTheBasis": [
+                {
+                    "number": "51499647910100",
+                    "type": "Redirecting",
+                    "createdAt": "2025-07-01T09:19:49.000000Z"
+                }
+            ]
+        }
+    ]
+}

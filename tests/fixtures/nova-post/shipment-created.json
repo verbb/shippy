@@ -1,0 +1,11 @@
+{
+    "id": 113677,
+    "number": "SHPL4009860665",
+    "scheduledDeliveryDate": "2023-04-14T09:00:00.000000Z",
+    "status": "ReadyToShip",
+    "cost": 31,
+    "parcelsAmount": 1,
+    "createdAt": "2023-04-11T10:42:05.543380Z",
+    "updatedAt": "2023-04-11T10:42:05.543380Z",
+    "deletedAt": null
+}

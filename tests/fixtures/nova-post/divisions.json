@@ -1,0 +1,234 @@
+{
+    "current_page": 1,
+    "last_page": 1,
+    "per_page": 10,
+    "total": 2,
+    "from": null,
+    "to": null,
+    "items": [
+        {
+            "id": 2,
+            "name": "WROCŁAW Paczkomat 2",
+            "shortName": "WROCŁAW Paczkomat 2",
+            "externalId": "cf909742-1bee-4c97-8d0e-16de519c3220",
+            "source": "NPAX",
+            "countryCode": "PL",
+            "settlement": {
+                "id": 26061,
+                "name": "Wroclaw",
+                "region": {
+                    "id": 344,
+                    "name": "Wrocław County",
+                    "parent": {
+                        "id": 2,
+                        "name": "Lower Silesian voivodeship"
+                    }
+                }
+            },
+            "address": "50-231, Polska, Województwo dolnośląskie, Wrocław County, Wrocław, Trzebnicka, 50/1A",
+            "number": "50/2",
+            "status": "Working",
+            "customerServiceAvailable": true,
+            "divisionCategory": "Postomat",
+            "publicPhones": [],
+            "internalPhones": [],
+            "responsiblePerson": null,
+            "partner": null,
+            "ownerDivision": null,
+            "latitude": 51.11,
+            "longitude": 17.03,
+            "distance": null,
+            "maxWeightPlaceSender": 200000,
+            "maxLengthPlaceSender": 3000,
+            "maxWidthPlaceSender": 1700,
+            "maxHeightPlaceSender": 1700,
+            "maxWeightPlaceRecipient": 25000,
+            "maxLengthPlaceRecipient": 640,
+            "maxWidthPlaceRecipient": 380,
+            "maxHeightPlaceRecipient": 410,
+            "prohibitedSending": false,
+            "prohibitedIssuance": false,
+            "maxCostPlace": 999999,
+            "maxDeclaredCostPlace": 999999,
+            "workSchedule": [
+                {
+                    "day": "monday",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "tuesday",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "wednesday",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "thursday",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "friday",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "saturday",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "sunday",
+                    "from": "00:00",
+                    "to": "23:59",
+                    "breakFrom": null,
+                    "breakTo": null
+                }
+            ],
+            "settings": [],
+            "logisticsCode": "Code.1",
+            "attributes": {
+                "printFormDeliveryRegion": "Balty"
+            },
+            "createdAt": "2022-09-29T12:40:39.000000Z",
+            "updatedAt": "2023-10-16T10:06:35.042931Z",
+            "deletedAt": null,
+            "fullAddress": {
+                "country": "Poland",
+                "settlement": "Wrocław",
+                "street": "Rynek",
+                "building": "1",
+                "note": "",
+                "zipcode": "50-106"
+            }
+        },
+        {
+            "id": 1,
+            "name": "WROCŁAW 1",
+            "shortName": "WROCŁAW 1",
+            "externalId": "cf909742-1bee-4c97-8d0e-16de519c3220",
+            "source": "NPAX",
+            "countryCode": "PL",
+            "settlement": {
+                "id": 26061,
+                "name": "Wroclaw",
+                "region": {
+                    "id": 344,
+                    "name": "Wrocław County",
+                    "parent": {
+                        "id": 2,
+                        "name": "Lower Silesian voivodeship"
+                    }
+                }
+            },
+            "address": "50-231, Polska, Województwo dolnośląskie, Wrocław County, Wrocław, Trzebnicka, 50/1A",
+            "number": "50/1",
+            "status": "Working",
+            "customerServiceAvailable": true,
+            "divisionCategory": "PostBranch",
+            "publicPhones": [],
+            "internalPhones": [],
+            "responsiblePerson": null,
+            "partner": null,
+            "ownerDivision": null,
+            "latitude": 51.1271131131,
+            "longitude": 17.0360840848,
+            "distance": null,
+            "maxWeightPlaceSender": 200000,
+            "maxLengthPlaceSender": 3000,
+            "maxWidthPlaceSender": 1700,
+            "maxHeightPlaceSender": 1700,
+            "maxWeightPlaceRecipient": 200000,
+            "maxLengthPlaceRecipient": 3000,
+            "maxWidthPlaceRecipient": 1700,
+            "maxHeightPlaceRecipient": 1700,
+            "prohibitedSending": false,
+            "prohibitedIssuance": false,
+            "maxCostPlace": 999999,
+            "maxDeclaredCostPlace": 999999,
+            "workSchedule": [
+                {
+                    "day": "sunday",
+                    "from": "09:00",
+                    "to": "18:00",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "monday",
+                    "from": "08:00",
+                    "to": "20:00",
+                    "breakFrom": "13:00",
+                    "breakTo": "13:30"
+                },
+                {
+                    "day": "tuesday",
+                    "from": "08:00",
+                    "to": "20:00",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "wednesday",
+                    "from": "08:00",
+                    "to": "20:00",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "thursday",
+                    "from": "08:00",
+                    "to": "20:00",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "friday",
+                    "from": "08:00",
+                    "to": "20:00",
+                    "breakFrom": null,
+                    "breakTo": null
+                },
+                {
+                    "day": "saturday",
+                    "from": "09:00",
+                    "to": "18:00",
+                    "breakFrom": null,
+                    "breakTo": null
+                }
+            ],
+            "settings": [],
+            "logisticsCode": "Code.1",
+            "attributes": {
+                "printFormDeliveryRegion": "Balty"
+            },
+            "createdAt": "2022-09-29T12:40:39.000000Z",
+            "updatedAt": "2023-10-16T10:06:35.042931Z",
+            "deletedAt": null,
+            "fullAddress": {
+                "country": "Poland",
+                "settlement": "Wrocław",
+                "street": "Trzebnicka",
+                "building": "50/1A",
+                "note": "",
+                "zipcode": "50-231"
+            }
+        }
+    ]
+}

@@ -1,0 +1,6 @@
+{
+    "errors": {
+        "recipient.phone": "validation.required",
+        "recipient.divisionId": "validation.exists"
+    }
+}

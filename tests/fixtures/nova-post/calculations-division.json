@@ -1,0 +1,73 @@
+{
+    "sender": {
+        "countryCode": "PL",
+        "settlementId": null,
+        "divisionId": null
+    },
+    "recipient": {
+        "countryCode": "CZ",
+        "settlementId": 142473,
+        "divisionId": 1834946
+    },
+    "services": [
+        {
+            "shipmentId": null,
+            "shipmentParcelRowNumber": null,
+            "serviceId": "5637144594",
+            "serviceType": "COD",
+            "serviceName": "COD",
+            "serviceCode": "COD",
+            "amount": 1,
+            "contractNumber": null,
+            "payerType": "Recipient",
+            "paymentStatus": "NeedPay",
+            "divisionId": null,
+            "price": 25,
+            "discount": 0,
+            "cost": 25,
+            "user": "",
+            "shipmentLockVersion": 1,
+            "additionalParameters": {
+                "cod": null,
+                "date": null,
+                "from": null,
+                "to": null,
+                "string": null,
+                "fullName": null,
+                "phone": null
+            },
+            "currencyCode": "PLN",
+            "createdAt": null,
+            "updatedAt": null
+        },
+        {
+            "shipmentId": null,
+            "shipmentParcelRowNumber": 1,
+            "serviceId": "5637146076",
+            "serviceType": "COD",
+            "serviceName": "COD",
+            "serviceCode": "COD",
+            "amount": 1,
+            "contractNumber": null,
+            "payerType": "Recipient",
+            "paymentStatus": "NeedPay",
+            "divisionId": null,
+            "price": 109.38,
+            "discount": 0,
+            "cost": 109.38,
+            "user": "",
+            "shipmentLockVersion": 1,
+            "additionalParameters": {
+                "cod": null,
+                "date": null,
+                "from": null,
+                "to": null,
+                "string": null,
+                "fullName": null,
+                "phone": null
+            },
+            "createdAt": null,
+            "updatedAt": null
+        }
+    ]
+}
