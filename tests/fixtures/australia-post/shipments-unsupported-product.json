@@ -1,0 +1,18 @@
+{
+    "errors": [
+        {
+            "code": "42023",
+            "name": "PRODUCT_NOT_SUPPORTED_ERROR",
+            "message": "The product EXP you have entered is not supported.",
+            "field": "shipments[0].items[0].product_id",
+            "context": {
+                "item_index": "0",
+                "field": "product_id",
+                "product_id": "EXP",
+                "shipment_internal_ref": "shipments[0]",
+                "item_internal_ref": "shipments[0].items[0]",
+                "shipment_index": "0"
+            }
+        }
+    ]
+}

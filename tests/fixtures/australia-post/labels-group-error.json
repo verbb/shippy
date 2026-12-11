@@ -1,0 +1,10 @@
+{
+    "errors": [
+        {
+            "code": "400",
+            "name": "Bad Request",
+            "message": "Invalid print preference group. Check validity of group and format combination.",
+            "field": "printPreferences[0].printPreferenceGroups[2]"
+        }
+    ]
+}

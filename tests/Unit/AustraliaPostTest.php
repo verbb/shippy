@@ -672,6 +672,189 @@ class AustraliaPostTest extends TestCase
         $this->assertSame(Failure::CATEGORY_CONFIGURATION, $response->getFailures()[0]->getCategory());
     }
 
+    public function testLabelsPrintEveryGroup(): void
+    {
+        $groups = $this->labelGroups();
+
+        $this->assertSame(['Parcel Post', 'Express Post', 'International', 'Commercial', 'StarTrack', 'Startrack Courier', 'On Demand'], array_column($groups, 'group'));
+        $this->assertSame(['A4-1pp'], array_values(array_unique(array_column($groups, 'layout'))));
+        $this->assertSame(['group' => 'Parcel Post', 'layout' => 'A4-1pp', 'branded' => true, 'left_offset' => 0, 'top_offset' => 0], $groups[0]);
+    }
+
+    /**
+     * @dataProvider groupLayoutProvider
+     */
+    public function testLayoutsAreValidForEachGroup(array $options, array $expected): void
+    {
+        $groups = $this->labelGroups($options);
+
+        $this->assertSame($expected, array_column($groups, 'layout', 'group'));
+    }
+
+    public static function groupLayoutProvider(): array
+    {
+        return [
+            'Australia Post layout' => [['layoutType' => 'A4-3pp'], [
+                'Parcel Post' => 'A4-3pp',
+                'Express Post' => 'A4-3pp',
+                'International' => 'A4-1pp',
+                'Commercial' => 'A4-1pp',
+                'StarTrack' => 'A4-1pp',
+                'Startrack Courier' => 'A4-1pp',
+                'On Demand' => 'A4-1pp',
+            ]],
+            'StarTrack layout' => [['layoutType' => 'A4-2pp landscape'], [
+                'Parcel Post' => 'A4-1pp',
+                'Express Post' => 'A4-1pp',
+                'International' => 'A4-1pp',
+                'Commercial' => 'A4-1pp',
+                'StarTrack' => 'A4-2pp landscape',
+                'Startrack Courier' => 'A4-1pp',
+                'On Demand' => 'A4-1pp',
+            ]],
+            'A6 layout' => [['layoutType' => 'a6-1pp'], [
+                'Parcel Post' => 'a6-1pp',
+                'Express Post' => 'a6-1pp',
+                'International' => 'THERMAL-LABEL-A6-1PP',
+                'Commercial' => 'a6-1pp',
+                'StarTrack' => 'a6-1pp',
+                'Startrack Courier' => 'a6-1pp',
+                'On Demand' => 'a6-1pp',
+            ]],
+            'Layout per group' => [['layoutType' => 'A4-4pp', 'layoutTypes' => ['Express Post' => 'A4-3pp', 'StarTrack' => 'A4-2pp']], [
+                'Parcel Post' => 'A4-4pp',
+                'Express Post' => 'A4-3pp',
+                'International' => 'A4-4pp',
+                'Commercial' => 'A4-4pp',
+                'StarTrack' => 'A4-2pp',
+                'Startrack Courier' => 'A4-4pp',
+                'On Demand' => 'A4-4pp',
+            ]],
+            'ZPL' => [['format' => 'ZPL'], [
+                'Parcel Post' => 'THERMAL-LABEL-A6-1PP',
+                'Express Post' => 'THERMAL-LABEL-A6-1PP',
+                'International' => 'THERMAL-LABEL-A6-1PP',
+                'Commercial' => 'THERMAL-LABEL-A6-1PP',
+                'StarTrack' => 'A6-1pp',
+            ]],
+        ];
+    }
+
+    public function testRecordedLabelGroupErrorIsReported(): void
+    {
+        $this->queueShipments();
+        $this->transport->queueFixture('australia-post/labels-group-error.json', 400);
+
+        $response = $this->carrier->getLabels($this->shipment(), $this->rate());
+
+        $this->assertSame([], $response->getLabels());
+        $this->assertSame('400: Invalid print preference group. Check validity of group and format combination.', $response->getErrors()[0]);
+        $this->assertSame(Failure::OPERATION_LABELS, $response->getFailures()[0]->getOperation());
+    }
+
+    public function testStarTrackIsOptIn(): void
+    {
+        $this->assertFalse($this->carrier->isStarTrack());
+
+        $this->queueShipments();
+        $this->transport->queueJson(['labels' => []]);
+        $this->carrier->getLabels($this->shipment(), $this->rate());
+
+        $payload = json_decode((string)$this->transport->requests()[0]->getBody(), true)['shipments'][0];
+        $this->assertArrayNotHasKey('consolidate', $payload);
+        $this->assertArrayNotHasKey('packaging_type', $payload['items'][0]);
+
+        $this->transport->queueJson(['items' => []]);
+        $this->carrier->getRates($this->shipment());
+
+        $this->assertStringEndsWith('shipping/v1/prices/items', $this->transport->lastRequest()->getUri()->getPath());
+    }
+
+    public function testStarTrackLabelsSendPackagingTypesWithoutConsolidating(): void
+    {
+        $this->carrier->setIsStarTrack(true);
+        $this->queueShipments();
+        $this->transport->queueJson(['labels' => []]);
+
+        $shipment = $this->shipment(3);
+        $shipment->getPackages()[0]->setPackageType('sat');
+        $shipment->getPackages()[1]->setPackageType('Medium Box');
+
+        $this->carrier->getLabels($shipment, new Rate(['carrier' => $this->carrier, 'serviceCode' => 'EXP']));
+
+        $payload = json_decode((string)$this->transport->requests()[0]->getBody(), true)['shipments'][0];
+        $this->assertFalse($payload['consolidate']);
+        $this->assertSame(['SAT', 'CTN', 'CTN'], array_column($payload['items'], 'packaging_type'));
+        $this->assertSame('EXP', $payload['items'][0]['product_id']);
+    }
+
+    public function testStarTrackLabelsCanConsolidate(): void
+    {
+        $this->carrier->setIsStarTrack(true);
+        $this->carrier->setStarTrackPackagingType('BAG');
+        $this->queueShipments();
+        $this->transport->queueJson(['labels' => []]);
+
+        $this->carrier->getLabels($this->shipment(), $this->rate(), ['consolidate' => true]);
+
+        $payload = json_decode((string)$this->transport->requests()[0]->getBody(), true)['shipments'][0];
+        $this->assertTrue($payload['consolidate']);
+        $this->assertSame('BAG', $payload['items'][0]['packaging_type']);
+    }
+
+    public function testStarTrackRatesUseShipmentPrices(): void
+    {
+        $carrier = new AustraliaPost([
+            'apiKey' => 'test-key',
+            'password' => 'test-password',
+            'accountNumber' => '1234567',
+            'isStarTrack' => true,
+            'httpHandler' => $this->transport->handler(),
+        ]);
+
+        $this->transport->queueJson([
+            'shipments' => [
+                ['items' => [['product_id' => 'EXP']], 'shipment_summary' => ['total_cost' => 31.9]],
+                ['items' => [['product_id' => 'PRM']], 'shipment_summary' => ['total_cost' => 44.55]],
+                ['items' => [['product_id' => 'S10']], 'shipment_summary' => ['total_cost' => 12.1]],
+            ],
+        ]);
+
+        $rates = $carrier->getRates($this->shipment(2))->getRates();
+
+        $request = $this->transport->lastRequest();
+        $this->assertStringEndsWith('shipping/v1/prices/shipments', $request->getUri()->getPath());
+        $this->assertSame('1234567', $request->getHeaderLine('Account-Number'));
+
+        $payload = json_decode((string)$request->getBody(), true)['shipments'][0];
+        $this->assertSame(['suburb' => 'Melbourne', 'state' => 'VIC', 'postcode' => '3000'], $payload['from']);
+        $this->assertSame(['CTN', 'CTN'], array_column($payload['items'], 'packaging_type'));
+
+        $this->assertSame([['EXP', 'StarTrack Road Express', '31.9'], ['PRM', 'StarTrack Premium', '44.55'], ['S10', 'S10', '12.1']], array_map(function($rate) {
+            return [$rate->getServiceCode(), $rate->getServiceName(), $rate->getRate()];
+        }, $rates));
+    }
+
+    public function testRecordedUnsupportedStarTrackProductIsReported(): void
+    {
+        $this->transport->queueFixture('australia-post/shipments-unsupported-product.json', 412);
+
+        $response = $this->carrier->getLabels($this->shipment(), new Rate(['carrier' => $this->carrier, 'serviceCode' => 'EXP']));
+
+        $this->assertSame('42023: The product EXP you have entered is not supported.', $response->getErrors()[0]);
+        $this->assertSame('42023', $response->getFailures()[0]->getCode());
+    }
+
+    private function labelGroups(array $options = []): array
+    {
+        $this->queueShipments();
+        $this->transport->queueJson(['labels' => []]);
+
+        $this->carrier->getLabels($this->shipment(), $this->rate(), $options);
+
+        return json_decode((string)$this->transport->requests()[1]->getBody(), true)['preferences'][0]['groups'];
+    }
+
     private function queueShipments(): void
     {
         $this->transport->queueJson([

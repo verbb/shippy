@@ -8,6 +8,7 @@ use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
+use verbb\shippy\models\Package;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Request;
@@ -26,6 +27,31 @@ class AustraliaPost extends AbstractCarrier
     private const FROM_NAME_LENGTH = 40;
     private const TO_NAME_LENGTH = 35;
     private const BUSINESS_NAME_LENGTH = 40;
+
+    // StarTrack calls these unit types. Contracts can allow others
+    private const STAR_TRACK_PACKAGING_TYPES = ['CTN', 'PAL', 'SAT', 'BAG', 'ENV', 'ITM', 'JIF', 'SKI'];
+
+    // Print groups and the layouts Australia Post accepts for each, by label format. A layout that isn't valid for
+    // a group fails the whole label request. Each group's first A6 layout is the one Australia Post documents for it,
+    // and Startrack Courier and On Demand have no ZPL labels.
+    private const LABEL_GROUP_LAYOUTS = [
+        'PDF' => [
+            'Parcel Post' => ['A4-1pp', 'A4-3pp', 'A4-4pp', 'THERMAL-LABEL-A6-1PP', 'A6-1pp'],
+            'Express Post' => ['A4-1pp', 'A4-3pp', 'A4-4pp', 'THERMAL-LABEL-A6-1PP', 'A6-1pp'],
+            'International' => ['A4-1pp', 'A4-4pp', 'THERMAL-LABEL-A6-1PP'],
+            'Commercial' => ['A4-1pp', 'A4-4pp', 'THERMAL-LABEL-A6-1PP', 'A6-1pp'],
+            'StarTrack' => ['A4-1pp', 'A4-2pp', 'A4-4pp', 'A6-1pp', 'A4-1pp landscape', 'A4-2pp landscape', 'THERMAL-LABEL-A6-1PP'],
+            'Startrack Courier' => ['A4-1pp', 'A4-4pp', 'A6-1pp', 'THERMAL-LABEL-A6-1PP'],
+            'On Demand' => ['A4-1pp', 'A4-4pp', 'A6-1pp', 'THERMAL-LABEL-A6-1PP'],
+        ],
+        'ZPL' => [
+            'Parcel Post' => ['THERMAL-LABEL-A6-1PP', 'A6-1pp'],
+            'Express Post' => ['THERMAL-LABEL-A6-1PP', 'A6-1pp'],
+            'International' => ['THERMAL-LABEL-A6-1PP'],
+            'Commercial' => ['THERMAL-LABEL-A6-1PP', 'A6-1pp'],
+            'StarTrack' => ['A6-1pp', 'THERMAL-LABEL-A6-1PP'],
+        ],
+    ];
 
 
     // Static Methods
@@ -87,6 +113,11 @@ class AustraliaPost extends AbstractCarrier
                 'AUS_PARCEL_COURIER' => 'Courier Post',
                 'AUS_PARCEL_COURIER_SATCHEL_MEDIUM' => 'Courier Post Assessed Medium Satchel',
 
+                // Domestic - StarTrack, on a StarTrack Shipping and Tracking contract
+                'EXP' => 'StarTrack Road Express',
+                'PRM' => 'StarTrack Premium',
+                'FPP' => 'StarTrack Fixed Price Premium',
+
                 // Domestic - Letter
                 'AUS_LETTER_REGULAR_SMALL' => 'Letter Regular Small',
                 'AUS_LETTER_REGULAR_MEDIUM' => 'Letter Regular Medium',
@@ -136,6 +167,8 @@ class AustraliaPost extends AbstractCarrier
     protected ?string $password = null;
     protected ?string $accountNumber = null;
     protected bool $useShipmentPrices = false;
+    protected bool $isStarTrack = false;
+    protected string $starTrackPackagingType = 'CTN';
 
     protected array $pickupMethods = [
         'Daily Pickup' => '01',
@@ -209,6 +242,38 @@ class AustraliaPost extends AbstractCarrier
     public function setUseShipmentPrices(bool $useShipmentPrices): AustraliaPost
     {
         $this->useShipmentPrices = $useShipmentPrices;
+
+        return $this;
+    }
+
+    public function isStarTrack(): bool
+    {
+        return $this->isStarTrack;
+    }
+
+    /**
+     * Marks the account number as a StarTrack account, so its contract's StarTrack products can be quoted and
+     * booked. StarTrack rates always use Get Shipment Price, and StarTrack items need a packaging type.
+     */
+    public function setIsStarTrack(bool $isStarTrack): AustraliaPost
+    {
+        $this->isStarTrack = $isStarTrack;
+
+        return $this;
+    }
+
+    public function getStarTrackPackagingType(): string
+    {
+        return $this->starTrackPackagingType;
+    }
+
+    /**
+     * The packaging type (StarTrack's unit type) sent for StarTrack items whose package type isn't one of
+     * StarTrack's own, such as `CTN` for a carton or `SAT` for a satchel.
+     */
+    public function setStarTrackPackagingType(string $starTrackPackagingType): AustraliaPost
+    {
+        $this->starTrackPackagingType = $starTrackPackagingType;
 
         return $this;
     }
@@ -392,24 +457,30 @@ class AustraliaPost extends AbstractCarrier
         $this->validate('apiKey', 'password', 'accountNumber');
         $options = $this->resolveLabelOptions($options);
 
+        $shipmentPayload = [
+            'email_tracking_enabled' => true,
+            'from' => $this->_getLabelAddress($shipment->getFrom(), self::FROM_NAME_LENGTH),
+            'to' => $this->_getLabelAddress($shipment->getTo(), self::TO_NAME_LENGTH),
+            'items' => array_map(function($package) use ($rate) {
+                // Dimensions take one decimal place and weights three
+                return $this->_getStarTrackItem($package, [
+                    'product_id' => $rate->getServiceCode(),
+                    'length' => $package->getLength(1),
+                    'width' => $package->getWidth(1),
+                    'height' => $package->getHeight(1),
+                    'weight' => $package->getWeight(3),
+                ]);
+            }, $shipment->getPackages()),
+        ];
+
+        // StarTrack adds a new shipment to a matching one that hasn't been despatched, unless told not to. Each
+        // label request books its own shipment unless consolidation is asked for.
+        if ($this->isStarTrack) {
+            $shipmentPayload['consolidate'] = (bool)Arr::get($options, 'consolidate', false);
+        }
+
         $payload = [
-            'shipments' => [
-                [
-                    'email_tracking_enabled' => true,
-                    'from' => $this->_getLabelAddress($shipment->getFrom(), self::FROM_NAME_LENGTH),
-                    'to' => $this->_getLabelAddress($shipment->getTo(), self::TO_NAME_LENGTH),
-                    'items' => array_map(function($package) use ($rate) {
-                        // Dimensions take one decimal place and weights three
-                        return [
-                            'product_id' => $rate->getServiceCode(),
-                            'length' => $package->getLength(1),
-                            'width' => $package->getWidth(1),
-                            'height' => $package->getHeight(1),
-                            'weight' => $package->getWeight(3),
-                        ];
-                    }, $shipment->getPackages()),
-                ],
-            ],
+            'shipments' => [$shipmentPayload],
         ];
 
         $request = new Request([
@@ -451,26 +522,13 @@ class AustraliaPost extends AbstractCarrier
         if ($shipmentIds) {
             $labelFormat = (string)Arr::get($options, 'format', 'PDF');
 
-            $types = [
-                'Parcel Post',
-                'Express Post',
-            ];
-
             $payload = [
                 'wait_for_label_url' => true,
                 'preferences' => [
                     [
                         'type' => 'PRINT',
                         'format' => $labelFormat,
-                        'groups' => array_map(function($type) use ($options) {
-                            return [
-                                'group' => $type,
-                                'layout' => Arr::get($options, 'layoutType', 'A4-1pp'),
-                                'branded' => Arr::get($options, 'branded', true),
-                                'left_offset' => Arr::get($options, 'leftOffset', 0),
-                                'top_offset' => Arr::get($options, 'topOffset', 0),
-                            ];
-                        }, $types),
+                        'groups' => $this->_getLabelGroups($labelFormat, $options),
                     ],
                 ],
                 'shipments' => $shipmentIds,
@@ -589,13 +647,13 @@ class AustraliaPost extends AbstractCarrier
 
     /**
      * Australia Post account numbers are 10 digits and StarTrack account numbers are 8. Australia Post numbers are
-     * often written without their leading zeros, which the API doesn't accept.
+     * often written without their leading zeros, which the API doesn't accept. StarTrack numbers are never padded.
      */
     private function _getAccountNumberHeader(): ?string
     {
         $accountNumber = $this->accountNumber !== null ? trim($this->accountNumber) : null;
 
-        if ($accountNumber !== null && ctype_digit($accountNumber) && strlen($accountNumber) < 8) {
+        if (!$this->isStarTrack && $accountNumber !== null && ctype_digit($accountNumber) && strlen($accountNumber) < 8) {
             return str_pad($accountNumber, 10, '0', STR_PAD_LEFT);
         }
 
@@ -617,6 +675,68 @@ class AustraliaPost extends AbstractCarrier
     }
 
     /**
+     * StarTrack items need a packaging type. A package type that's one of StarTrack's own is used, otherwise the
+     * carrier's default.
+     */
+    private function _getStarTrackItem(Package $package, array $item): array
+    {
+        if (!$this->isStarTrack) {
+            return $item;
+        }
+
+        $packageType = strtoupper(trim($package->getPackageType()));
+
+        $item['packaging_type'] = in_array($packageType, self::STAR_TRACK_PACKAGING_TYPES, true) ? $packageType : $this->starTrackPackagingType;
+
+        return $item;
+    }
+
+    /**
+     * Print preferences for every label group the format supports, so labels print for whichever products the
+     * shipment uses. Each group gets the requested layout when it's valid for that group, else the group's own A6
+     * layout for an A6 request, else its first layout. A layout in `layoutTypes` for a group is sent as given.
+     */
+    private function _getLabelGroups(string $format, array $options): array
+    {
+        $groupLayouts = self::LABEL_GROUP_LAYOUTS[strtoupper($format)] ?? self::LABEL_GROUP_LAYOUTS['PDF'];
+        $layout = (string)Arr::get($options, 'layoutType', 'A4-1pp');
+        $layouts = Arr::get($options, 'layoutTypes', []);
+        $layouts = is_array($layouts) ? $layouts : [];
+        $groups = [];
+
+        foreach ($groupLayouts as $group => $validLayouts) {
+            $groups[] = [
+                'group' => $group,
+                'layout' => isset($layouts[$group]) ? (string)$layouts[$group] : $this->_getGroupLayout($layout, $validLayouts),
+                'branded' => Arr::get($options, 'branded', true),
+                'left_offset' => Arr::get($options, 'leftOffset', 0),
+                'top_offset' => Arr::get($options, 'topOffset', 0),
+            ];
+        }
+
+        return $groups;
+    }
+
+    private function _getGroupLayout(string $layout, array $validLayouts): string
+    {
+        foreach ($validLayouts as $validLayout) {
+            if (strcasecmp($layout, $validLayout) === 0) {
+                return $layout;
+            }
+        }
+
+        if (stripos($layout, 'A6') !== false) {
+            foreach ($validLayouts as $validLayout) {
+                if (stripos($validLayout, 'A6') !== false) {
+                    return $validLayout;
+                }
+            }
+        }
+
+        return $validLayouts[0];
+    }
+
+    /**
      * Rates from the Shipping and Tracking API, for an account's contract products.
      */
     private function _getShippingRates(Shipment $shipment): array
@@ -627,16 +747,19 @@ class AustraliaPost extends AbstractCarrier
         }
 
         $items = array_map(function($package) {
-            return [
+            return $this->_getStarTrackItem($package, [
                 'length' => $package->getLength(1),
                 'width' => $package->getWidth(1),
                 'height' => $package->getHeight(1),
                 // Weights take up to three decimal places, so a weight just over a price band isn't priced in the band below it
                 'weight' => $package->getWeight(3),
-            ];
+            ]);
         }, $shipment->getPackages());
 
-        if ($this->useShipmentPrices) {
+        // StarTrack prices whole shipments only, so Australia Post quotes StarTrack products with Get Shipment Price
+        $useShipmentPrices = $this->useShipmentPrices || $this->isStarTrack;
+
+        if ($useShipmentPrices) {
             // Without a product ID, Australia Post prices the shipment with every product on the account
             $payload = [
                 'shipments' => [
@@ -685,7 +808,7 @@ class AustraliaPost extends AbstractCarrier
 
         $prices = [];
 
-        if ($this->useShipmentPrices) {
+        if ($useShipmentPrices) {
             // Each priced shipment is for one product, with its total including surcharges
             foreach (Arr::get($data, 'shipments', []) ?? [] as $pricedShipment) {
                 $productId = (string)Arr::get($pricedShipment, 'items.0.product_id', '');
