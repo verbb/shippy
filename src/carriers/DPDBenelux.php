@@ -188,6 +188,9 @@ class DPDBenelux extends AbstractCarrier
     // Tokens for each host and DelisID, kept for the rest of the request
     private static array $authTokenCache = [];
 
+    // Logins DPD refused, so tracking several parcels doesn't log in again for each one
+    private array $_failedLogins = [];
+
 
     // Public Methods
     // =========================================================================
@@ -792,6 +795,13 @@ class DPDBenelux extends AbstractCarrier
             return $this->createUnavailableResponseData($operation, 'DPD’s saved token has expired, and a new one needs the password.');
         }
 
+        // DPD can block an account that logs in too often, so a login it refused isn't repeated with the same details
+        $loginKey = $cacheKey . '|' . md5($this->password);
+
+        if (isset($this->_failedLogins[$loginKey])) {
+            return $this->_copyLoginFailure($this->_failedLogins[$loginKey], $operation);
+        }
+
         $data = $this->_fetch($operation, 'LoginService/V2_1', self::LOGIN_NAMESPACE, 'getAuth', [
             'delisId' => $this->delisId,
             'password' => $this->password,
@@ -804,6 +814,15 @@ class DPDBenelux extends AbstractCarrier
         if (!empty($data['__errors']) || $authToken === '') {
             if (empty($data['__errors'])) {
                 $data['__errors'][] = 'DPD’s login returned no token.';
+            }
+
+            // A timeout or server error is worth trying again, but not a refused login
+            foreach ($data['__failures'] ?? [] as $failure) {
+                if ($failure instanceof Failure && $failure->getCategory() === Failure::CATEGORY_AUTHENTICATION) {
+                    $this->_failedLogins[$loginKey] = $this->_copyLoginFailure($data, $operation);
+
+                    break;
+                }
             }
 
             return $data;
@@ -1103,16 +1122,42 @@ class DPDBenelux extends AbstractCarrier
     }
 
     /**
+     * A copy of a refused login's errors for another request, so each request's failures name its own operation and
+     * get their own reference.
+     */
+    private function _copyLoginFailure(array $data, string $operation): array
+    {
+        $data['__failures'] = array_map(function($failure) use ($operation) {
+            if (!$failure instanceof Failure) {
+                return $failure;
+            }
+
+            return (clone $failure)->setOperation($operation)->setReference(null);
+        }, $data['__failures'] ?? []);
+
+        return $data;
+    }
+
+    /**
      * Splits a street line into the street and the house number DPD takes separately, such as "Pakket Onderweg 1" or
-     * "5 Rue de Lobau". DPD Belux also accepts the number in the street, so a line without one is sent as it is.
+     * "5 Rue de Lobau". A Belgian box number, such as "Kerkstraat 12 bus 4" or "Rue de la Loi 16 bte 3", stays with
+     * the house number as `12/4`, as DPD has no field for it. DPD Belux also accepts the number in the street, so a
+     * line without one is sent as it is.
      */
     private function _splitStreet(string $street1): array
     {
         $street = trim($street1);
         $number = '\d+\s*[a-zA-Z]{0,2}(?:\s*[-\/]\s*\d*\s*[a-zA-Z]{0,2})?';
+        $box = '(?:\s+(?:bus|bte|boîte|boite|box|b\.)\s*([a-zA-Z0-9]{1,8}))?';
 
-        if (preg_match('/^(.+?)[\s,]+(' . $number . ')$/u', $street, $matches)) {
-            return [trim($matches[1], ' ,'), preg_replace('/\s+/', '', $matches[2])];
+        if (preg_match('/^(.+?)[\s,]+(' . $number . ')' . $box . '$/iu', $street, $matches)) {
+            $houseNo = preg_replace('/\s+/', '', $matches[2]);
+
+            if (($matches[3] ?? '') !== '') {
+                $houseNo .= '/' . $matches[3];
+            }
+
+            return [trim($matches[1], ' ,'), $houseNo];
         }
 
         if (preg_match('/^(' . $number . ')[\s,]+(.+)$/u', $street, $matches)) {

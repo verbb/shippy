@@ -38,7 +38,7 @@ These settings are also available.
 Tracking, labels and pickup points need the DelisID and the password (or a saved token, below), so `canFetchTrackingStatus()`, `canCreateLabels()` and `canFetchPickupPoints()` return `false` until they're set. DPD's own error code is included in each error, such as `COMMON_7: …`, and rejected credentials are `authentication` failures.
 
 ### Login Tokens
-Each login gives a token that lasts 24 hours, and DPD can block an account that logs in more than 10 times a day. Shippy logs in once and reuses the token for the rest of the request, but a new carrier in each web request would log in every time. To keep the token between requests, save it from `authTokenCallback` and pass it back as settings.
+Each login gives a token that lasts 24 hours, and DPD can block an account that logs in more than 10 times a day. Shippy logs in once and reuses the token for the rest of the request, and doesn't try again after DPD refuses a login, but a new carrier in each web request would log in every time. To keep the token between requests, save it from `authTokenCallback` and pass it back as settings.
 
 ```php
 use verbb\shippy\carriers\DPDBenelux;
@@ -116,7 +116,7 @@ foreach ($labelResponse->getLabels() as $label) {
 DPD doesn't group packages to the United Kingdom, so each one is sent as its own shipment, up to 30 at a time.
 
 ### Addresses
-DPD takes the street and house number separately. Shippy reads the house number from the end of the address's first line, such as `Teststraat 12a`, or from its start, such as `5 Rue de Lobau`. A company name is printed as the first name line, with the person's name below it. A state is only sent for the United States.
+DPD takes the street and house number separately. Shippy reads the house number from the end of the address's first line, such as `Teststraat 12a`, or from its start, such as `5 Rue de Lobau`. DPD has no field for a Belgian box number, so it stays with the house number: `Kerkstraat 12 bus 4` is sent as `Kerkstraat` and `12/4`. A company name is printed as the first name line, with the person's name below it. A state is only sent for the United States.
 
 ### Package Details
 Weights are sent in decagrams, and each package's dimensions are sent when all three are set. The package's `reference` is printed on the label as its first reference.

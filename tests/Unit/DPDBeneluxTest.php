@@ -4,6 +4,8 @@ namespace verbb\shippy\tests\Unit;
 use DOMDocument;
 use DOMElement;
 use DOMXPath;
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use ReflectionProperty;
@@ -305,6 +307,58 @@ class DPDBeneluxTest extends TestCase
         $this->assertSame('DELICOM_ERR_AUTHENTICATION', $failure->getCode());
         $this->assertSame(Failure::OPERATION_LABELS, $failure->getOperation());
         $this->assertSame(500, $failure->getStatusCode());
+    }
+
+    public function testARejectedLoginIsNotRepeatedForEachTrackingNumber(): void
+    {
+        // DPD can block an account that logs in more than 10 times a day
+        $this->transport->queueFixture('dpd-benelux/login-error.xml', 500);
+
+        $response = $this->carrier()->getTrackingStatus(['05222000000001', '05222000000002', '05222000000003']);
+
+        $this->assertCount(1, $this->transport->requests());
+
+        $failures = array_values(array_filter($response->getFailures(), fn(Failure $failure) => $failure->getCategory() === Failure::CATEGORY_AUTHENTICATION));
+
+        // Each number gets its own failure, naming it
+        $this->assertSame(['05222000000001', '05222000000002', '05222000000003'], array_values(array_unique(array_map(fn(Failure $failure) => $failure->getReference(), $failures))));
+        $this->assertCount(count($failures), array_unique(array_map('spl_object_id', $failures)));
+    }
+
+    public function testALoginThatTimedOutIsTriedAgain(): void
+    {
+        $this->transport->queueException(new ConnectException('cURL error 28: timed out', new GuzzleRequest('POST', 'https://wsshippertest.dpd.nl/soap/services/LoginService/V2_1/')));
+        $this->transport->queueFixture('dpd-benelux/login-success.xml');
+        $this->transport->queueFixture('dpd-benelux/tracking-delivered.xml');
+
+        $carrier = $this->carrier();
+        $carrier->getTrackingStatus(['05222000000001']);
+        $response = $carrier->getTrackingStatus(['05220000000001']);
+
+        $this->assertCount(3, $this->transport->requests());
+        $this->assertSame(Tracking::STATUS_DELIVERED, $response->getTracking()[0]->getStatus());
+    }
+
+    public function testBelgianBoxNumbersStayWithTheHouseNumber(): void
+    {
+        $streets = [
+            'Kerkstraat 12 bus 4' => ['Kerkstraat', '12/4'],
+            'Rue de la Loi 16 bte 3' => ['Rue de la Loi', '16/3'],
+            'Avenue Louise 54 boîte 12' => ['Avenue Louise', '54/12'],
+            'Avenue Louise 54/3' => ['Avenue Louise', '54/3'],
+            'Teststraat 12a' => ['Teststraat', '12a'],
+        ];
+
+        foreach ($streets as $street1 => $expected) {
+            $this->transport->queueFixture('dpd-benelux/store-orders-success.xml');
+
+            $carrier = $this->carrier(['authToken' => 'saved-token', 'depot' => '0522']);
+            $carrier->getLabels($this->shipment([], ['countryCode' => 'BE', 'postalCode' => '1000', 'city' => 'Brussel', 'street1' => $street1]), new Rate(['carrier' => $carrier, 'serviceCode' => 'Business']));
+
+            $recipient = $this->element($this->transport->lastRequest(), 'storeOrders')['order']['generalShipmentData']['recipient'];
+
+            $this->assertSame($expected, [$recipient['street'], $recipient['houseNo']], $street1);
+        }
     }
 
     public function testProductionUsesTheLiveHosts(): void
