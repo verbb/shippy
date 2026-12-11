@@ -167,6 +167,29 @@ class DHLParcelBeneluxTest extends TestCase
         $this->assertNotSame($this->body($requests[1])['shipmentId'], $this->body($requests[3])['shipmentId']);
     }
 
+    public function testTheParcelTypeHoldsThePackagesSize(): void
+    {
+        $packages = [
+            // Light but long, which SMALL's 80 x 60 x 50 cm can't hold
+            [new Package(['weight' => '5', 'length' => '40', 'width' => '120', 'height' => '30', 'weightUnit' => 'kg', 'dimensionUnit' => 'cm']), 'MEDIUM', ['length' => 120, 'width' => 40, 'height' => 30]],
+            [new Package(['weight' => '5', 'length' => '30', 'width' => '70', 'height' => '20', 'weightUnit' => 'kg', 'dimensionUnit' => 'cm']), 'SMALL', ['length' => 70, 'width' => 30, 'height' => 20]],
+            [new Package(['weight' => '15', 'length' => '50', 'width' => '40', 'height' => '30', 'weightUnit' => 'kg', 'dimensionUnit' => 'cm']), 'SMALL_MEDIUM', ['length' => 50, 'width' => 40, 'height' => 30]],
+        ];
+
+        foreach ($packages as [$package, $parcelType, $dimensions]) {
+            // Tokens are cached per user, so each label logs in with its own
+            $carrier = $this->carrier(['userId' => uniqid('dhl-test-', true)]);
+            $this->queueLabel();
+
+            $carrier->getLabels($this->shipment([$package]), $this->rate($carrier, 'door'));
+
+            $piece = $this->body($this->transport->requests()[count($this->transport->requests()) - 2])['pieces'][0];
+
+            $this->assertSame($parcelType, $piece['parcelType']);
+            $this->assertEquals($dimensions, $piece['dimensions']);
+        }
+    }
+
     public function testServicePointLabelsNeedThePoint(): void
     {
         $carrier = $this->carrier();

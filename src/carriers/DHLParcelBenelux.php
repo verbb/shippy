@@ -607,11 +607,7 @@ class DHLParcelBenelux extends AbstractCarrier
             $piece['weight'] = $weight;
         }
 
-        $dimensions = [
-            'length' => round((float)$package->getLength(), 1),
-            'width' => round((float)$package->getWidth(), 1),
-            'height' => round((float)$package->getHeight(), 1),
-        ];
+        $dimensions = $this->_getDimensions($package);
 
         // Packages without dimensions leave them for DHL to take from the parcel type
         if (min($dimensions) > 0) {
@@ -633,8 +629,9 @@ class DHLParcelBenelux extends AbstractCarrier
     }
 
     /**
-     * The parcel type for a package's weight. A mailbox parcel is always the smallest type, and DHL checks the
-     * dimensions against the type it's given.
+     * The smallest parcel type that holds a package's weight and size. DHL checks both against the type it's given, so
+     * a light but long package needs a larger type than its weight alone. A mailbox parcel is always the smallest
+     * type, and a package too big for every type is sent as `MEDIUM` for DHL to report.
      */
     private function _getParcelType(Package $package, string $serviceCode): string
     {
@@ -643,12 +640,38 @@ class DHLParcelBenelux extends AbstractCarrier
         }
 
         $weight = (float)$package->getWeight();
+        $dimensions = array_values($this->_getDimensions($package));
 
-        return match (true) {
-            $weight <= 10 => self::PARCEL_TYPE_SMALL,
-            $weight <= 20 => self::PARCEL_TYPE_SMALL_MEDIUM,
-            default => self::PARCEL_TYPE_MEDIUM,
-        };
+        // DHL's maximum weight in kilograms, and length, width and height in centimetres, for each type
+        $limits = [
+            self::PARCEL_TYPE_SMALL => [10, 80, 60, 50],
+            self::PARCEL_TYPE_SMALL_MEDIUM => [20, 80, 60, 50],
+            self::PARCEL_TYPE_MEDIUM => [31, 180, 100, 50],
+        ];
+
+        foreach ($limits as $parcelType => [$maxWeight, $maxLength, $maxWidth, $maxHeight]) {
+            if ($weight <= $maxWeight && $dimensions[0] <= $maxLength && $dimensions[1] <= $maxWidth && $dimensions[2] <= $maxHeight) {
+                return $parcelType;
+            }
+        }
+
+        return self::PARCEL_TYPE_MEDIUM;
+    }
+
+    /**
+     * A package's dimensions in centimetres, longest first, as DHL measures the length as the longest side.
+     */
+    private function _getDimensions(Package $package): array
+    {
+        $sides = [
+            round((float)$package->getLength(), 1),
+            round((float)$package->getWidth(), 1),
+            round((float)$package->getHeight(), 1),
+        ];
+
+        rsort($sides);
+
+        return array_combine(['length', 'width', 'height'], $sides);
     }
 
     private function _getContact(Address $address): array

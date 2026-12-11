@@ -83,7 +83,7 @@ $labelResponse = $shipment->getLabels($rate);
 
 The shipment's `from` address is sent as the shipper, and its `to` address as the receiver. DHL takes the street, house number and addition separately, so Shippy splits them from the first address line, such as `Reactorweg 25 A`. A short second address line, up to 10 characters, is sent as the addition when the first line doesn't have one. Dutch postcodes are sent without their space.
 
-Packages are sent in kilograms, and in centimetres when the package has a length, width and height. Each package's parcel type comes from its weight, `SMALL` up to 10 kg, `SMALL_MEDIUM` up to 20 kg and `MEDIUM` above that. Mailbox parcels are always `XSMALL`. DHL checks the weight and size against the parcel type, and returns an error for a parcel outside it.
+Packages are sent in kilograms, and in centimetres with the longest side as the length when the package has a length, width and height. Each package gets the smallest parcel type that holds its weight and size: `SMALL` up to 10 kg and 80 x 60 x 50 cm, `SMALL_MEDIUM` up to 20 kg and the same size, and `MEDIUM` up to 31 kg and 180 x 100 x 50 cm. Mailbox parcels are always `XSMALL`. DHL checks the weight and size against the parcel type, and returns an error for a parcel outside it.
 
 ### Label Formats
 Labels are PDF files by default. Pass `'format' => 'zpl'` for ZPL labels.
@@ -98,7 +98,7 @@ These label options change what Shippy sends.
 | Option | Description |
 | --- | --- |
 | `shipmentOptions` | More DHL shipment options, as keys such as `'NBB'`, or with an input such as `['key' => 'REFERENCE', 'input' => 'Order 1001']`. They're added to the service's options. |
-| `parcelType` | The parcel type to use in place of the one from the package's weight, such as `MEDIUM`. |
+| `parcelType` | The parcel type to use in place of the one from the package's weight and size, such as `MEDIUM`. |
 
 Any other label option is added to each package's shipment in DHL's format, such as `orderReference`, `customsDeclaration`, `onBehalfOf` or `product`.
 
