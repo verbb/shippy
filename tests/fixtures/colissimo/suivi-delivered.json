@@ -1,0 +1,25 @@
+{
+  "lang": "en_GB",
+  "scope": "open",
+  "returnCode": 200,
+  "shipment": {
+    "idShip": "6A12345678902",
+    "holder": 4,
+    "product": "colissimo",
+    "isFinal": true,
+    "entryDate": "2026-12-07T18:10:00+01:00",
+    "deliveryDate": "2026-12-09T11:42:00+01:00",
+    "timeline": [
+      {"shortLabel": "Your parcel has been picked up", "longLabel": "", "id": 1, "date": "2026-12-07T18:10:00+01:00", "country": "", "status": true, "type": 1},
+      {"shortLabel": "Your parcel has been delivered", "longLabel": "", "id": 5, "date": "2026-12-09T11:42:00+01:00", "country": "", "status": true, "type": 1}
+    ],
+    "event": [
+      {"order": 97, "label": "Your parcel is ready to be shipped.", "date": "2026-12-07T09:00:00+01:00", "code": "DR1"},
+      {"order": 100, "label": "Your parcel has been delivered to its recipient.", "date": "2026-12-09T11:42:00+01:00", "code": "DI1"},
+      {"order": 99, "label": "Your parcel is out for delivery.", "date": "2026-12-09T07:55:00+01:00", "code": "MD2"},
+      {"order": 98, "label": "Your parcel has been picked up by La Poste.", "date": "2026-12-07T18:10:00+01:00", "code": "PC1"}
+    ],
+    "contextData": {"deliveryChoice": {"deliveryChoice": 0}, "originCountry": "FR", "arrivalCountry": "FR"},
+    "url": "https://www.laposte.fr/outils/suivre-vos-envois?code=6A12345678902"
+  }
+}

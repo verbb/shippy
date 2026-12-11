@@ -1,0 +1,16 @@
+--uuid:7c3e9f1a-2b4d-4e6f-8a1b-3c5d7e9f0a2b
+Content-Type: application/json;charset=UTF-8
+Content-Transfer-Encoding: binary
+Content-ID: <jsonInfos>
+
+{"messages": [{"id": "0", "type": "INFOS", "messageContent": "La requête a été traitée avec succès", "replacementValues": []}], "labelXmlV2Reponse": null, "labelV2Response": {"parcelNumber": "6A12345678901", "parcelNumberPartner": "0075015116A1234567890801250T", "pdfUrl": null, "fields": null}}
+--uuid:7c3e9f1a-2b4d-4e6f-8a1b-3c5d7e9f0a2b
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: binary
+Content-ID: <label>
+
+%PDF-1.4
+% Sanitised Colissimo label placeholder
+%%EOF
+
+--uuid:7c3e9f1a-2b4d-4e6f-8a1b-3c5d7e9f0a2b--

@@ -1,0 +1,12 @@
+{
+  "messages": [
+    {
+      "id": "30000",
+      "type": "ERROR",
+      "messageContent": "Identifiant ou mot de passe invalide",
+      "replacementValues": []
+    }
+  ],
+  "labelXmlV2Reponse": null,
+  "labelV2Response": null
+}

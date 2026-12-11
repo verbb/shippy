@@ -1,0 +1,26 @@
+{
+  "lang": "fr_FR",
+  "scope": "open",
+  "returnCode": 200,
+  "shipment": {
+    "idShip": "6A12345678901",
+    "holder": 4,
+    "product": "colissimo",
+    "isFinal": false,
+    "entryDate": "2026-12-08T01:25:12+01:00",
+    "timeline": [
+      {"shortLabel": "Votre colis est pris en charge", "longLabel": "", "id": 1, "date": "2026-12-08T01:25:12+01:00", "country": "", "status": true, "type": 1},
+      {"shortLabel": "Il est en traitement dans notre réseau.", "longLabel": "", "id": 2, "country": "", "status": true, "type": 1},
+      {"shortLabel": "", "longLabel": "", "id": 3, "country": "", "status": false, "type": 1},
+      {"shortLabel": "", "longLabel": "", "id": 4, "country": "", "status": false, "type": 1},
+      {"shortLabel": "", "longLabel": "", "id": 5, "country": "", "status": false, "type": 1}
+    ],
+    "event": [
+      {"order": 100, "label": "Votre colis est en transit sur nos plateformes logistiques pour vous être livré le plus rapidement possible.", "date": "2026-12-08T01:25:12+01:00", "code": "ET1"},
+      {"order": 99, "label": "Votre Colissimo va bientôt nous être confié ! Il est en cours de préparation chez votre expéditeur.", "date": "2026-12-07T15:05:47+01:00", "code": "DR1"}
+    ],
+    "contextData": {"deliveryChoice": {"deliveryChoice": 0}, "originCountry": "FR", "arrivalCountry": "FR"},
+    "estimDate": "2026-12-09T00:00:00+01:00",
+    "url": "https://www.laposte.fr/outils/suivre-vos-envois?code=6A12345678901"
+  }
+}

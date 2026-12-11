@@ -1,0 +1,12 @@
+{
+  "messages": [
+    {
+      "id": "30220",
+      "type": "ERROR",
+      "messageContent": "Le numéro de portable du destinataire n'a pas été transmis",
+      "replacementValues": []
+    }
+  ],
+  "labelXmlV2Reponse": null,
+  "labelV2Response": null
+}
