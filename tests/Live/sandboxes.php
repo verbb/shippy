@@ -18,25 +18,34 @@ return [
     // MyDHL API test environment. Shipment Tracking - Unified has no sandbox
     'DHLExpress' => ['https://express.api.dhl.com/mydhlapi/test/'],
     // Parcel DE sandbox. Location Finder has no sandbox, so pickup points aren't live tested
+    // API Gateway acceptance host
+    'DHLParcelBenelux' => ['https://api-gw-accept.dhlparcel.nl/'],
     'DHLParcelGermany' => ['https://api-sandbox.dhl.com/parcel/de/shipping/v2/', 'https://api-sandbox.dhl.com/parcel/de/account/auth/ropc/v1/', 'https://api-sandbox.dhl.com/parcel/de/tracking/v0/'],
     // DPD Cloud Service stage
+    // DPD Shipper Webservice stage hosts for DPD Netherlands and DPD Belgium & Luxembourg
+    'DPDBenelux' => ['https://wsshippertest.dpd.nl/', 'https://shipperadmintest.dpd.be/'],
     'DPDGermany' => ['https://cloud-stage.dpd.com/api/v1/'],
     // e-Econt demo system, with label PDFs from the demo host's export link
     'Econt' => ['https://demo.econt.com/ee/services/', 'https://demo.econt.com/ee/api_export.php'],
     'FedEx' => ['https://apis-sandbox.fedex.com/'],
     'FedExFreight' => ['https://apis-sandbox.fedex.com/'],
     'GLSCanada' => ['https://sandbox-smart4i.gls-canada.com/v1/'],
+    // ShipIT-Farm sandbox, with tokens from the same host
+    'GLSGroup' => ['https://api-sandbox.gls-group.net/'],
     // Stage, with tokens from the same host. Credentials need an InPost contract
     'InPost' => ['https://stage-api.inpost-group.com/'],
     // UAT, with tokens from New Zealand Post's single OAuth server
     'NewZealandPost' => ['https://api.uat.nzpost.co.nz/', 'https://oauth.nzpost.co.nz/as/token.oauth2'],
     // Developer Portal sandbox
     'PostNord' => ['https://atapi2.postnord.com/'],
+    'Purolator' => ['https://shipapi-sandbox.purolator.com/'],
     'TNTAustralia' => ['https://uat.tntexpress.com.au/'],
-    // Static rate tables, which make no requests. Royal Mail's tracking and Click & Drop APIs have no sandbox
+    // Static rate tables, which make no requests. Colissimo's label, tracking and Point Retrait APIs and Royal Mail's
+    // tracking and Click & Drop APIs have no sandbox, so the guard blocks them
     'Colissimo' => [],
-    'PostNL' => [],
     'RoyalMail' => [],
+    // Static rate tables, plus the API sandbox for labels, tracking and locations
+    'PostNL' => ['https://api-sandbox.postnl.nl/'],
     // Customer Integration Environment
     'UPS' => ['https://wwwcie.ups.com/'],
     // Testing Environment for Mailers. Tracking 3.2 has no test server

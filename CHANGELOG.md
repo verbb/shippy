@@ -8,17 +8,34 @@
 - Add the `beforeFetchPickupPoints` and `afterFetchPickupPoints` events.
 - Add `fetchPickupPoints()`, `getPickupPointOption()` and `getPriceTableRateResponse()` for carriers, including custom carriers.
 - Add the Amazon Shipping carrier, with rates, tracking, PDF, PNG and ZPL labels, and Amazon Hub Counter lookups, for shippers in the United States, United Kingdom, France, Italy and Spain who don’t sell on Amazon.
+- Add the bpost carrier, with PDF, PNG and ZPL labels through Shipping Manager, tracking, and post office, post point and parcel locker lookups. Rates come from your own price table, as bpost has no public prices for business customers.
+- Add the Chronopost carrier, with rates from your contract through QuickCost, tracking, PDF and ZPL labels, and Chrono Relais pickup point lookups.
+- Add labels, tracking and pickup point lookups to Colissimo. Labels and Point Retrait lookups need a Colissimo `apiKey`, or a `contractNumber` and `password`, and tracking uses La Poste’s Suivi API with an `okapiKey`. Rates are unchanged.
+- Add the Colissimo `pickup-point` service code, for delivery to a Point Retrait, quoted from a price table.
+- Add the `requireSignature`, `commercialName` and `trackingLanguage` settings to Colissimo.
+- Add the DHL Parcel Benelux carrier, with PDF and ZPL labels, tracking and DHL ServicePoint lookups for parcels from the Netherlands, Belgium and Luxembourg. Rates come from your own price table, as DHL has no public prices for business customers.
 - Add the DHL Parcel Germany carrier, with labels, tracking through Parcel DE Tracking, and Packstation and post office lookups. Rates come from your own price table, as DHL has no public prices for business customers.
+- Add the DPD Benelux carrier, with labels, tracking and DPD Pickup parcel shop lookups through the DPD Shipper Webservice, for DPD Netherlands and DPD Belgium & Luxembourg. Rates come from your own price table, as DPD has no public prices.
 - Add the DPD Germany carrier, with labels, tracking and parcel shop lookups through the DPD Cloud Service. Rates come from your own price table, as DPD Germany has no public prices.
+- Add the Econt carrier, with rates, tracking, PDF labels, and office and Econtomat lookups through Econt’s e-Econt services, for shipments within Bulgaria.
 - Add the GLS Canada carrier, with rates, tracking and PDF labels for parcels within Canada.
+- Add the GLS Group carrier, with PDF, PNG and ZPL labels, tracking and ParcelShop lookups through GLS ShipIT. Rates come from your own price table, as GLS has no rates API.
 - Add the InPost carrier, with labels, tracking and locker and pickup point lookups through the InPost Global API. Rates come from your own price table, as InPost has no rates API.
+- Add the Packeta carrier, with labels, tracking and pickup point and Z-BOX lookups for Packeta Pick-up Point and Packeta Home Delivery. Rates come from your own price table, as Packeta has no public prices for e-shops.
+- Add labels, tracking and pickup point lookups to PostNL, through PostNL’s Shipment API v4, ShippingStatus API and Locations API v4, with the `apiKey`, `customerNumber` and `customerCode` settings. Without them, PostNL quotes rates as before.
+- Add the PostNL `pakket-pickup-point` service code, for parcels delivered to a PostNL point. It has no built-in price, so quote it from a price table.
 - Add the PostNord carrier, with tracking, PDF and ZPL labels, and service point lookups for MyPack Collect. Rates come from your own price table, as PostNord has no public prices.
+- Add the Purolator carrier, with rates, tracking and PDF labels for shipments within Canada.
+- Add the `clickAndDropShippingAccountName` and `parcelforceShippingAccountName` settings to Royal Mail, which name the Click & Drop shipping account each order is booked on, with Parcelforce services using the Parcelforce account. Neither is set by default, so orders are sent as before.
+- Add `RoyalMail::getParcelforceServiceCodes()`, which lists the Parcelforce Worldwide services.
 - Add StarTrack to Australia Post, with the `isStarTrack` and `starTrackPackagingType` settings and the StarTrack Road Express (`EXP`), Premium (`PRM`) and Fixed Price Premium (`FPP`) service codes.
 - Add the `layoutTypes` label option to Australia Post, which sets the label layout for each print group.
 
 ### Changed
 - Royal Mail, PostNL and Colissimo quote rates from a carrier’s price table in place of their built-in prices when one is set.
 - Australia Post labels now send print settings for every label group, including International, Commercial, StarTrack, StarTrack Courier and On Demand.
+- Colissimo’s `supportsLabels()` and `supportsTrackingStatus()` now return `true`. Without credentials, `canCreateLabels()` and `canFetchTrackingStatus()` return `false`, and `getLabels()` and `getTrackingStatus()` return a configuration failure instead of throwing.
+- PostNL tracking and labels now throw an `InvalidRequestException` when the API settings are missing, in place of a “Not implemented” exception.
 
 ### Fixed
 - Fix Australia Post ZPL labels failing with the default layout.

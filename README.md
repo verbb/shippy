@@ -89,21 +89,29 @@ Shippy supports the following carriers and features.
 | Aramex Australia    | ☑️ | ☑️ | ☑️ |
 | Aramex New Zealand  | ☑️ | ☑️ | ☑️ |
 | Australia Post      | ☑️ | ☑️ | ☑️ |
+| bpost               | ☑️ | ☑️ | ☑️ |
 | Bring               | ☑️ | ☑️ | ☑️ |
 | Canada Post         | ☑️ | ☑️ | ☑️ |
-| Colissimo           | ☑️ |    |    |
+| Chronopost          | ☑️ | ☑️ | ☑️ |
+| Colissimo           | ☑️ | ☑️ | ☑️ |
 | DHL Express         | ☑️ | ☑️ | ☑️ |
+| DHL Parcel Benelux  | ☑️ | ☑️ | ☑️ |
 | DHL Parcel Germany  | ☑️ | ☑️ | ☑️ |
+| DPD Benelux         | ☑️ | ☑️ | ☑️ |
 | DPD Germany         | ☑️ | ☑️ | ☑️ |
+| Econt               | ☑️ | ☑️ | ☑️ |
 | Fastway             | ☑️ | ☑️ |    |
 | FedEx               | ☑️ | ☑️ | ☑️ |
 | FedEx Freight       | ☑️ | ☑️ | ☑️ |
 | GLS Canada          | ☑️ | ☑️ | ☑️ |
+| GLS Group           | ☑️ | ☑️ | ☑️ |
 | InPost              | ☑️ | ☑️ | ☑️ |
 | Interparcel         | ☑️ | ☑️ |    |
 | New Zealand Post    | ☑️ | ☑️ | ☑️ |
-| PostNL              | ☑️ |    |    |
+| Packeta             | ☑️ | ☑️ | ☑️ |
+| PostNL              | ☑️ | ☑️ | ☑️ |
 | PostNord            | ☑️ | ☑️ | ☑️ |
+| Purolator           | ☑️ | ☑️ | ☑️ |
 | Royal Mail          | ☑️ | ☑️ | ☑️ |
 | Sendle              | ☑️ | ☑️ | ☑️ |
 | TNT Australia       | ☑️ |    |    |
@@ -111,7 +119,7 @@ Shippy supports the following carriers and features.
 | UPS Freight         | ☑️ | ☑️ | ☑️ |
 | USPS                | ☑️ | ☑️ | ☑️ |
 
-DHL Parcel Germany, DPD Germany, InPost and PostNord have no public prices, so their rates come from a price table you provide.
+bpost, DHL Parcel Benelux, DHL Parcel Germany, DPD Benelux, DPD Germany, GLS Group, InPost, Packeta and PostNord have no public prices, so their rates come from a price table you provide.
 
 ### New Carriers
 We'd love to grow the package to support as many carriers as we can. You can either:
