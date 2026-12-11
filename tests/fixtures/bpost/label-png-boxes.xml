@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<labels>
+    <label>
+        <barcodeWithReference>
+            <barcode>323299901059912038326030</barcode>
+            <reference>ORDER-1002</reference>
+        </barcodeWithReference>
+        <mimeType>image/png</mimeType>
+        <bytes>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==</bytes>
+    </label>
+    <label>
+        <barcodeWithReference>
+            <barcode>323299901059912038327030</barcode>
+            <reference>ORDER-1002</reference>
+        </barcodeWithReference>
+        <mimeType>image/png</mimeType>
+        <bytes>iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==</bytes>
+    </label>
+</labels>

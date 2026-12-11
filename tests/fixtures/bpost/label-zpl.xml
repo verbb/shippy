@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<labels xmlns="http://schema.post.be/shm/deepintegration/v5/" xmlns:ns2="http://schema.post.be/shm/deepintegration/v5/common" xmlns:ns3="http://schema.post.be/shm/deepintegration/v5/national" xmlns:ns4="http://schema.post.be/shm/deepintegration/v5/international">
+    <label>
+        <barcodeWithReference>
+            <barcode>323299999959999826568127</barcode>
+            <reference>ORDER-1003</reference>
+        </barcodeWithReference>
+        <mimeType>text/zpl</mimeType>
+        <zplCode>^XA^FO50,50^A0N,40,40^FDbpost test label^FS^XZ</zplCode>
+    </label>
+</labels>

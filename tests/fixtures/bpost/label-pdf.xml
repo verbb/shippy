@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<labels xmlns="http://schema.post.be/shm/deepintegration/v5/" xmlns:ns2="http://schema.post.be/shm/deepintegration/v5/common" xmlns:ns3="http://schema.post.be/shm/deepintegration/v5/national" xmlns:ns4="http://schema.post.be/shm/deepintegration/v5/international">
+    <label>
+        <barcodeWithReference>
+            <barcode>323299901059912037679030</barcode>
+            <reference>ORDER-1001</reference>
+        </barcodeWithReference>
+        <barcodeWithReference>
+            <barcode>323299901059912037680030</barcode>
+            <reference>ORDER-1001</reference>
+        </barcodeWithReference>
+        <mimeType>application/pdf</mimeType>
+        <bytes>JVBERi0xLjQKJcOkw7zDtsOfCg==</bytes>
+    </label>
+</labels>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<invalidSelection xmlns="http://schema.post.be/shm/deepintegration/v5/">
+    <error>Product bpack World Express Pro is not available for this account.</error>
+    <error>Option saturdayDelivery is not allowed for the selected product.</error>
+</invalidSelection>

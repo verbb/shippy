@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<itemTracking xmlns="http://schema.post.be/tracking/v1/" xmlns:ns2="http://schema.post.be/announcement/common/v1/">
+    <itemCode>323299901059912038326030</itemCode>
+    <addressee>
+        <ns2:name>JAN PEETERS</ns2:name>
+        <ns2:address>
+            <ns2:streetName>RUE DE LA LOI</ns2:streetName>
+            <ns2:houseNumber>16</ns2:houseNumber>
+            <ns2:postalCode>1000</ns2:postalCode>
+            <ns2:city>BRUXELLES</ns2:city>
+            <ns2:countryCode>BE</ns2:countryCode>
+        </ns2:address>
+    </addressee>
+    <itemDetail>
+        <weightInGrams>800</weightInGrams>
+        <type>01</type>
+        <options/>
+    </itemDetail>
+    <stateInfo>
+        <time>2026-12-10T07:02:44+01:00</time>
+        <stateCode>L00</stateCode>
+        <stateDescription>BoundToRound - out_for_distribution</stateDescription>
+    </stateInfo>
+    <stateInfo>
+        <time>2026-12-09T21:48:10+01:00</time>
+        <stateCode>T00</stateCode>
+        <stateDescription>Sorted - sorted_out</stateDescription>
+    </stateInfo>
+    <stateInfo>
+        <time>2026-12-10T11:20:33+01:00</time>
+        <stateCode>N07</stateCode>
+        <stateDescription>RoutedToPickupPoint - addressee_absent_message_left</stateDescription>
+    </stateInfo>
+    <stateInfo>
+        <time>2026-12-10T15:31:02+01:00</time>
+        <stateCode>T03</stateCode>
+        <stateDescription>AwaitingPickupByClient - drop_off_postman</stateDescription>
+    </stateInfo>
+    <trackingId>pmztrqwa</trackingId>
+    <pickupPoint>
+        <id>100001</id>
+        <name>LIBRAIRIE DU PARC</name>
+        <streetName>RUE DU PARC</streetName>
+        <houseNumber>5</houseNumber>
+        <postalCode>1000</postalCode>
+        <city>BRUXELLES</city>
+    </pickupPoint>
+</itemTracking>

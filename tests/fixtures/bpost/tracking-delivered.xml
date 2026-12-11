@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<itemTracking xmlns="http://schema.post.be/tracking/v1/" xmlns:ns2="http://schema.post.be/announcement/common/v1/">
+    <itemCode>323299901059912037679030</itemCode>
+    <sender>
+        <ns2:name>SHIPPY TEST BV</ns2:name>
+        <ns2:address>
+            <ns2:streetName>KERKSTRAAT</ns2:streetName>
+            <ns2:houseNumber>12</ns2:houseNumber>
+            <ns2:postalCode>2000</ns2:postalCode>
+            <ns2:city>ANTWERPEN</ns2:city>
+            <ns2:countryCode>BE</ns2:countryCode>
+        </ns2:address>
+    </sender>
+    <addressee>
+        <ns2:name>JAN PEETERS</ns2:name>
+        <ns2:address>
+            <ns2:streetName>RUE DE LA LOI</ns2:streetName>
+            <ns2:houseNumber>16</ns2:houseNumber>
+            <ns2:postalCode>1000</ns2:postalCode>
+            <ns2:city>BRUXELLES</ns2:city>
+            <ns2:countryCode>BE</ns2:countryCode>
+        </ns2:address>
+    </addressee>
+    <cityOrCountryOfdeparture>ANTWERPEN</cityOrCountryOfdeparture>
+    <cityOrCountryOfDestination>BRUXELLES</cityOrCountryOfDestination>
+    <nameOfDestination>JAN PEETERS</nameOfDestination>
+    <deliveryTime>2026-12-10T10:42:13+01:00</deliveryTime>
+    <customerReference>ORDER-1001</customerReference>
+    <itemDetail>
+        <weightInGrams>1250</weightInGrams>
+        <type>01</type>
+        <options/>
+    </itemDetail>
+    <stateInfo>
+        <time>2026-12-09T22:15:04+01:00</time>
+        <stateCode>T00</stateCode>
+        <stateDescription>Sorted - sorted_out</stateDescription>
+    </stateInfo>
+    <stateInfo>
+        <time>2026-12-10T07:05:51.120+01:00</time>
+        <stateCode>L00</stateCode>
+        <stateDescription>BoundToRound - out_for_distribution</stateDescription>
+    </stateInfo>
+    <stateInfo>
+        <time>2026-12-10T10:42:13.427+01:00</time>
+        <stateCode>U01</stateCode>
+        <stateDescription>DistributedNormally - regular</stateDescription>
+    </stateInfo>
+    <trackingId>kqwxvsyt</trackingId>
+</itemTracking>

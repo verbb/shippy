@@ -1,0 +1,4 @@
+<ns2:businessException xmlns="http://schema.post.be/common/exception/v1/" xmlns:ns2="http://schema.post.be/api/shm/v1/">
+    <code>409</code>
+    <message>The order is in CANCELLED state and cannot be modified anymore.</message>
+</ns2:businessException>

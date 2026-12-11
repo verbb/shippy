@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TaxipostLocator version="1.0" type="TaxipostLocatorError">
+    <txt>Zone not found</txt>
+    <status>5</status>
+</TaxipostLocator>

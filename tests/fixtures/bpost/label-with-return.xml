@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<labels>
+    <label>
+        <barcodeWithReference>
+            <barcode>323299901059912015292030</barcode>
+            <reference>ORDER-1004</reference>
+        </barcodeWithReference>
+        <barcodeWithReference>
+            <barcode>323299901059912015293050</barcode>
+            <reference>ORDER-1004</reference>
+        </barcodeWithReference>
+        <mimeType>application/pdf</mimeType>
+        <bytes>JVBERi0xLjQKJcOkw7zDtsOfCg==</bytes>
+    </label>
+</labels>

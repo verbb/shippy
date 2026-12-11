@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<TaxipostLocator version="1.0" type="TaxipostLocatorList">
+    <Copyright>
+        <Txt>&lt;div class="TaxiPostCopyright"&gt;© TaxiPost, Geo6 2026&lt;/div&gt;</Txt>
+    </Copyright>
+    <Query>
+        <Zone>1000</Zone>
+        <Street>RUE DE LA LOI</Street>
+        <Number>16</Number>
+        <Language>NL</Language>
+        <Type>23</Type>
+        <Limit>10</Limit>
+        <CheckDate>1</CheckDate>
+        <DeliveryDate>14-12-2026</DeliveryDate>
+        <CheckList>0</CheckList>
+        <CheckOpen>1</CheckOpen>
+        <IncludeBoxNumber>1</IncludeBoxNumber>
+    </Query>
+    <Reference type="bpost">
+        <Source>Persy-2026-12</Source>
+        <Index>1/1 records</Index>
+        <Name>WETSTRAAT</Name>
+        <ZipId>1000</ZipId>
+    </Reference>
+    <PoiList>
+        <Poi>
+            <Record>
+                <Id>042599</Id>
+                <Type>4</Type>
+                <Name>PAKJESAUTOMAAT WETSTRAAT</Name>
+                <Street>WETSTRAAT</Street>
+                <Number>20-22</Number>
+                <BoxNumber></BoxNumber>
+                <Zip>1000</Zip>
+                <City>BRUSSEL</City>
+                <Country>BE</Country>
+                <ClosedFrom></ClosedFrom>
+                <ClosedTo></ClosedTo>
+                <X>149280</X>
+                <Y>170349</Y>
+                <Longitude>4.37211</Longitude>
+                <Latitude>50.84612</Latitude>
+                <Attributes>
+                    <Attribute>
+                        <AttributeCode>LOCKERTYPE</AttributeCode>
+                        <TextValue>CLASSIC</TextValue>
+                    </Attribute>
+                    <Attribute>
+                        <AttributeCode>NIGHTDELIVERY</AttributeCode>
+                        <TextValue>FALSE</TextValue>
+                    </Attribute>
+                </Attributes>
+                <Hours>
+                    <Monday><AMOpen>00:01</AMOpen><AMClose>23:59</AMClose><PMOpen></PMOpen><PMClose></PMClose></Monday>
+                    <Tuesday><AMOpen>00:01</AMOpen><AMClose>23:59</AMClose><PMOpen></PMOpen><PMClose></PMClose></Tuesday>
+                    <Wednesday><AMOpen>00:01</AMOpen><AMClose>23:59</AMClose><PMOpen></PMOpen><PMClose></PMClose></Wednesday>
+                    <Thursday><AMOpen>00:01</AMOpen><AMClose>23:59</AMClose><PMOpen></PMOpen><PMClose></PMClose></Thursday>
+                    <Friday><AMOpen>00:01</AMOpen><AMClose>23:59</AMClose><PMOpen></PMOpen><PMClose></PMClose></Friday>
+                    <Saturday><AMOpen>00:01</AMOpen><AMClose>23:59</AMClose><PMOpen></PMOpen><PMClose></PMClose></Saturday>
+                    <Sunday><AMOpen>00:01</AMOpen><AMClose>23:59</AMClose><PMOpen></PMOpen><PMClose></PMClose></Sunday>
+                </Hours>
+            </Record>
+            <Distance>182.47</Distance>
+            <Info ServiceRef="https://pudo.bpost.cloud/Locator?Function=info&amp;Partner=XXXXXX&amp;Id=042599&amp;Type=4&amp;Language=NL"/>
+        </Poi>
+        <Poi>
+            <Record>
+                <Id>100002</Id>
+                <Type>1</Type>
+                <Name>BRUSSEL KUNST-WET</Name>
+                <Street>KUNSTLAAN</Street>
+                <Number>7</Number>
+                <BoxNumber></BoxNumber>
+                <Zip>1000</Zip>
+                <City>BRUSSEL</City>
+                <Country>BE</Country>
+                <ClosedFrom></ClosedFrom>
+                <ClosedTo></ClosedTo>
+                <X>149012</X>
+                <Y>170551</Y>
+                <Longitude>4.36905</Longitude>
+                <Latitude>50.84801</Latitude>
+                <Hours>
+                    <Monday><AMOpen>09:00</AMOpen><AMClose>12:30</AMClose><PMOpen>13:30</PMOpen><PMClose>17:00</PMClose></Monday>
+                    <Tuesday><AMOpen>09:00</AMOpen><AMClose>12:30</AMClose><PMOpen>13:30</PMOpen><PMClose>17:00</PMClose></Tuesday>
+                    <Wednesday><AMOpen>09:00</AMOpen><AMClose>12:30</AMClose><PMOpen>13:30</PMOpen><PMClose>17:00</PMClose></Wednesday>
+                    <Thursday><AMOpen>09:00</AMOpen><AMClose>12:30</AMClose><PMOpen>13:30</PMOpen><PMClose>17:00</PMClose></Thursday>
+                    <Friday><AMOpen>09:00</AMOpen><AMClose>12:30</AMClose><PMOpen>13:30</PMOpen><PMClose>17:00</PMClose></Friday>
+                    <Saturday><AMOpen>09:30</AMOpen><AMClose>12:00</AMClose><PMOpen></PMOpen><PMClose></PMClose></Saturday>
+                    <Sunday><AMOpen></AMOpen><AMClose></AMClose><PMOpen></PMOpen><PMClose></PMClose></Sunday>
+                </Hours>
+            </Record>
+            <Distance>431.9</Distance>
+            <Info ServiceRef="https://pudo.bpost.cloud/Locator?Function=info&amp;Partner=XXXXXX&amp;Id=100002&amp;Type=1&amp;Language=NL"/>
+        </Poi>
+        <Poi>
+            <Record>
+                <Id>100003</Id>
+                <Type>2</Type>
+                <Name>DAGBLADHANDEL HET PARK</Name>
+                <Street>KONINGSSTRAAT</Street>
+                <Number>101</Number>
+                <BoxNumber>2</BoxNumber>
+                <Zip>1000</Zip>
+                <City>BRUSSEL</City>
+                <Country>BE</Country>
+                <ClosedFrom>24-12-2026</ClosedFrom>
+                <ClosedTo>02-01-2027</ClosedTo>
+                <X>148950</X>
+                <Y>170480</Y>
+                <Longitude>4.36452</Longitude>
+                <Latitude>50.84677</Latitude>
+                <Hours>
+                    <Monday><AMOpen>07:00</AMOpen><AMClose>19:00</AMClose><PMOpen></PMOpen><PMClose></PMClose></Monday>
+                    <Tuesday><AMOpen>07:00</AMOpen><AMClose>19:00</AMClose><PMOpen></PMOpen><PMClose></PMClose></Tuesday>
+                    <Wednesday><AMOpen>07:00</AMOpen><AMClose>19:00</AMClose><PMOpen></PMOpen><PMClose></PMClose></Wednesday>
+                    <Thursday><AMOpen>07:00</AMOpen><AMClose>19:00</AMClose><PMOpen></PMOpen><PMClose></PMClose></Thursday>
+                    <Friday><AMOpen>07:00</AMOpen><AMClose>19:00</AMClose><PMOpen></PMOpen><PMClose></PMClose></Friday>
+                    <Saturday><AMOpen>08:00</AMOpen><AMClose>13:00</AMClose><PMOpen></PMOpen><PMClose></PMClose></Saturday>
+                    <Sunday><AMOpen></AMOpen><AMClose></AMClose><PMOpen></PMOpen><PMClose></PMClose></Sunday>
+                </Hours>
+            </Record>
+            <Distance>655.12</Distance>
+            <Info ServiceRef="https://pudo.bpost.cloud/Locator?Function=info&amp;Partner=XXXXXX&amp;Id=100003&amp;Type=2&amp;Language=NL"/>
+        </Poi>
+    </PoiList>
+</TaxipostLocator>
