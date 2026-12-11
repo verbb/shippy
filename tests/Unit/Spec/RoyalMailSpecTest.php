@@ -86,6 +86,66 @@ class RoyalMailSpecTest extends TestCase
         $this->assertRequestMatchesSpec($spec, $this->transport->lastRequest());
     }
 
+    public function testParcelforceLabelRequestsMatchTheSpec(): void
+    {
+        $spec = $this->clickAndDrop();
+        $carrier = $this->carrier([
+            'clickAndDropServiceCodes' => ['parcelforce-express-24' => 'PFE24', 'parcelforce-express-48' => 'PFE48'],
+            'clickAndDropShippingAccountName' => 'Royal Mail OBA',
+            'parcelforceShippingAccountName' => 'Parcelforce Worldwide',
+        ]);
+
+        $shipments = [
+            $this->shipment(),
+            $this->shipment(['countryCode' => 'US', 'postalCode' => '10001', 'city' => 'New York', 'stateProvince' => 'NY']),
+            $this->shipment([], [$this->package(600, 400, 400, 12000), $this->package(1200, 500, 300, 30000)]),
+        ];
+
+        foreach ($shipments as $shipment) {
+            foreach (array_keys(RoyalMail::getParcelforceServiceCodes()) as $serviceCode) {
+                $this->transport->queueFixture('royal-mail/orders-created-parcelforce.json');
+                $carrier->getLabels($shipment, new Rate(['carrier' => $carrier, 'serviceCode' => $serviceCode]));
+
+                $request = $this->transport->lastRequest();
+                $this->assertRequestMatchesSpec($spec, $request);
+                $this->assertSame('Parcelforce Worldwide', json_decode((string)$request->getBody(), true)['items'][0]['postageDetails']['shippingAccountName']);
+            }
+        }
+
+        // Parcelforce's delivery options are postage details, so they must still match the spec
+        $this->transport->queueFixture('royal-mail/orders-created-parcelforce.json');
+        $carrier->getLabels($this->shipment(), new Rate(['carrier' => $carrier, 'serviceCode' => 'parcelforce-express-24']), [
+            'postageDetails' => [
+                'sendNotificationsTo' => 'recipient',
+                'receiveEmailNotification' => true,
+                'receiveSmsNotification' => true,
+                'requestSignatureUponDelivery' => true,
+                'safePlace' => 'Front porch',
+                'consequentialLoss' => 1000,
+            ],
+        ]);
+
+        $this->assertRequestMatchesSpec($spec, $this->transport->lastRequest());
+    }
+
+    public function testParcelforceOrderKeepsEveryPackagesTrackingNumber(): void
+    {
+        $this->assertResponseMatchesSpec($this->clickAndDrop(), 'post', '/orders', 200, $this->fixture('orders-created-parcelforce.json'));
+
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('royal-mail/orders-created-parcelforce.json');
+
+        $shipment = $this->shipment([], [$this->package(600, 400, 400, 12000), $this->package(1200, 500, 300, 30000)]);
+        $response = $carrier->getLabels($shipment, new Rate(['carrier' => $carrier, 'serviceCode' => 'parcelforce-express-48']));
+        $labels = $response->getLabels();
+
+        $this->assertSame([], $response->getErrors());
+        $this->assertCount(1, $labels);
+        $this->assertSame('EC123456785GB', $labels[0]->getTrackingNumber());
+        $this->assertSame(['EC123456785GB', 'EC123456799GB'], $labels[0]->getResponse()['trackingNumbers']);
+        $this->assertSame('1002', $labels[0]->getLabelId());
+    }
+
     public function testLabelRequestsUseTheBearerScheme(): void
     {
         // The spec's only security scheme is an `Authorization` header of `Bearer` and the key

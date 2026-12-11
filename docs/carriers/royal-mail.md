@@ -5,7 +5,7 @@ Shippy provides the following feature support for Royal Mail.
 - Tracking
 - Labels (via [Click & Drop](https://www.royalmail.com/business/shipping/click-and-drop))
 
-Royal Mail do not offer live rates via their API. Prices are calculated from built-in Royal Mail price tables. UK prices are Royal Mail's from 5 October 2026, and international and Parcelforce prices are from 7 April 2026.
+Royal Mail do not offer live rates via their API. Prices are calculated from built-in Royal Mail and Parcelforce Worldwide price tables. UK prices and Parcelforce's online prices are from 5 October 2026, and Royal Mail's international prices and Parcelforce's Post Office prices are from 7 April 2026.
 
 ## Prices
 Set `ratesType` to `online` (the default) for Royal Mail's online prices, or `postOffice` for the prices at a Post Office counter.
@@ -67,6 +67,22 @@ Click & Drop only returns labels to Online Business Account (OBA) customers. Oth
 ### Services
 Click & Drop's service codes depend on your account and contract, so Shippy doesn't choose one for you. Map each Shippy service code you create labels for to your account's Click & Drop code with `clickAndDropServiceCodes`. Your account's codes are listed in Click & Drop, and by its API's `GET /services` endpoint. A service you haven't mapped is sent without a service code, and Click & Drop then can't create a label unless your account has a default.
 
+### Shipping Accounts
+A Click & Drop account can hold more than one shipping account, such as a Royal Mail account and a Parcelforce Worldwide account. Click & Drop then needs every order to name the shipping account it's booked on. Set `clickAndDropShippingAccountName` to your main account's name, and `parcelforceShippingAccountName` to your Parcelforce account's name, exactly as Click & Drop lists them. Your account names are listed by the Click & Drop API's `GET /carriers` endpoint.
+
+```php
+use verbb\shippy\carriers\RoyalMail;
+
+new RoyalMail([
+    'useClickAndDropLabels' => true,
+    'clickAndDropApiKey' => '••••••••••••••••',
+    'clickAndDropShippingAccountName' => 'Main Shipping Account',
+    'parcelforceShippingAccountName' => 'My Parcelforce Account',
+]);
+```
+
+Parcelforce services are booked on the Parcelforce account, and every other service on the main account. When `parcelforceShippingAccountName` isn't set, Parcelforce services use the main account too. Neither is set by default, and orders are then sent without a shipping account, which is all an account with a single shipping account needs.
+
 ### Package Formats
 Each package is booked in the Royal Mail format its size and weight fit, using Royal Mail's limits.
 
@@ -97,6 +113,41 @@ $labelResponse = $shipment->getLabels($rate, [
 ```
 
 Shippy doesn't send billing details, because Click & Drop only needs them for address book recipients. Pass `billing` as a label option if your account needs it.
+
+### Parcelforce
+Parcelforce Worldwide services, such as `parcelforce-express-24` and `parcelforce-globalpriority`, are booked through Click & Drop like Royal Mail's own. `RoyalMail::getParcelforceServiceCodes()` lists them. Parcelforce services on a Royal Mail Online Business Account are added to Click & Drop for you. If your account also has a separate Parcelforce shipping account, set `parcelforceShippingAccountName` as described in [Shipping Accounts](#shipping-accounts).
+
+Map each Parcelforce service to your account's Click & Drop code with `clickAndDropServiceCodes`, as for Royal Mail services. Parcelforce codes differ between account types, so check the codes your account lists rather than copying them from elsewhere. For example, Click & Drop lists Parcelforce Express 24 as `PFE24` for Online Postage accounts, while Online Business Accounts have their own codes.
+
+```php
+use verbb\shippy\carriers\RoyalMail;
+
+new RoyalMail([
+    'useClickAndDropLabels' => true,
+    'clickAndDropApiKey' => '••••••••••••••••',
+    'clickAndDropServiceCodes' => [
+        'tracked-24' => 'TPN24',
+        'parcelforce-express-24' => 'PFE24',
+    ],
+]);
+```
+
+Parcelforce rates include extra cover for each package worth more than the £150 Parcelforce includes, when `checkCompensation` is on. Labels don't book that cover for you. Some accounts list extra cover, Saturday delivery and age checks as separate Parcelforce services, so map the service you want, or pass Click & Drop's `postageDetails` fields as label options.
+
+```php
+$labelResponse = $shipment->getLabels($rate, [
+    'postageDetails' => [
+        'sendNotificationsTo' => 'recipient',
+        'receiveEmailNotification' => true,
+        'receiveSmsNotification' => true,
+        'requestSignatureUponDelivery' => true,
+    ],
+]);
+```
+
+Parcelforce uses the recipient's phone number and email for delivery notifications, so include them in the shipment's `to` address. Every package in a Parcelforce shipment gets its own tracking number, which you can read from the label response as described below. Parcelforce items are tracked on the <a href="https://www.parcelforce.com/track-trace" target="_blank">Parcelforce website</a>. Shippy's tracking uses Royal Mail's Tracking API, which may not return Parcelforce items.
+
+Parcelforce labels are built and tested against Click & Drop's published API specification, and haven't been tested with a live Parcelforce account yet.
 
 ### Multiple Packages
 Click & Drop creates one label file for the whole order, so a shipment with several packages returns one label. Its tracking number is the order's, and every package's tracking number is in the label response's `trackingNumbers`.

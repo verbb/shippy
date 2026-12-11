@@ -1,0 +1,26 @@
+{
+    "successCount": 1,
+    "errorsCount": 0,
+    "createdOrders": [
+        {
+            "orderIdentifier": 1002,
+            "orderReference": "ORDER-1002",
+            "createdOn": "2026-12-11T09:30:00Z",
+            "orderDate": "2026-12-11T09:29:00Z",
+            "packages": [
+                {
+                    "packageNumber": 1,
+                    "trackingNumber": "EC123456785GB"
+                },
+                {
+                    "packageNumber": 2,
+                    "trackingNumber": "EC123456799GB"
+                }
+            ],
+            "label": "JVBERi0xLjQKJcOkw7zDtsOfCg==",
+            "labelErrors": [],
+            "generatedDocuments": ["Label"]
+        }
+    ],
+    "failedOrders": []
+}

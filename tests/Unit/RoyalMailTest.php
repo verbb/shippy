@@ -341,6 +341,58 @@ class RoyalMailTest extends TestCase
         $this->assertNotEmpty($response->getRates());
     }
 
+    public function testParcelforceServicesAreListed(): void
+    {
+        $parcelforce = RoyalMail::getParcelforceServiceCodes();
+
+        $this->assertCount(12, $parcelforce);
+        $this->assertSame('Parcelforce Worldwide Express 24', $parcelforce['parcelforce-express-24']);
+        $this->assertSame(array_intersect_key(RoyalMail::getServiceCodes(), $parcelforce), $parcelforce);
+        $this->assertArrayNotHasKey('tracked-24', $parcelforce);
+        $this->assertArrayNotHasKey('special-delivery-1pm', $parcelforce);
+    }
+
+    public function testShippingAccountIsOnlySentWhenSet(): void
+    {
+        // Without a shipping account, orders are sent as before
+        $this->createLabel($this->labelCarrier(), 'parcelforce-express-24');
+        $this->assertArrayNotHasKey('postageDetails', $this->order());
+
+        $this->createLabel($this->labelCarrier(['clickAndDropShippingAccountName' => ' ', 'parcelforceShippingAccountName' => '']), 'parcelforce-express-24');
+        $this->assertArrayNotHasKey('postageDetails', $this->order());
+    }
+
+    public function testParcelforceServicesUseTheParcelforceShippingAccount(): void
+    {
+        $carrier = $this->labelCarrier([
+            'clickAndDropServiceCodes' => ['tracked-24' => 'TPN24', 'parcelforce-express-24' => 'PFE24'],
+            'clickAndDropShippingAccountName' => 'Royal Mail OBA',
+            'parcelforceShippingAccountName' => 'Parcelforce Worldwide',
+        ]);
+
+        $this->createLabel($carrier, 'tracked-24');
+        $this->assertSame(['serviceCode' => 'TPN24', 'shippingAccountName' => 'Royal Mail OBA'], $this->order()['postageDetails']);
+
+        foreach (['parcelforce-express-24', 'parcelforce-globalpriority'] as $serviceCode) {
+            $this->createLabel($carrier, $serviceCode);
+            $this->assertSame('Parcelforce Worldwide', $this->order()['postageDetails']['shippingAccountName'], $serviceCode);
+        }
+
+        // Without a Parcelforce account, Parcelforce services use the main one
+        $carrier->setParcelforceShippingAccountName(null);
+        $this->createLabel($carrier, 'parcelforce-express-24');
+        $this->assertSame(['serviceCode' => 'PFE24', 'shippingAccountName' => 'Royal Mail OBA'], $this->order()['postageDetails']);
+
+        // Only Parcelforce services use a Parcelforce account
+        $carrier = $this->labelCarrier(['parcelforceShippingAccountName' => 'Parcelforce Worldwide']);
+        $this->createLabel($carrier, 'tracked-24');
+        $this->assertArrayNotHasKey('postageDetails', $this->order());
+
+        // A label option still replaces it
+        $this->createLabel($carrier, 'parcelforce-express-24', ['postageDetails' => ['shippingAccountName' => 'Other Account']]);
+        $this->assertSame(['shippingAccountName' => 'Other Account'], $this->order()['postageDetails']);
+    }
+
     public function testUnknownRatesTypeIsRejected(): void
     {
         $this->expectException(InvalidRequestException::class);

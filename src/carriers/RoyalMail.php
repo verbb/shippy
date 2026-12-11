@@ -88,6 +88,15 @@ class RoyalMail extends AbstractCarrier
         ];
     }
 
+    /**
+     * The Parcelforce Worldwide services. Their Click & Drop orders are booked on the Parcelforce shipping account
+     * when `parcelforceShippingAccountName` is set.
+     */
+    public static function getParcelforceServiceCodes(): array
+    {
+        return array_filter(self::getServiceCodes(), fn($serviceCode) => str_starts_with($serviceCode, 'parcelforce-'), ARRAY_FILTER_USE_KEY);
+    }
+
 
     // Properties
     // =========================================================================
@@ -102,6 +111,8 @@ class RoyalMail extends AbstractCarrier
     protected bool $useClickAndDropLabels = false;
     protected array $clickAndDropServiceCodes = [];
     protected bool $includeReturnsLabel = true;
+    protected ?string $clickAndDropShippingAccountName = null;
+    protected ?string $parcelforceShippingAccountName = null;
 
 
     // Public Methods
@@ -226,6 +237,30 @@ class RoyalMail extends AbstractCarrier
     public function setIncludeReturnsLabel(bool $includeReturnsLabel): RoyalMail
     {
         $this->includeReturnsLabel = $includeReturnsLabel;
+
+        return $this;
+    }
+
+    public function getClickAndDropShippingAccountName(): ?string
+    {
+        return $this->clickAndDropShippingAccountName;
+    }
+
+    public function setClickAndDropShippingAccountName(?string $clickAndDropShippingAccountName): RoyalMail
+    {
+        $this->clickAndDropShippingAccountName = $clickAndDropShippingAccountName;
+
+        return $this;
+    }
+
+    public function getParcelforceShippingAccountName(): ?string
+    {
+        return $this->parcelforceShippingAccountName;
+    }
+
+    public function setParcelforceShippingAccountName(?string $parcelforceShippingAccountName): RoyalMail
+    {
+        $this->parcelforceShippingAccountName = $parcelforceShippingAccountName;
 
         return $this;
     }
@@ -388,6 +423,12 @@ class RoyalMail extends AbstractCarrier
                 $order['postageDetails']['serviceCode'] = (string)$serviceCode;
             }
 
+            // Accounts with more than one shipping account, such as Royal Mail and Parcelforce, must name the one
+            // each order is booked on. It's only sent when set, as single-account orders don't need it.
+            if ($shippingAccountName = $this->_getShippingAccountName($rate->getServiceCode())) {
+                $order['postageDetails']['shippingAccountName'] = $shippingAccountName;
+            }
+
             // Label options are Click & Drop order fields, and replace the order's own
             $payload = [
                 'items' => [array_replace_recursive($order, $options)],
@@ -517,6 +558,27 @@ class RoyalMail extends AbstractCarrier
         }
 
         return 'Bearer ' . $key;
+    }
+
+    /**
+     * The Click & Drop shipping account an order for a service is booked on. Parcelforce services use the
+     * Parcelforce account when one is set, and every other service uses the main account.
+     */
+    private function _getShippingAccountName(string $serviceCode): ?string
+    {
+        $names = [$this->clickAndDropShippingAccountName];
+
+        if (array_key_exists($serviceCode, self::getParcelforceServiceCodes())) {
+            array_unshift($names, $this->parcelforceShippingAccountName);
+        }
+
+        foreach ($names as $name) {
+            if (($name = trim((string)$name)) !== '') {
+                return $name;
+            }
+        }
+
+        return null;
     }
 
     /**
