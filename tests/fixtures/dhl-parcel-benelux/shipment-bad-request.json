@@ -1,0 +1,4 @@
+{
+    "key": "shipment.validation",
+    "message": "receiver.address.postalCode: Invalid postal code for country NL"
+}

@@ -1,0 +1,119 @@
+[
+    {
+        "barcode": "JVGL06213497000116381240",
+        "barcodes": [
+            "JVGL06213497000116381240"
+        ],
+        "date": "2026-12-08T23:00:00.000Z",
+        "events": [
+            {
+                "category": "LEG",
+                "leg": {
+                    "network": "ECOMMERCE",
+                    "reference": "Order 1001"
+                },
+                "localTimestamp": "2026-12-09T09:12:00.000+01:00",
+                "status": "LEG_CREATED",
+                "timestamp": "2026-12-09T08:12:00.000Z",
+                "type": "LEG_EVENT"
+            },
+            {
+                "category": "DATA_RECEIVED",
+                "leg": {
+                    "network": "ECOMMERCE"
+                },
+                "localTimestamp": "2026-12-09T09:12:05.000+01:00",
+                "status": "PRENOTIFICATION_RECEIVED",
+                "timestamp": "2026-12-09T08:12:05.000Z",
+                "type": "PIECE_EVENT"
+            },
+            {
+                "category": "UNDERWAY",
+                "leg": {
+                    "network": "ECOMMERCE"
+                },
+                "facility": "UTRPAK",
+                "localTimestamp": "2026-12-09T22:40:00.000+01:00",
+                "status": "PARCEL_SORTED_AT_HUB",
+                "timestamp": "2026-12-09T21:40:00.000Z",
+                "type": "PIECE_EVENT"
+            },
+            {
+                "category": "IN_DELIVERY",
+                "leg": {
+                    "network": "ECOMMERCE"
+                },
+                "facility": "ARNPAK",
+                "localTimestamp": "2026-12-10T08:05:15.000+01:00",
+                "plannedDeliveryTimeframe": "2026-12-10T14:00:00.000+01:00/2026-12-10T18:00:00.000+01:00",
+                "route": "2",
+                "status": "DELIVERY_PLANNED_IN_ROUTE",
+                "timestamp": "2026-12-10T07:05:15.000Z",
+                "type": "PIECE_EVENT"
+            }
+        ],
+        "plannedDeliveryTimeframe": "2026-12-10T14:00:00.000+01:00/2026-12-10T18:00:00.000+01:00",
+        "type": "SHIPMENT",
+        "weight": 1.5
+    },
+    {
+        "barcode": "3SDFC0123456789",
+        "barcodes": [
+            "3SDFC0123456789"
+        ],
+        "date": "2026-12-07T23:00:00.000Z",
+        "deliveredAt": "2026-12-09T13:21:44.000Z",
+        "destination": {
+            "address": {
+                "city": "Utrecht",
+                "countryCode": "NL",
+                "houseNumber": "25",
+                "postalCode": "3542AD",
+                "street": "Reactorweg"
+            },
+            "type": "ADDRESS"
+        },
+        "events": [
+            {
+                "category": "DATA_RECEIVED",
+                "leg": {
+                    "network": "ECOMMERCE"
+                },
+                "localTimestamp": "2026-12-08T10:00:00.000+01:00",
+                "status": "PRENOTIFICATION_RECEIVED",
+                "timestamp": "2026-12-08T09:00:00.000Z",
+                "type": "PIECE_EVENT"
+            },
+            {
+                "category": "IN_DELIVERY",
+                "leg": {
+                    "network": "ECOMMERCE"
+                },
+                "localTimestamp": "2026-12-09T08:30:00.000+01:00",
+                "status": "DELIVERY_PLANNED_IN_ROUTE",
+                "timestamp": "2026-12-09T07:30:00.000Z",
+                "type": "PIECE_EVENT"
+            },
+            {
+                "category": "DELIVERED",
+                "leg": {
+                    "network": "ECOMMERCE"
+                },
+                "deliveryAddress": {
+                    "city": "Utrecht",
+                    "countryCode": "NL",
+                    "houseNumber": "25",
+                    "postalCode": "3542AD",
+                    "street": "Reactorweg"
+                },
+                "localTimestamp": "2026-12-09T14:21:44.000+01:00",
+                "signer": "J. de Vries",
+                "status": "DELIVERED",
+                "timestamp": "2026-12-09T13:21:44.000Z",
+                "type": "PIECE_EVENT"
+            }
+        ],
+        "type": "SHIPMENT",
+        "weight": 2.25
+    }
+]

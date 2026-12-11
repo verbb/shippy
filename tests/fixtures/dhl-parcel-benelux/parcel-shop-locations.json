@@ -1,0 +1,59 @@
+[
+    {
+        "id": "8004-NL-272403",
+        "harmonisedId": "101",
+        "psfKey": "NL-272403",
+        "shopType": "parcelShop",
+        "name": "Primera Utrecht",
+        "keyword": "DHL ServicePoint",
+        "address": {
+            "countryCode": "NL",
+            "zipCode": "3542AD",
+            "postalCode": "3542AD",
+            "city": "UTRECHT",
+            "street": "Reactorweg",
+            "number": "47",
+            "addition": "B",
+            "isBusiness": true
+        },
+        "geoLocation": {"latitude": 52.104301, "longitude": 5.071489},
+        "distance": 284,
+        "openingTimes": [
+            {"timeFrom": "09:00:00.000", "timeTo": "12:30:00.000", "weekDay": 1},
+            {"timeFrom": "13:30:00.000", "timeTo": "18:00:00.000", "weekDay": 1},
+            {"timeFrom": "09:00:00.000", "timeTo": "17:00:00.000", "weekDay": 6}
+        ],
+        "closurePeriods": [],
+        "collectionSchedule": {"frequency": "DAILY", "time": "16:00"},
+        "serviceTypes": ["parcel-last-mile", "parcel-first-mile"],
+        "allowNrParcels": "10",
+        "isPrintless": true
+    },
+    {
+        "id": "8004-NL-410288",
+        "harmonisedId": "101",
+        "psfKey": "NL-410288",
+        "shopType": "packStation",
+        "name": "DHL Parcelstation Utrecht Centraal",
+        "keyword": "DHL Parcelstation",
+        "address": {
+            "countryCode": "NL",
+            "zipCode": "3511CE",
+            "postalCode": "3511CE",
+            "city": "UTRECHT",
+            "street": "Stationsplein",
+            "number": "10",
+            "isBusiness": true
+        },
+        "geoLocation": {"latitude": 52.089444, "longitude": 5.110278},
+        "distance": 1630,
+        "openingTimes": [
+            {"timeFrom": "00:00:00.000", "timeTo": "23:59:00.000", "weekDay": 7}
+        ],
+        "closurePeriods": [],
+        "collectionSchedule": {"frequency": "DAILY", "time": "18:00"},
+        "serviceTypes": ["parcel-last-mile"],
+        "allowNrParcels": "1",
+        "isPrintless": false
+    }
+]

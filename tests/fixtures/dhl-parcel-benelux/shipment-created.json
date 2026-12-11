@@ -1,0 +1,14 @@
+{
+    "shipmentId": "15916857-2a31-4238-a45b-e7ba32e0e320",
+    "product": "DFY-B2C",
+    "shipmentTrackerCode": "JVGL06213497000116381240",
+    "pieces": [
+        {
+            "labelId": "061091e9-f6cf-453e-951d-5a276303d060",
+            "trackerCode": "JVGL06213497000116381240",
+            "parcelType": "SMALL",
+            "pieceNumber": 1,
+            "weight": 1.5
+        }
+    ]
+}
