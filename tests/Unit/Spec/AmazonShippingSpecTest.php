@@ -15,9 +15,9 @@ use verbb\shippy\tests\Support\SpecAssertions;
 
 /**
  * Amazon Shipping requests, fixtures and Amazon's own response examples, checked against Amazon's Shipping API v2
- * model (`tests/specs/amazon-shipping/`, converted from Swagger 2.0 and trimmed from
- * https://github.com/amzn/selling-partner-api-models at commit 040090b166546e0a5b03ed454581fdac880d609b, Apache 2.0
- * licence).
+ * model from https://github.com/amzn/selling-partner-api-models at commit 040090b166546e0a5b03ed454581fdac880d609b,
+ * converted from Swagger 2.0. The model isn't committed, so these tests need it in the `SHIPPY_SPECS` folder as
+ * `amazon-shipping/shippingV2.json`, and are skipped without it.
  *
  * The model's response examples leave out the `payload` that wraps every Selling Partner API result, and differ from
  * its schemas in places, so they're parsed but not validated. The fixtures, in the shapes of Amazon's tutorials, are
