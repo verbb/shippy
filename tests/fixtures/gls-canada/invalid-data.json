@@ -1,0 +1,9 @@
+{
+    "object.property": [
+        "The property is invalid",
+        "Must be between X and Y"
+    ],
+    "object.property2": [
+        "Invalid value was sent"
+    ]
+}

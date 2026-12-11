@@ -1,0 +1,74 @@
+{
+    "delay": 1,
+    "terminalLimit": 1700,
+    "rates": [
+        {
+            "transitDays": 2,
+            "accountType": "GEN",
+            "rateType": "GRD",
+            "cubicWeight": 4.87,
+            "basicCharge": 17.95,
+            "weightCharge": 13.25,
+            "surcharges": [
+                {
+                    "type": "BAS",
+                    "name": "Base",
+                    "amount": 17.95
+                }
+            ],
+            "otherCharge": 5,
+            "subTotal": 28.21,
+            "unitOfMeasurement": "KC",
+            "taxesDetails": [
+                {
+                    "type": "TPS",
+                    "amount": 1.66,
+                    "name": "The goods and services"
+                }
+            ],
+            "taxes": 4.97,
+            "fuelCharge": 4.94,
+            "zoneCharge": 0.0,
+            "total": 38.12
+        },
+        {
+            "transitDays": 2,
+            "accountType": "NEG",
+            "rateType": "GRD",
+            "cubicWeight": 4.87,
+            "basicCharge": 14.36,
+            "weightCharge": 10.6,
+            "surcharges": [
+                {
+                    "type": "BAS",
+                    "name": "Base",
+                    "amount": 14.36
+                }
+            ],
+            "otherCharge": 4,
+            "subTotal": 22.57,
+            "unitOfMeasurement": "KC",
+            "taxesDetails": [
+                {
+                    "type": "TPS",
+                    "amount": 1.33,
+                    "name": "The goods and services"
+                }
+            ],
+            "taxes": 3.98,
+            "fuelCharge": 3.95,
+            "zoneCharge": 0.0,
+            "total": 30.5
+        }
+    ],
+    "singleShipmentCost": 11,
+    "unitOfMeasurement": "KC",
+    "quantity": "1",
+    "parcelType": "Box",
+    "weight": "1.5",
+    "postalCodeDelivery": "H9P2T7",
+    "postalCodePickup": "M5H2N2",
+    "creator": "Shippy",
+    "date": "2026-12-11T03:23:20Z",
+    "warning": ""
+}

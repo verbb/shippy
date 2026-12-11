@@ -1,0 +1,35 @@
+{
+    "delay": 1,
+    "rates": [
+        {
+            "accountType": "GEN",
+            "rateType": "AIR",
+            "cubicWeight": 4.87,
+            "basicCharge": 29.4,
+            "weightCharge": 18.1,
+            "surcharges": [],
+            "otherCharge": 0,
+            "subTotal": 47.5,
+            "unitOfMeasurement": "KC",
+            "taxesDetails": [
+                {
+                    "type": "TPS",
+                    "amount": 2.79,
+                    "name": "The goods and services"
+                }
+            ],
+            "taxes": 8.36,
+            "fuelCharge": 8.31,
+            "zoneCharge": 0.0,
+            "total": 64.17
+        }
+    ],
+    "unitOfMeasurement": "KC",
+    "quantity": "1",
+    "parcelType": "Box",
+    "weight": "1.5",
+    "postalCodeDelivery": "H9P2T7",
+    "postalCodePickup": "M5H2N2",
+    "date": "2026-12-11T03:23:20Z",
+    "warning": ""
+}

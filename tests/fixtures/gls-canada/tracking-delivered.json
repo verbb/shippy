@@ -1,0 +1,96 @@
+{
+    "custRefNum": "INV-1001",
+    "activities": [
+        {
+            "activityDate": "2026-12-08T14:05:00Z",
+            "createDate": "2026-12-08T14:05:00Z",
+            "status": "Picked up",
+            "statusDetail": "Picked up from shipper",
+            "code": "PU",
+            "codeDetail": "PU",
+            "group": "PU",
+            "terminal": "TOR",
+            "parcelId": 1
+        },
+        {
+            "activityDate": "2026-12-10T16:27:31Z",
+            "createDate": "2026-12-10T16:27:31Z",
+            "status": "Delivered",
+            "statusDetail": "Shipper Release NSR",
+            "code": "DL",
+            "codeDetail": "NI",
+            "group": "DL",
+            "additionalInformation": "Package did not need a signature.",
+            "terminal": "MTL",
+            "latitude": 45.46770054493765,
+            "longitude": -73.71983885765076,
+            "height": 10.5,
+            "weight": 5.0,
+            "width": 5.0,
+            "length": 5.5,
+            "parcelId": 1
+        },
+        {
+            "activityDate": "2026-12-09T03:12:00Z",
+            "createDate": "2026-12-09T03:12:00Z",
+            "status": "In transit",
+            "statusDetail": "Arrived at terminal",
+            "code": "TR",
+            "codeDetail": "AR",
+            "group": "TR",
+            "terminal": "MTL",
+            "parcelId": 1
+        }
+    ],
+    "activityImages": [
+        {
+            "imageDate": "2026-12-10T16:27:31Z",
+            "url": "https://example.com/pod/W1234567",
+            "clientName": "Georges",
+            "imageType": "POD"
+        }
+    ],
+    "isAuthorized": true,
+    "id": "78852145",
+    "trackingNumber": "W1234567",
+    "category": "Parcel",
+    "deliveryType": "GRD",
+    "paymentType": "Prepaid",
+    "billingAccount": "400040",
+    "status": "5",
+    "direction": "CA",
+    "unitOfMeasurement": "KC",
+    "sender": {
+        "addressLine1": "100 Queen Street West",
+        "city": "Toronto",
+        "provinceCode": "ON",
+        "postalCode": "M5H2N2",
+        "countryCode": "CA",
+        "customerName": "Shippy Live Test"
+    },
+    "consignee": {
+        "addressLine1": "10500 mystreet",
+        "addressLine2": "Suite 10",
+        "city": "Montreal",
+        "provinceCode": "QC",
+        "postalCode": "H9P2T7",
+        "countryCode": "CA",
+        "customerName": "Test Company",
+        "contact": {
+            "fullName": "FullName Contact",
+            "language": "en",
+            "email": "example@example.com",
+            "telephone": "4501234567"
+        }
+    },
+    "parcels": [
+        {
+            "parcelType": "Box",
+            "quantity": 1,
+            "weight": 5,
+            "length": 5,
+            "depth": 5,
+            "width": 5
+        }
+    ]
+}
