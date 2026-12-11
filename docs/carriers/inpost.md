@@ -139,7 +139,7 @@ Labels are PDF by default, on A6 paper. Pass the `format` label option to choose
 To ask for one of InPost's other formats, pass its media type as `labelFormat`, such as `'labelFormat' => 'text/dpl+json;dpi=203'` for Datamax printers, which InPost offers for some services within Poland.
 
 ### Label Options
-Other label options are added to each InPost shipment request, and replace any of its own values. You can use them for InPost's shipment fields, such as your own references, additional cover, cash on delivery or customs details.
+Other label options are added to each InPost shipment request, and replace any of its own values. You can use them for InPost's shipment fields, such as your own references, additional cover, cash on delivery or customs details. `valueAddedServices` are added to the service's own, so Express or Saturday delivery is kept.
 
 ```php
 $labelResponse = $shipment->getLabels($rate, [

@@ -401,8 +401,9 @@ class InPost extends AbstractCarrier
      * Creates an InPost shipment for each package, because InPost allows one parcel per shipment to a pickup point
      * and in the UK. Each shipment has its own tracking number and label.
      *
-     * Options other than the label format are merged into each shipment request, such as `valueAddedServices`,
-     * `references` or `customsClearance`. The chosen point for the pickup point service is the `pickupPoint` option.
+     * Options other than the label format are merged into each shipment request, such as `references` or
+     * `customsClearance`. `valueAddedServices` are added to the service's own, such as Express delivery. The chosen
+     * point for the pickup point service is the `pickupPoint` option.
      */
     public function getLabels(Shipment $shipment, Rate $rate, array $options = []): ?LabelResponse
     {
@@ -411,6 +412,7 @@ class InPost extends AbstractCarrier
         $pickupPoint = $this->getPickupPointOption($options);
         $options = $this->resolveLabelOptions($options);
         $labelFormat = (string)(Arr::pull($options, 'labelFormat') ?: 'application/pdf+json;format=A6');
+        $valueAddedServices = Arr::pull($options, 'valueAddedServices');
         $serviceCode = (string)$rate->getServiceCode();
 
         if ($this->isPickupPointService($serviceCode) && !$pickupPoint) {
@@ -433,6 +435,10 @@ class InPost extends AbstractCarrier
 
         foreach ($shipment->getPackagesForCarrier($this) as $package) {
             $payload = array_replace_recursive($this->_getShipmentPayload($shipment, $package, $serviceCode, $pickupPoint), $options);
+
+            if (is_array($valueAddedServices) && $valueAddedServices) {
+                $payload['valueAddedServices'] = $this->_mergeValueAddedServices($payload['valueAddedServices'] ?? [], $valueAddedServices);
+            }
 
             $request = new Request([
                 'httpClient' => $httpClient,
@@ -680,6 +686,26 @@ class InPost extends AbstractCarrier
                 'Content-Type' => 'application/json',
             ],
         ]);
+    }
+
+    /**
+     * Adds the `valueAddedServices` label option to the services a shipment already has, such as Express delivery for
+     * `courier-express`, so neither replaces the other. An option service with the same `id` replaces the service's.
+     */
+    private function _mergeValueAddedServices(array $services, array $extra): array
+    {
+        foreach ($extra as $service) {
+            $id = is_array($service) ? ($service['id'] ?? null) : null;
+            $existing = $id === null ? false : array_search($id, array_column($services, 'id'), true);
+
+            if ($existing === false) {
+                $services[] = $service;
+            } else {
+                $services[$existing] = $service;
+            }
+        }
+
+        return array_values($services);
     }
 
     /**

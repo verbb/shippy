@@ -293,6 +293,27 @@ class InPostTest extends TestCase
         $this->assertSame([['id' => 'additionalCover', 'value' => 100, 'currency' => 'PLN']], $body['valueAddedServices']);
     }
 
+    public function testValueAddedServiceOptionsKeepExpressAndSaturdayDelivery(): void
+    {
+        foreach (['courier-express' => ['id' => 'priority', 'value' => 'EXPRESS'], 'courier-saturday' => ['id' => 'saturdayDelivery', 'value' => true]] as $serviceCode => $service) {
+            $carrier = $this->carrier();
+            $this->queueLabel();
+
+            $carrier->getLabels($this->shipment(), $this->rate($carrier, $serviceCode), [
+                'valueAddedServices' => [['id' => 'additionalCover', 'value' => 100, 'currency' => 'PLN'], ['id' => 'smsNotification', 'value' => true]],
+            ]);
+
+            $requests = $this->transport->requests();
+            $body = json_decode((string)$requests[count($requests) - 2]->getBody(), true);
+
+            $this->assertSame([
+                $service,
+                ['id' => 'additionalCover', 'value' => 100, 'currency' => 'PLN'],
+                ['id' => 'smsNotification', 'value' => true],
+            ], $body['valueAddedServices'], $serviceCode);
+        }
+    }
+
     public function testValidationErrorsNameTheFields(): void
     {
         $carrier = $this->carrier();
