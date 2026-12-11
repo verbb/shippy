@@ -1,0 +1,115 @@
+{
+    "results": [
+        {
+            "label": {
+                "shipmentNumber": null,
+                "storageOfficeName": null,
+                "storagePersonName": null,
+                "createdTime": 1796979256000,
+                "sendTime": null,
+                "deliveryTime": null,
+                "shipmentType": "pack",
+                "packCount": 1,
+                "shipmentDescription": "",
+                "weight": 0.5,
+                "senderDeliveryType": null,
+                "senderClient": null,
+                "senderAgent": null,
+                "senderOfficeCode": null,
+                "senderAddress": null,
+                "receiverDeliveryType": null,
+                "receiverClient": null,
+                "receiverAgent": null,
+                "receiverOfficeCode": null,
+                "receiverAddress": null,
+                "hubCode": "",
+                "hubName": "",
+                "hubNameEN": "",
+                "cdCollectedAmount": 0,
+                "cdCollectedCurrency": "",
+                "cdCollectedTime": null,
+                "cdPaidAmount": 0,
+                "cdPaidCurrency": "",
+                "cdPaidTime": null,
+                "totalPrice": 5.62,
+                "currency": "EUR",
+                "discountPercent": 0,
+                "discountAmount": 0,
+                "discountDescription": "",
+                "senderDueAmount": 5.62,
+                "receiverDueAmount": 0,
+                "otherDueAmount": 0,
+                "deliveryAttemptCount": 0,
+                "previousShipmentNumber": "",
+                "services": [
+                    {
+                        "type": "C",
+                        "description": "Куриерска услуга - от / до офис на куриера до 1 кг",
+                        "count": 1,
+                        "paymentSide": "SENDER",
+                        "price": 5.62,
+                        "currency": "EUR"
+                    }
+                ],
+                "lastProcessedInstruction": null,
+                "nextShipments": [],
+                "trackingEvents": [],
+                "pdfURL": "",
+                "expectedDeliveryDate": 1797199200000,
+                "returnShipmentURL": null,
+                "rejectOriginalParcelPaySide": null,
+                "rejectReturnParcelPaySide": null,
+                "shipmentEdition": {
+                    "shipmentNum": 0,
+                    "editionNum": 0,
+                    "editionType": "",
+                    "editionError": "",
+                    "price": "",
+                    "currency": ""
+                },
+                "previousShipment": null,
+                "warnings": "",
+                "shortDeliveryStatus": null,
+                "shortDeliveryStatusEn": null,
+                "routingCode": ""
+            },
+            "error": null,
+            "payAfterAcceptIgnored": null,
+            "delayedDeliveryWarning": "",
+            "delayedRequestWarning": ""
+        },
+        {
+            "label": null,
+            "error": {
+                "type": "ExInvalidParam",
+                "message": " ",
+                "fields": [],
+                "innerErrors": [
+                    {
+                        "type": "ExInvalidParam",
+                        "message": "получател: ",
+                        "fields": [],
+                        "innerErrors": [
+                            {
+                                "type": "ExInvalidParam",
+                                "message": " ",
+                                "fields": [],
+                                "innerErrors": [
+                                    {
+                                        "type": "ExInvalidCity",
+                                        "message": "Невалиднo населено място.",
+                                        "fields": [],
+                                        "innerErrors": []
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            },
+            "payAfterAcceptIgnored": null,
+            "delayedDeliveryWarning": null,
+            "delayedRequestWarning": null
+        }
+    ]
+}

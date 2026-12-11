@@ -1,0 +1,103 @@
+{
+    "shipmentStatuses": [
+        {
+            "status": {
+                "shipmentNumber": "1051600000001",
+                "createdTime": 1796978447000,
+                "sendTime": 1797006000000,
+                "deliveryTime": 1797099000000,
+                "shipmentType": "pack",
+                "packCount": 1,
+                "weight": 0.5,
+                "senderDeliveryType": "door",
+                "receiverDeliveryType": "office",
+                "receiverOfficeCode": "7020",
+                "totalPrice": 4.55,
+                "currency": "€",
+                "expectedDeliveryDate": 1797026400000,
+                "trackingEvents": [
+                    {
+                        "isReceipt": false,
+                        "destinationType": "prepared",
+                        "destinationDetails": "Очаква предаване към Еконт",
+                        "destinationDetailsEn": "Awaiting delivery to Econt",
+                        "officeName": null,
+                        "officeNameEn": null,
+                        "cityName": null,
+                        "cityNameEn": null,
+                        "countryCode": null,
+                        "officeCode": null,
+                        "time": 1796978447000
+                    },
+                    {
+                        "isReceipt": false,
+                        "destinationType": "client",
+                        "destinationDetails": "Получена от получател",
+                        "destinationDetailsEn": "Received by the receiver",
+                        "officeName": "Русе Халите",
+                        "officeNameEn": "Ruse Halite",
+                        "cityName": "Русе",
+                        "cityNameEn": "Ruse",
+                        "countryCode": "BGR",
+                        "officeCode": "7020",
+                        "time": 1797099000000
+                    },
+                    {
+                        "isReceipt": false,
+                        "destinationType": "in_delivery_office",
+                        "destinationDetails": "Пристигнала в офис",
+                        "destinationDetailsEn": "Arrived in office",
+                        "officeName": "Русе Халите",
+                        "officeNameEn": "Ruse Halite",
+                        "cityName": "Русе",
+                        "cityNameEn": "Ruse",
+                        "countryCode": "BGR",
+                        "officeCode": "7020",
+                        "time": 1797062400000
+                    },
+                    {
+                        "isReceipt": false,
+                        "destinationType": "courier_direction",
+                        "destinationDetails": "Пътува по линия",
+                        "destinationDetailsEn": "In route",
+                        "officeName": "София НЛЦ",
+                        "officeNameEn": "Sofia NLC",
+                        "cityName": "София",
+                        "cityNameEn": "Sofia",
+                        "countryCode": "BGR",
+                        "officeCode": "1000",
+                        "time": 1797020400000
+                    }
+                ],
+                "shortDeliveryStatus": "Доставена",
+                "shortDeliveryStatusEn": "Delivered"
+            },
+            "error": null
+        },
+        {
+            "status": {
+                "shipmentNumber": "1051600000002",
+                "receiverDeliveryType": "office",
+                "receiverOfficeCode": "1702",
+                "trackingEvents": [
+                    {
+                        "isReceipt": false,
+                        "destinationType": "in_delivery_office",
+                        "destinationDetails": "Пристигнала в офис",
+                        "destinationDetailsEn": "Arrived in office",
+                        "officeName": "Еконтомат Русе",
+                        "officeNameEn": "Econtomat Ruse",
+                        "cityName": "Русе",
+                        "cityNameEn": "Ruse",
+                        "countryCode": "BGR",
+                        "officeCode": "1702",
+                        "time": 1797062400000
+                    }
+                ],
+                "shortDeliveryStatus": "Пристигнала в офис",
+                "shortDeliveryStatusEn": "Arrived in office"
+            },
+            "error": null
+        }
+    ]
+}

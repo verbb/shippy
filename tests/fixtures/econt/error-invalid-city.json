@@ -1,0 +1,27 @@
+{
+    "type": "ExInvalidParam",
+    "message": " ",
+    "fields": [],
+    "innerErrors": [
+        {
+            "type": "ExInvalidParam",
+            "message": "получател: ",
+            "fields": [],
+            "innerErrors": [
+                {
+                    "type": "ExInvalidParam",
+                    "message": " ",
+                    "fields": [],
+                    "innerErrors": [
+                        {
+                            "type": "ExInvalidCity",
+                            "message": "Невалиднo населено място.",
+                            "fields": [],
+                            "innerErrors": []
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

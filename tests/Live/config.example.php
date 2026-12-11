@@ -115,6 +115,30 @@ return static fn(callable $env) => [
         ],
     ],
 
+    'Econt' => [
+        // e-Econt demo system, with the demo login Econt publishes on its services page
+        'demo' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'username' => 'iasp-dev',
+                'password' => '1Asp-dev',
+            ],
+            'scenarios' => ['domestic-*-small', 'domestic-*-two-parcels', 'domestic-*-heavy'],
+            'trackingNumbers' => array_filter(explode(',', (string)$env('ECONT_DEMO_TRACKING_NUMBERS'))),
+            'labels' => ['serviceCode' => 'door', 'limit' => 2, 'scenarios' => ['domestic-*-small', 'domestic-*-two-parcels']],
+        ],
+        // A label to an office in Ruse, from Econt's demo offices
+        'demo-office' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'username' => 'iasp-dev',
+                'password' => '1Asp-dev',
+            ],
+            'scenarios' => ['domestic-bg-ruse-small'],
+            'labels' => ['serviceCode' => 'office', 'limit' => 1, 'options' => ['pickupPoint' => '7020']],
+        ],
+    ],
+
     'GLSCanada' => [
         // Smart4Integration sandbox. Rates and tracking need only a login, and labels need a linked billing account
         'sandbox' => [

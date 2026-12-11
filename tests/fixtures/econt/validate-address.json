@@ -1,0 +1,58 @@
+{
+    "address": {
+        "id": null,
+        "city": {
+            "id": 35,
+            "country": {
+                "id": 1033,
+                "code2": "BG",
+                "code3": "BGR",
+                "name": "България",
+                "nameEn": "Bulgaria",
+                "isEU": true
+            },
+            "postCode": "7000",
+            "name": "Русе",
+            "nameEn": "Ruse",
+            "regionName": "Русе",
+            "regionNameEn": "Ruse",
+            "phoneCode": "82",
+            "location": null,
+            "expressCityDeliveries": null,
+            "monday": null,
+            "tuesday": null,
+            "wednesday": null,
+            "thursday": null,
+            "friday": null,
+            "saturday": null,
+            "sunday": null,
+            "serviceDays": null,
+            "zoneId": null,
+            "zoneName": null,
+            "zoneNameEn": null,
+            "servingOffices": []
+        },
+        "fullAddress": "пл. Свобода 6",
+        "fullAddressEn": null,
+        "quarter": "",
+        "street": "пл. Свобода",
+        "num": "6",
+        "other": null,
+        "location": {
+            "latitude": 43.84773,
+            "longitude": 25.95456,
+            "confidence": 0
+        },
+        "zip": null,
+        "hezid": null
+    },
+    "validationStatus": "normal",
+    "serviceInfo": {
+        "allowedPacksCourierRequest": true,
+        "deliveryPacksExtraDelayDays": 0,
+        "allowedCargoCourierRequest": true,
+        "deliveryCargoExtraDelayDays": 0,
+        "allowedPalletCourierRequest": true,
+        "deliveryPalletExtraDelayDays": 0
+    }
+}

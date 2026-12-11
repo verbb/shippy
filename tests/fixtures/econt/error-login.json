@@ -1,0 +1,6 @@
+{
+    "type": "ExInvalidParam",
+    "message": "Невалидно потребителско име и/или парола.",
+    "fields": [],
+    "innerErrors": []
+}

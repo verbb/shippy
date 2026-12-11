@@ -48,6 +48,8 @@ return [
         'gr-athens' => $contact('2100000000') + ['street1' => 'Vasilissis Sofias 2', 'city' => 'Athens', 'postalCode' => '10557', 'countryCode' => 'GR'],
         'jp-tokyo' => $contact('0300000000') + ['street1' => '2-8-1 Nishishinjuku', 'city' => 'Shinjuku-ku, Tokyo', 'postalCode' => '163-8001', 'countryCode' => 'JP'],
         'za-cape-town' => $contact('0210000000') + ['street1' => '12 Hertzog Boulevard', 'city' => 'Cape Town', 'stateProvince' => 'WC', 'postalCode' => '8001', 'countryCode' => 'ZA'],
+        'bg-sofia' => $contact('0888000000') + ['street1' => 'бул. Витоша 1', 'city' => 'София', 'postalCode' => '1000', 'countryCode' => 'BG'],
+        'bg-ruse' => $contact('0888000001') + ['street1' => 'пл. Свобода 6', 'city' => 'Русе', 'postalCode' => '7000', 'countryCode' => 'BG'],
     ],
 
     // Used when a profile doesn't name its own origin
@@ -64,6 +66,7 @@ return [
         'DHLExpress' => 'au-melbourne',
         'DHLParcelGermany' => 'de-berlin',
         'DPDGermany' => 'de-berlin',
+        'Econt' => 'bg-sofia',
         'Fastway' => 'au-melbourne',
         'FedEx' => 'us-new-york',
         'FedExFreight' => 'us-new-york',
@@ -82,7 +85,7 @@ return [
     ],
 
     'currencies' => [
-        'AU' => 'AUD', 'NZ' => 'NZD', 'US' => 'USD', 'CA' => 'CAD', 'GB' => 'GBP', 'NL' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'NO' => 'NOK', 'SE' => 'SEK', 'DK' => 'DKK', 'FI' => 'EUR', 'PL' => 'PLN',
+        'AU' => 'AUD', 'NZ' => 'NZD', 'US' => 'USD', 'CA' => 'CAD', 'GB' => 'GBP', 'NL' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'NO' => 'NOK', 'SE' => 'SEK', 'DK' => 'DKK', 'FI' => 'EUR', 'PL' => 'PLN', 'BG' => 'EUR',
     ],
 
     'packages' => [

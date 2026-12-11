@@ -21,6 +21,8 @@ return [
     'DHLParcelGermany' => ['https://api-sandbox.dhl.com/parcel/de/shipping/v2/', 'https://api-sandbox.dhl.com/parcel/de/account/auth/ropc/v1/', 'https://api-sandbox.dhl.com/parcel/de/tracking/v0/'],
     // DPD Cloud Service stage
     'DPDGermany' => ['https://cloud-stage.dpd.com/api/v1/'],
+    // e-Econt demo system, with label PDFs from the demo host's export link
+    'Econt' => ['https://demo.econt.com/ee/services/', 'https://demo.econt.com/ee/api_export.php'],
     'FedEx' => ['https://apis-sandbox.fedex.com/'],
     'FedExFreight' => ['https://apis-sandbox.fedex.com/'],
     'GLSCanada' => ['https://sandbox-smart4i.gls-canada.com/v1/'],

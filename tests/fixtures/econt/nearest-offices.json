@@ -1,0 +1,161 @@
+{
+    "offices": [
+        {
+            "id": 134,
+            "code": "7006",
+            "isMPS": false,
+            "isAPS": false,
+            "name": "Русе Горанов",
+            "nameEn": "Ruse Borisova",
+            "phones": [
+                "+359 00 000 000"
+            ],
+            "emails": [
+                "office@example.com"
+            ],
+            "address": {
+                "id": null,
+                "city": {
+                    "id": 35,
+                    "country": {
+                        "id": 1033,
+                        "code2": "BG",
+                        "code3": "BGR",
+                        "name": "България",
+                        "nameEn": "Bulgaria",
+                        "isEU": true
+                    },
+                    "postCode": "7000",
+                    "name": "Русе",
+                    "nameEn": "Ruse",
+                    "regionName": null,
+                    "regionNameEn": null,
+                    "phoneCode": null,
+                    "location": null,
+                    "expressCityDeliveries": null,
+                    "monday": null,
+                    "tuesday": null,
+                    "wednesday": null,
+                    "thursday": null,
+                    "friday": null,
+                    "saturday": null,
+                    "sunday": null,
+                    "serviceDays": null,
+                    "zoneId": null,
+                    "zoneName": null,
+                    "zoneNameEn": null,
+                    "servingOffices": []
+                },
+                "fullAddress": " Русе ж.к. ЦЮР ул. Видин №1",
+                "fullAddressEn": null,
+                "quarter": "ж.к. ЦЮР",
+                "street": "ул. Видин",
+                "num": "1",
+                "other": "",
+                "location": {
+                    "latitude": 43.84271794047722,
+                    "longitude": 25.953568422615035,
+                    "confidence": 3
+                },
+                "zip": null,
+                "hezid": null
+            },
+            "info": "",
+            "currency": "EUR",
+            "language": null,
+            "normalBusinessHoursFrom": 1796972400000,
+            "normalBusinessHoursTo": 1797012000000,
+            "halfDayBusinessHoursFrom": 1796972400000,
+            "halfDayBusinessHoursTo": 1796986800000,
+            "shipmentTypes": [
+                "post",
+                "courier",
+                "cargo",
+                "pallet"
+            ],
+            "partnerCode": "",
+            "hubCode": "7000",
+            "hubName": "Русе НЛЦ Населено място",
+            "hubNameEn": "Ruse NLC Naseleno myasto",
+            "isDrive": null
+        },
+        {
+            "id": 34676,
+            "code": "7047",
+            "isMPS": false,
+            "isAPS": false,
+            "name": "Русе Дружба",
+            "nameEn": "Ruse Slavyanska",
+            "phones": [
+                "+359 00 000 000"
+            ],
+            "emails": [
+                "office@example.com"
+            ],
+            "address": {
+                "id": null,
+                "city": {
+                    "id": 35,
+                    "country": {
+                        "id": 1033,
+                        "code2": "BG",
+                        "code3": "BGR",
+                        "name": "България",
+                        "nameEn": "Bulgaria",
+                        "isEU": true
+                    },
+                    "postCode": "7000",
+                    "name": "Русе",
+                    "nameEn": "Ruse",
+                    "regionName": null,
+                    "regionNameEn": null,
+                    "phoneCode": null,
+                    "location": null,
+                    "expressCityDeliveries": null,
+                    "monday": null,
+                    "tuesday": null,
+                    "wednesday": null,
+                    "thursday": null,
+                    "friday": null,
+                    "saturday": null,
+                    "sunday": null,
+                    "serviceDays": null,
+                    "zoneId": null,
+                    "zoneName": null,
+                    "zoneNameEn": null,
+                    "servingOffices": []
+                },
+                "fullAddress": " Русе ж.к. Здравец Изток бул. Тутракан №48",
+                "fullAddressEn": null,
+                "quarter": "ж.к. Здравец Изток",
+                "street": "бул. Тутракан",
+                "num": "48",
+                "other": "",
+                "location": {
+                    "latitude": 43.84656478579191,
+                    "longitude": 25.94878516071321,
+                    "confidence": 3
+                },
+                "zip": null,
+                "hezid": null
+            },
+            "info": "",
+            "currency": "EUR",
+            "language": null,
+            "normalBusinessHoursFrom": 1796972400000,
+            "normalBusinessHoursTo": 1797008400000,
+            "halfDayBusinessHoursFrom": 1796972400000,
+            "halfDayBusinessHoursTo": 1796986800000,
+            "shipmentTypes": [
+                "post",
+                "courier",
+                "cargo"
+            ],
+            "partnerCode": "",
+            "hubCode": "7000",
+            "hubName": "Русе НЛЦ Населено място",
+            "hubNameEn": "Ruse NLC Naseleno myasto",
+            "isDrive": null
+        }
+    ]
+}

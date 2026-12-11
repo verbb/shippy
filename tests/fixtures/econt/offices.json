@@ -1,0 +1,317 @@
+{
+    "offices": [
+        {
+            "id": 34676,
+            "code": "7047",
+            "isMPS": false,
+            "isAPS": false,
+            "name": "Русе Дружба",
+            "nameEn": "Ruse Slavyanska",
+            "phones": [
+                "+359 00 000 000"
+            ],
+            "emails": [
+                "office@example.com"
+            ],
+            "address": {
+                "id": null,
+                "city": {
+                    "id": 35,
+                    "country": {
+                        "id": 1033,
+                        "code2": "BG",
+                        "code3": "BGR",
+                        "name": "България",
+                        "nameEn": "Bulgaria",
+                        "isEU": true
+                    },
+                    "postCode": "7000",
+                    "name": "Русе",
+                    "nameEn": "Ruse",
+                    "regionName": null,
+                    "regionNameEn": null,
+                    "phoneCode": null,
+                    "location": null,
+                    "expressCityDeliveries": null,
+                    "monday": null,
+                    "tuesday": null,
+                    "wednesday": null,
+                    "thursday": null,
+                    "friday": null,
+                    "saturday": null,
+                    "sunday": null,
+                    "serviceDays": null,
+                    "zoneId": null,
+                    "zoneName": null,
+                    "zoneNameEn": null,
+                    "servingOffices": []
+                },
+                "fullAddress": " Русе ж.к. Здравец Изток бул. Тутракан №48",
+                "fullAddressEn": " Ruse zh.k. Zdravets Iztok Tutrakan Blvd. №48",
+                "quarter": "ж.к. Здравец Изток",
+                "street": "бул. Тутракан",
+                "num": "48",
+                "other": "",
+                "location": {
+                    "latitude": 43.84656478579191,
+                    "longitude": 25.94878516071321,
+                    "confidence": 3
+                },
+                "zip": null,
+                "hezid": null
+            },
+            "info": "",
+            "currency": "EUR",
+            "language": null,
+            "normalBusinessHoursFrom": 1796972400000,
+            "normalBusinessHoursTo": 1797008400000,
+            "halfDayBusinessHoursFrom": 1796972400000,
+            "halfDayBusinessHoursTo": 1796986800000,
+            "shipmentTypes": [
+                "post",
+                "courier",
+                "cargo"
+            ],
+            "partnerCode": "",
+            "hubCode": "7000",
+            "hubName": "Русе НЛЦ Населено място",
+            "hubNameEn": "Ruse NLC Naseleno myasto",
+            "isDrive": false
+        },
+        {
+            "id": 593,
+            "code": "7020",
+            "isMPS": false,
+            "isAPS": false,
+            "name": "Русе Халите",
+            "nameEn": "Ruse Halite",
+            "phones": [
+                "+359 00 000 000"
+            ],
+            "emails": [
+                "office@example.com"
+            ],
+            "address": {
+                "id": null,
+                "city": {
+                    "id": 35,
+                    "country": {
+                        "id": 1033,
+                        "code2": "BG",
+                        "code3": "BGR",
+                        "name": "България",
+                        "nameEn": "Bulgaria",
+                        "isEU": true
+                    },
+                    "postCode": "7000",
+                    "name": "Русе",
+                    "nameEn": "Ruse",
+                    "regionName": null,
+                    "regionNameEn": null,
+                    "phoneCode": null,
+                    "location": null,
+                    "expressCityDeliveries": null,
+                    "monday": null,
+                    "tuesday": null,
+                    "wednesday": null,
+                    "thursday": null,
+                    "friday": null,
+                    "saturday": null,
+                    "sunday": null,
+                    "serviceDays": null,
+                    "zoneId": null,
+                    "zoneName": null,
+                    "zoneNameEn": null,
+                    "servingOffices": []
+                },
+                "fullAddress": " Русе Централна зона блок.1",
+                "fullAddressEn": " Ruse Tsentralna zona блок.1",
+                "quarter": "Централна зона",
+                "street": null,
+                "num": "",
+                "other": "бл. 1",
+                "location": {
+                    "latitude": 43.85224905774168,
+                    "longitude": 25.95582812126156,
+                    "confidence": 3
+                },
+                "zip": null,
+                "hezid": null
+            },
+            "info": "",
+            "currency": "EUR",
+            "language": null,
+            "normalBusinessHoursFrom": 1796972400000,
+            "normalBusinessHoursTo": 1797006600000,
+            "halfDayBusinessHoursFrom": 1796972400000,
+            "halfDayBusinessHoursTo": 1796986800000,
+            "shipmentTypes": [
+                "post",
+                "courier",
+                "cargo",
+                "pallet"
+            ],
+            "partnerCode": "",
+            "hubCode": "7020",
+            "hubName": "Русе Халите",
+            "hubNameEn": "Ruse Halite",
+            "isDrive": false
+        },
+        {
+            "id": 962,
+            "code": "7028",
+            "isMPS": false,
+            "isAPS": false,
+            "name": "Русе Хан Крум",
+            "nameEn": "Ruse Han Krum",
+            "phones": [
+                "+359 00 000 000"
+            ],
+            "emails": [
+                "office@example.com"
+            ],
+            "address": {
+                "id": null,
+                "city": {
+                    "id": 35,
+                    "country": {
+                        "id": 1033,
+                        "code2": "BG",
+                        "code3": "BGR",
+                        "name": "България",
+                        "nameEn": "Bulgaria",
+                        "isEU": true
+                    },
+                    "postCode": "7000",
+                    "name": "Русе",
+                    "nameEn": "Ruse",
+                    "regionName": null,
+                    "regionNameEn": null,
+                    "phoneCode": null,
+                    "location": null,
+                    "expressCityDeliveries": null,
+                    "monday": null,
+                    "tuesday": null,
+                    "wednesday": null,
+                    "thursday": null,
+                    "friday": null,
+                    "saturday": null,
+                    "sunday": null,
+                    "serviceDays": null,
+                    "zoneId": null,
+                    "zoneName": null,
+                    "zoneNameEn": null,
+                    "servingOffices": []
+                },
+                "fullAddress": " Русе ж.к. Здравец Изток бул. Тутракан №47 тест",
+                "fullAddressEn": " Ruse zh.k. Zdravets Iztok Tutrakan Blvd. №47",
+                "quarter": "ж.к. Здравец Изток",
+                "street": "бул. Тутракан",
+                "num": "47",
+                "other": "тест",
+                "location": {
+                    "latitude": 43.846677096838974,
+                    "longitude": 25.955715541000384,
+                    "confidence": 3
+                },
+                "zip": null,
+                "hezid": null
+            },
+            "info": "",
+            "currency": "EUR",
+            "language": null,
+            "normalBusinessHoursFrom": 1796972400000,
+            "normalBusinessHoursTo": 1797007800000,
+            "halfDayBusinessHoursFrom": 1796972400000,
+            "halfDayBusinessHoursTo": 1796986800000,
+            "shipmentTypes": [
+                "post",
+                "courier",
+                "cargo",
+                "pallet"
+            ],
+            "partnerCode": "",
+            "hubCode": "70001",
+            "hubName": "Русе НЛЦ",
+            "hubNameEn": "Ruse NLC",
+            "isDrive": false
+        },
+        {
+            "id": 106441,
+            "code": "1702",
+            "isMPS": false,
+            "isAPS": true,
+            "name": "Еконтомат Русе",
+            "nameEn": "Econtomat Ruse",
+            "phones": [
+                "+359 00 000 000"
+            ],
+            "emails": [],
+            "address": {
+                "id": null,
+                "city": {
+                    "id": 35,
+                    "country": {
+                        "id": 1033,
+                        "code2": "BG",
+                        "code3": "BGR",
+                        "name": "България",
+                        "nameEn": "Bulgaria",
+                        "isEU": true
+                    },
+                    "postCode": "7000",
+                    "name": "Русе",
+                    "nameEn": "Ruse",
+                    "regionName": null,
+                    "regionNameEn": null,
+                    "phoneCode": null,
+                    "location": null,
+                    "expressCityDeliveries": null,
+                    "monday": null,
+                    "tuesday": null,
+                    "wednesday": null,
+                    "thursday": null,
+                    "friday": null,
+                    "saturday": null,
+                    "sunday": null,
+                    "serviceDays": null,
+                    "zoneId": null,
+                    "zoneName": null,
+                    "zoneNameEn": null,
+                    "servingOffices": []
+                },
+                "fullAddress": " Русе бул. Тутракан №8",
+                "fullAddressEn": " Ruse Tutrakan Blvd. №8",
+                "quarter": null,
+                "street": "бул. Тутракан",
+                "num": "8",
+                "other": "",
+                "location": {
+                    "latitude": null,
+                    "longitude": null,
+                    "confidence": 3
+                },
+                "zip": null,
+                "hezid": null
+            },
+            "info": "",
+            "currency": "EUR",
+            "language": null,
+            "normalBusinessHoursFrom": 1796972400000,
+            "normalBusinessHoursTo": 1797022800000,
+            "halfDayBusinessHoursFrom": 1796972400000,
+            "halfDayBusinessHoursTo": 1796986800000,
+            "shipmentTypes": [
+                "post",
+                "courier",
+                "cargo",
+                "pallet"
+            ],
+            "partnerCode": "",
+            "hubCode": "1702",
+            "hubName": "Еконтомат Русе",
+            "hubNameEn": "Econtomat Ruse",
+            "isDrive": false
+        }
+    ]
+}

@@ -1,0 +1,139 @@
+{
+    "shipmentStatuses": [
+        {
+            "status": {
+                "shipmentNumber": "1051604562639",
+                "storageOfficeName": null,
+                "storagePersonName": null,
+                "createdTime": null,
+                "sendTime": null,
+                "deliveryTime": null,
+                "shipmentType": "pack",
+                "packCount": 2,
+                "shipmentDescription": "Test goods",
+                "weight": 2.5,
+                "senderDeliveryType": "door",
+                "senderClient": {
+                    "id": null,
+                    "name": "S. L. Test",
+                    "nameEn": null,
+                    "phones": [],
+                    "email": null,
+                    "skypeAccounts": [],
+                    "clientNumber": null,
+                    "clientNumberEn": null,
+                    "juridicalEntity": null,
+                    "personalIDType": null,
+                    "personalIDNumber": null,
+                    "companyType": null,
+                    "ein": null,
+                    "ddsEinPrefix": null,
+                    "ddsEin": null,
+                    "registrationAddress": null,
+                    "molName": null,
+                    "molEGN": null,
+                    "molIDNum": null
+                },
+                "senderAgent": null,
+                "senderOfficeCode": "10168",
+                "senderAddress": null,
+                "receiverDeliveryType": "door",
+                "receiverClient": {
+                    "id": null,
+                    "name": "S. Test",
+                    "nameEn": null,
+                    "phones": [],
+                    "email": null,
+                    "skypeAccounts": [],
+                    "clientNumber": null,
+                    "clientNumberEn": null,
+                    "juridicalEntity": null,
+                    "personalIDType": null,
+                    "personalIDNumber": null,
+                    "companyType": null,
+                    "ein": null,
+                    "ddsEinPrefix": null,
+                    "ddsEin": null,
+                    "registrationAddress": null,
+                    "molName": null,
+                    "molEGN": null,
+                    "molIDNum": null
+                },
+                "receiverAgent": null,
+                "receiverOfficeCode": "4044",
+                "receiverAddress": null,
+                "hubCode": null,
+                "hubName": null,
+                "hubNameEN": null,
+                "cdCollectedAmount": null,
+                "cdCollectedCurrency": null,
+                "cdCollectedTime": null,
+                "cdPaidAmount": null,
+                "cdPaidCurrency": null,
+                "cdPaidTime": null,
+                "totalPrice": 8.23,
+                "currency": "€",
+                "discountPercent": null,
+                "discountAmount": null,
+                "discountDescription": null,
+                "senderDueAmount": 8.23,
+                "receiverDueAmount": null,
+                "otherDueAmount": 8.23,
+                "deliveryAttemptCount": null,
+                "previousShipmentNumber": null,
+                "services": [
+                    {
+                        "type": "C",
+                        "description": "Куриерска услуга - от / до офис на куриера до 5 кг",
+                        "count": 1,
+                        "paymentSide": "sender",
+                        "price": 8.23,
+                        "currency": "€"
+                    }
+                ],
+                "lastProcessedInstruction": null,
+                "nextShipments": [],
+                "trackingEvents": [
+                    {
+                        "isReceipt": false,
+                        "destinationType": "prepared",
+                        "destinationDetails": "Очаква предаване към Еконт",
+                        "destinationDetailsEn": "Awaiting delivery to Econt",
+                        "officeName": null,
+                        "officeNameEn": null,
+                        "cityName": null,
+                        "cityNameEn": null,
+                        "countryCode": null,
+                        "officeCode": null,
+                        "time": 1796978447000
+                    }
+                ],
+                "pdfURL": "http://demo.econt.com/ee/api_export.php?exportMethod=printLoading&loading_num=1051604562639&_key=0000000000000000000000000000000000000000",
+                "expectedDeliveryDate": null,
+                "returnShipmentURL": null,
+                "rejectOriginalParcelPaySide": null,
+                "rejectReturnParcelPaySide": null,
+                "shipmentEdition": null,
+                "previousShipment": {
+                    "shipmentNumber": null,
+                    "reason": null,
+                    "pdfURL": null
+                },
+                "warnings": null,
+                "shortDeliveryStatus": "Очаква предаване към Еконт",
+                "shortDeliveryStatusEn": "Awaiting delivery to Econt",
+                "routingCode": null
+            },
+            "error": null
+        },
+        {
+            "status": null,
+            "error": {
+                "type": "econt\\classes\\ExInvalidParam",
+                "message": "Не е намерена пратка с номер 1051600000000.",
+                "fields": [],
+                "innerErrors": []
+            }
+        }
+    ]
+}
