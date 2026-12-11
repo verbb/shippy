@@ -38,6 +38,8 @@ return [
         'nl-amsterdam' => $contact('0200000000') + ['street1' => 'Dam 1', 'city' => 'Amsterdam', 'postalCode' => '1012 JS', 'countryCode' => 'NL'],
         'nl-rotterdam' => $contact('0100000000') + ['street1' => 'Coolsingel 40', 'city' => 'Rotterdam', 'postalCode' => '3011 AD', 'countryCode' => 'NL'],
         'no-oslo' => $contact('22000000') + ['street1' => 'Karl Johans gate 22', 'city' => 'Oslo', 'postalCode' => '0026', 'countryCode' => 'NO'],
+        'pl-warsaw' => $contact('221234567') + ['street1' => 'Plac Zamkowy 4', 'city' => 'Warszawa', 'postalCode' => '00-277', 'countryCode' => 'PL'],
+        'pl-krakow' => $contact('121234567') + ['street1' => 'Rynek Główny 1', 'city' => 'Kraków', 'postalCode' => '31-042', 'countryCode' => 'PL'],
         'se-stockholm' => $contact('0812345678') + ['street1' => 'Hantverkargatan 1', 'city' => 'Stockholm', 'postalCode' => '11221', 'countryCode' => 'SE'],
         'dk-copenhagen' => $contact('33000000') + ['street1' => 'Rådhuspladsen 1', 'city' => 'København V', 'postalCode' => '1550', 'countryCode' => 'DK'],
         'no-bergen' => $contact('55000000') + ['street1' => 'Rådhusgaten 10', 'city' => 'Bergen', 'postalCode' => '5014', 'countryCode' => 'NO'],
@@ -50,6 +52,7 @@ return [
 
     // Used when a profile doesn't name its own origin
     'origins' => [
+        'AmazonShipping' => 'us-new-york',
         'Aramex' => 'au-melbourne',
         'AramexAustralia' => 'au-melbourne',
         'AramexNewZealand' => 'nz-auckland',
@@ -59,10 +62,13 @@ return [
         'Colissimo' => 'fr-paris',
         'CouriersPlease' => 'au-melbourne',
         'DHLExpress' => 'au-melbourne',
+        'DHLParcelGermany' => 'de-berlin',
         'DPDGermany' => 'de-berlin',
         'Fastway' => 'au-melbourne',
         'FedEx' => 'us-new-york',
         'FedExFreight' => 'us-new-york',
+        'GLSCanada' => 'ca-toronto',
+        'InPost' => 'pl-warsaw',
         'Interparcel' => 'au-melbourne',
         'NewZealandPost' => 'nz-auckland',
         'PostNL' => 'nl-amsterdam',
@@ -76,7 +82,7 @@ return [
     ],
 
     'currencies' => [
-        'AU' => 'AUD', 'NZ' => 'NZD', 'US' => 'USD', 'CA' => 'CAD', 'GB' => 'GBP', 'NL' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'NO' => 'NOK', 'SE' => 'SEK', 'DK' => 'DKK', 'FI' => 'EUR',
+        'AU' => 'AUD', 'NZ' => 'NZD', 'US' => 'USD', 'CA' => 'CAD', 'GB' => 'GBP', 'NL' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'NO' => 'NOK', 'SE' => 'SEK', 'DK' => 'DKK', 'FI' => 'EUR', 'PL' => 'PLN',
     ],
 
     'packages' => [

@@ -84,6 +84,7 @@ Shippy supports the following carriers and features.
 
 | Carrier | Rates | Tracking | Labels |
 | ------------------- | :---: | :---: | :---: |
+| Amazon Shipping     | ☑️ | ☑️ | ☑️ |
 | Aramex              | ☑️ | ☑️ |    |
 | Aramex Australia    | ☑️ | ☑️ | ☑️ |
 | Aramex New Zealand  | ☑️ | ☑️ | ☑️ |
@@ -92,10 +93,13 @@ Shippy supports the following carriers and features.
 | Canada Post         | ☑️ | ☑️ | ☑️ |
 | Colissimo           | ☑️ |    |    |
 | DHL Express         | ☑️ | ☑️ | ☑️ |
+| DHL Parcel Germany  | ☑️ | ☑️ | ☑️ |
 | DPD Germany         | ☑️ | ☑️ | ☑️ |
 | Fastway             | ☑️ | ☑️ |    |
 | FedEx               | ☑️ | ☑️ | ☑️ |
 | FedEx Freight       | ☑️ | ☑️ | ☑️ |
+| GLS Canada          | ☑️ | ☑️ | ☑️ |
+| InPost              | ☑️ | ☑️ | ☑️ |
 | Interparcel         | ☑️ | ☑️ |    |
 | New Zealand Post    | ☑️ | ☑️ | ☑️ |
 | PostNL              | ☑️ |    |    |
@@ -107,7 +111,7 @@ Shippy supports the following carriers and features.
 | UPS Freight         | ☑️ | ☑️ | ☑️ |
 | USPS                | ☑️ | ☑️ | ☑️ |
 
-DPD Germany and PostNord have no public prices, so their rates come from a price table you provide.
+DHL Parcel Germany, DPD Germany, InPost and PostNord have no public prices, so their rates come from a price table you provide.
 
 ### New Carriers
 We'd love to grow the package to support as many carriers as we can. You can either:

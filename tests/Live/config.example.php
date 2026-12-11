@@ -49,6 +49,57 @@ return static fn(callable $env) => [
         ],
     ],
 
+    'AmazonShipping' => [
+        // SP-API sandbox, with a self-authorised private app. Sandbox service IDs can differ from production, so take
+        // the label service code from a sandbox rates run first
+        'us-sandbox' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'clientId' => $env('AMAZON_SHIPPING_CLIENT_ID'),
+                'clientSecret' => $env('AMAZON_SHIPPING_CLIENT_SECRET'),
+                'refreshToken' => $env('AMAZON_SHIPPING_REFRESH_TOKEN'),
+                'shippingBusinessId' => 'AmazonShipping_US',
+            ],
+            'from' => 'us-new-york',
+            'scenarios' => ['domestic-*-small', 'domestic-*-two-parcels'],
+            'trackingNumbers' => array_filter([$env('AMAZON_SHIPPING_US_TRACKING_NUMBER')]),
+            'labels' => ['serviceCode' => 'std-us-swa-mfn'],
+        ],
+        'uk-sandbox' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'clientId' => $env('AMAZON_SHIPPING_CLIENT_ID'),
+                'clientSecret' => $env('AMAZON_SHIPPING_CLIENT_SECRET'),
+                'refreshToken' => $env('AMAZON_SHIPPING_REFRESH_TOKEN'),
+                'shippingBusinessId' => 'AmazonShipping_UK',
+            ],
+            'from' => 'gb-london',
+            'scenarios' => ['domestic-*-small'],
+            'trackingNumbers' => array_filter([$env('AMAZON_SHIPPING_UK_TRACKING_NUMBER')]),
+            'labels' => ['serviceCode' => 'SWA-UK-PREM'],
+        ],
+    ],
+
+    'DHLParcelGermany' => [
+        // Parcel DE sandbox, with DHL's published shared sandbox user and an app from the DHL Developer Portal. Rates need
+        // a price table
+        'sandbox' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'apiKey' => $env('DHL_PARCEL_GERMANY_SANDBOX_API_KEY'),
+                'apiSecret' => $env('DHL_PARCEL_GERMANY_SANDBOX_API_SECRET'),
+                'username' => 'user-valid',
+                'password' => $env('DHL_PARCEL_GERMANY_SANDBOX_PASSWORD'),
+                'accountNumber' => '3333333333',
+                'participation' => '02',
+                'trackingUsername' => $env('DHL_PARCEL_GERMANY_SANDBOX_TRACKING_USERNAME'),
+                'trackingPassword' => $env('DHL_PARCEL_GERMANY_SANDBOX_TRACKING_PASSWORD'),
+            ],
+            'trackingNumbers' => array_filter([$env('DHL_PARCEL_GERMANY_SANDBOX_TRACKING_NUMBER')]),
+            'labels' => ['serviceCode' => 'V01PAK'],
+        ],
+    ],
+
     'DPDGermany' => [
         // DPD Cloud Service stage, with credentials from a DPD developer sign-up. Rates need a price table
         'sandbox' => [
@@ -61,6 +112,41 @@ return static fn(callable $env) => [
             ],
             'trackingNumbers' => array_filter([$env('DPD_GERMANY_SANDBOX_TRACKING_NUMBER')]),
             'labels' => ['serviceCode' => 'Classic'],
+        ],
+    ],
+
+    'GLSCanada' => [
+        // Smart4Integration sandbox. Rates and tracking need only a login, and labels need a linked billing account
+        'sandbox' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'username' => $env('GLS_CANADA_SANDBOX_USERNAME'),
+                'password' => $env('GLS_CANADA_SANDBOX_PASSWORD'),
+                'billingAccount' => $env('GLS_CANADA_BILLING_ACCOUNT'),
+            ],
+            'required' => ['username', 'password'],
+            'scenarios' => ['domestic-*', 'intl-us-*'],
+            'trackingNumbers' => array_filter(explode(',', (string)$env('GLS_CANADA_TRACKING_NUMBERS'))),
+            'labels' => ['serviceCode' => 'GRD'],
+        ],
+    ],
+
+    'InPost' => [
+        // InPost Global stage, with credentials InPost issues to contract customers. Rates need a price table
+        'stage' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'clientId' => $env('INPOST_STAGE_CLIENT_ID'),
+                'clientSecret' => $env('INPOST_STAGE_CLIENT_SECRET'),
+                'organizationId' => $env('INPOST_STAGE_ORGANIZATION_ID'),
+                'sendingMethod' => 'ANY_POINT',
+                'priceTable' => ['rows' => [
+                    ['service' => 'pickup-point', 'countries' => 'domestic', 'maxWeight' => 25, 'price' => 16.51],
+                    ['service' => 'courier', 'countries' => 'domestic', 'maxWeight' => 25, 'price' => 22.00],
+                ]],
+            ],
+            'trackingNumbers' => array_filter([$env('INPOST_STAGE_TRACKING_NUMBER')]),
+            'labels' => ['serviceCode' => 'courier'],
         ],
     ],
 

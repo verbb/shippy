@@ -9,16 +9,23 @@
  */
 
 return [
+    // SP-API sandboxes for North America (US) and Europe (UK, FR, IT, ES), with tokens from Login with Amazon
+    'AmazonShipping' => ['https://sandbox.sellingpartnerapi-na.amazon.com/', 'https://sandbox.sellingpartnerapi-eu.amazon.com/', 'https://api.amazon.com/auth/o2/token'],
     // Shipping and Tracking test bed. The Postage Assessment Calculator has no sandbox
     'AustraliaPost' => ['https://digitalapi.auspost.com.au/test/'],
     'CanadaPost' => ['https://ct.soa-gw.canadapost.ca/'],
     'CouriersPlease' => ['https://api-test.couriersplease.com.au/'],
     // MyDHL API test environment. Shipment Tracking - Unified has no sandbox
     'DHLExpress' => ['https://express.api.dhl.com/mydhlapi/test/'],
+    // Parcel DE sandbox. Location Finder has no sandbox, so pickup points aren't live tested
+    'DHLParcelGermany' => ['https://api-sandbox.dhl.com/parcel/de/shipping/v2/', 'https://api-sandbox.dhl.com/parcel/de/account/auth/ropc/v1/', 'https://api-sandbox.dhl.com/parcel/de/tracking/v0/'],
     // DPD Cloud Service stage
     'DPDGermany' => ['https://cloud-stage.dpd.com/api/v1/'],
     'FedEx' => ['https://apis-sandbox.fedex.com/'],
     'FedExFreight' => ['https://apis-sandbox.fedex.com/'],
+    'GLSCanada' => ['https://sandbox-smart4i.gls-canada.com/v1/'],
+    // Stage, with tokens from the same host. Credentials need an InPost contract
+    'InPost' => ['https://stage-api.inpost-group.com/'],
     // UAT, with tokens from New Zealand Post's single OAuth server
     'NewZealandPost' => ['https://api.uat.nzpost.co.nz/', 'https://oauth.nzpost.co.nz/as/token.oauth2'],
     // Developer Portal sandbox
