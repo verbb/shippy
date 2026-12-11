@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<response>
+  <status>ok</status>
+  <result>
+    <record>
+      <dateTime>2026-12-10T09:15:00</dateTime>
+      <statusCode>1</statusCode>
+      <codeText>received data</codeText>
+      <statusText>The e-shop has sent the packet data.</statusText>
+      <branchId>0</branchId>
+      <destinationBranchId>0</destinationBranchId>
+      <externalTrackingCode></externalTrackingCode>
+    </record>
+  </result>
+</response>

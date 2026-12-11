@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<response>
+  <status>fault</status>
+  <fault>PacketAttributesFault</fault>
+  <string>Invalid packet attributes</string>
+  <detail>
+    <attributes>
+      <fault>
+        <name>addressId</name>
+        <fault>Unknown addressId.</fault>
+      </fault>
+      <fault>
+        <name>phone</name>
+        <fault>Invalid phone number.</fault>
+      </fault>
+    </attributes>
+  </detail>
+</response>

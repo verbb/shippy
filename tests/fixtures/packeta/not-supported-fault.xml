@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<response>
+  <status>fault</status>
+  <fault>NotSupportedFault</fault>
+  <string>The action is not supported by the carrier.</string>
+  <detail></detail>
+</response>

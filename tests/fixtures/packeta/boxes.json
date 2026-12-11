@@ -1,0 +1,71 @@
+[
+    {
+        "id": "8292",
+        "type": "zbox",
+        "name": "Z-BOX Praha 4, Braník, Vavřenova 1172/12 (Billa)",
+        "place": "Z-BOX",
+        "street": "Vavřenova 1172/12",
+        "city": "Praha",
+        "zip": "142 00",
+        "country": "cz",
+        "currency": "CZK",
+        "status": {"statusId": "1", "description": "In operation"},
+        "codAllowed": "1",
+        "displayFrontend": "1",
+        "directionsCar": {},
+        "directionsPublic": {},
+        "wheelchairAccessible": "no",
+        "creditCardPayment": "yes",
+        "dressingRoom": "0",
+        "claimAssistant": "0",
+        "packetConsignment": "1",
+        "latitude": "50.02433",
+        "longitude": "14.4267",
+        "url": "https://www.zasilkovna.cz/pobocky/z-box-praha-4-branik-vavrenova-1172-12-billa",
+        "maxWeight": "15",
+        "labelRouting": "C10-411-8292",
+        "labelName": "Z-BOX Praha 4, Braník, Vavřenova 1172/12 (Billa)",
+        "photos": [],
+        "openingHours": {
+            "regular": {
+                "monday": "00:00–23:59",
+                "tuesday": "00:00–23:59",
+                "wednesday": "00:00–23:59",
+                "thursday": "00:00–23:59",
+                "friday": "00:00–23:59",
+                "saturday": "00:00–23:59",
+                "sunday": "00:00–23:59"
+            },
+            "exceptions": {
+                "exception": [
+                    {"date": "2026-12-24", "hours": "00:00–23:59"}
+                ]
+            }
+        }
+    },
+    {
+        "id": "18579",
+        "type": "zbox",
+        "name": "Z-BOX Praha 9, Libeň, Českomoravská 2408",
+        "place": "Z-BOX",
+        "street": "Českomoravská 2408",
+        "city": "Praha",
+        "zip": "190 00",
+        "country": "cz",
+        "currency": "CZK",
+        "status": {"statusId": "1", "description": "In operation"},
+        "codAllowed": "0",
+        "displayFrontend": "1",
+        "wheelchairAccessible": "no",
+        "creditCardPayment": "yes",
+        "dressingRoom": "0",
+        "claimAssistant": "0",
+        "packetConsignment": "1",
+        "latitude": "50.10598",
+        "longitude": "14.49180",
+        "url": "https://www.zasilkovna.cz/pobocky/z-box-praha-9-liben",
+        "maxWeight": "15",
+        "photos": [],
+        "openingHours": {"regular": {"monday": "00:00–23:59", "tuesday": "00:00–23:59", "wednesday": "00:00–23:59", "thursday": "00:00–23:59", "friday": "00:00–23:59", "saturday": "00:00–23:59", "sunday": "00:00–23:59"}, "exceptions": []}
+    }
+]
