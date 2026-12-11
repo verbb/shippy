@@ -120,6 +120,18 @@ class TestCarrier extends AbstractCarrier
     }
 
     public ?int $lastStatusCode = null;
+    public ?string $apiPassword = null;
+    public array $ratePayload = [];
+
+    public function setApiPassword(?string $apiPassword): void
+    {
+        $this->apiPassword = $apiPassword;
+    }
+
+    public function setRatePayload(array $ratePayload): void
+    {
+        $this->ratePayload = $ratePayload;
+    }
     public bool $throwWhileParsing = false;
     public bool $returnNothing = false;
     public array $errorsAfterFetch = [];
@@ -129,6 +141,7 @@ class TestCarrier extends AbstractCarrier
         $request = new Request([
             'method' => 'GET',
             'endpoint' => 'rates',
+            'payload' => $this->ratePayload,
         ]);
 
         $data = $this->fetchRates($request, function(Response $response) {

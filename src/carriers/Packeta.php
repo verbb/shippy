@@ -501,6 +501,12 @@ class Packeta extends AbstractCarrier
     // Protected Methods
     // =========================================================================
 
+    protected function getLogSecrets(): array
+    {
+        // The pickup point feeds put the API key in the URL, and it can be derived from the password
+        return array_merge(parent::getLogSecrets(), [(string)$this->getApiKey()]);
+    }
+
     protected function getLabelFormatOptions(string $format, array $labelOptions): array
     {
         if ($format === Label::FORMAT_ZPL) {

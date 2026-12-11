@@ -7,6 +7,7 @@
 - Add pickup point lookups. `getPickupPoints()` returns the pickup points near an address for carriers that support them, `canFetchPickupPoints()` and `isPickupPointService()` say which carriers and services use them, and the `pickupPoint` label option sends the chosen point with the label.
 - Add the `beforeFetchPickupPoints` and `afterFetchPickupPoints` events.
 - Add `fetchPickupPoints()`, `getPickupPointOption()` and `getPriceTableRateResponse()` for carriers, including custom carriers.
+- Add `getLogSecrets()` for carriers, which lists values that must never be logged.
 - Add the Amazon Shipping carrier, with rates, tracking, PDF, PNG and ZPL labels, and Amazon Hub Counter lookups, for shippers in the United States, United Kingdom, France, Italy and Spain who don’t sell on Amazon.
 - Add the bpost carrier, with PDF, PNG and ZPL labels through Shipping Manager, tracking, and post office, post point and parcel locker lookups. Rates come from your own price table, as bpost has no public prices for business customers.
 - Add the Chronopost carrier, with rates from your contract through QuickCost, tracking, PDF and ZPL labels, and Chrono Relais pickup point lookups.
@@ -38,6 +39,7 @@
 - PostNL tracking and labels now throw an `InvalidRequestException` when the API settings are missing, in place of a “Not implemented” exception.
 
 ### Fixed
+- Fix the debug log recording carrier credentials. Passwords, API keys, secrets and tokens in request headers, payloads, URLs and responses are now logged as `[redacted]`.
 - Fix Australia Post ZPL labels failing with the default layout.
 - Fix Australia Post labels failing when the layout wasn’t valid for one of the print groups.
 

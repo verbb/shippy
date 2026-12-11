@@ -16,3 +16,19 @@ Shippy::setLogger($logger);
 
 With this in place, all logging that Shippy does will be routed through your Monolog logger, and into a `shippy.log` file within your application. This will include debug and error logging, which is configurable through your Monolog `Logger` instance.
 
+
+## Credentials
+Debug logging records each request a carrier sends and the response it gets back, but never the credentials in them. Shippy replaces these with `[redacted]` before anything is logged:
+
+- Guzzle's `auth` option.
+- Any header, field or XML element whose name contains `password`, `passphrase`, `secret`, `token`, `apiKey` (or `api_key`) or `authorization`.
+- The value of any carrier setting whose name ends in `password`, `passphrase`, `secret`, `token` or `key`, wherever it appears, including the URL and the response.
+
+A [custom carrier](../carriers/custom-carrier.md) can hide other values, such as an access token it fetches itself, by overriding `getLogSecrets()`.
+
+```php
+protected function getLogSecrets(): array
+{
+    return array_merge(parent::getLogSecrets(), [$this->accessToken]);
+}
+```

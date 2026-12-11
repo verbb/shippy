@@ -46,6 +46,9 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     public const EVENT_BEFORE_FETCH_PICKUP_POINTS = 'beforeFetchPickupPoints';
     public const EVENT_AFTER_FETCH_PICKUP_POINTS = 'afterFetchPickupPoints';
 
+    private const LOG_REDACTED = '[redacted]';
+    private const LOG_SECRET_NAMES = 'password|passphrase|secret|token|api[-_]?key|authorization';
+
 
     // Static Methods
     // =========================================================================
@@ -634,6 +637,26 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         return $data;
     }
 
+    /**
+     * Returns the values that must never reach Shippy's log, such as passwords, API keys and tokens. These are the
+     * carrier's own settings whose names end in password, passphrase, secret, token or key. A carrier can add others,
+     * such as an access token it fetches at runtime.
+     *
+     * @return string[]
+     */
+    protected function getLogSecrets(): array
+    {
+        $secrets = [];
+
+        foreach (get_object_vars($this) as $name => $value) {
+            if (is_string($value) && preg_match('/(password|passphrase|secret|token|key)$/i', $name)) {
+                $secrets[] = $value;
+            }
+        }
+
+        return $secrets;
+    }
+
     protected function request(Request $request): ?Response
     {
         try {
@@ -658,7 +681,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
 
             Shippy::error('{name} Request Error: “{message}” {file}:{line}', [
                 'name' => static::getName(),
-                'message' => $messageText,
+                'message' => $this->_redactLogText($messageText),
                 'file' => $exception->getFile(),
                 'line' => $exception->getLine(),
             ]);
@@ -711,8 +734,8 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 'name' => static::getName(),
                 'label' => $label,
                 'method' => $request->getMethod(),
-                'endpoint' => $request->getEndpoint(),
-                'payload' => Json::encode($request->getPayload()),
+                'endpoint' => $this->_redactLogText($request->getEndpoint()),
+                'payload' => $this->_redactLogText(Json::encode($this->_redactLogPayload($request->getPayload()))),
             ]);
 
             // Perform the actual request to fetch the data from the carrier
@@ -726,7 +749,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                     'name' => static::getName(),
                     'label' => $label,
                     'baseUri' => $baseUri,
-                    'endpoint' => $request->getEndpoint(),
+                    'endpoint' => $this->_redactLogText($request->getEndpoint()),
                 ]);
             }
 
@@ -761,7 +784,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             Shippy::debug('{name} {label} Response: {response}', [
                 'name' => static::getName(),
                 'label' => $label,
-                'response' => preg_match('//u', $content) ? $content : '[' . strlen($content) . ' bytes]',
+                'response' => preg_match('//u', $content) ? $this->_redactLogText($content) : '[' . strlen($content) . ' bytes]',
             ]);
 
             return $data;
@@ -769,7 +792,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             Shippy::error('{name} {label} Request Error: “{message}” {file}:{line}', [
                 'name' => static::getName(),
                 'label' => $label,
-                'message' => $exception->getMessage(),
+                'message' => $this->_redactLogText($exception->getMessage()),
                 'file' => $exception->getFile(),
                 'line' => $exception->getLine(),
             ]);
@@ -802,6 +825,73 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 '__failures' => $failures,
             ];
         }
+    }
+
+    /**
+     * Hides credentials in a request payload before it's logged: Guzzle's `auth` option, and any header, field or XML
+     * element whose name looks like a password, secret, token, API key or authorisation.
+     */
+    private function _redactLogPayload(array $payload, bool $isTopLevel = true): array
+    {
+        foreach ($payload as $key => $value) {
+            if (is_string($key) && (($isTopLevel && $key === 'auth') || preg_match('/' . self::LOG_SECRET_NAMES . '/i', $key))) {
+                $payload[$key] = self::LOG_REDACTED;
+            } elseif (is_array($value)) {
+                $payload[$key] = $this->_redactLogPayload($value, false);
+            } elseif (is_string($value)) {
+                $payload[$key] = $this->_redactLogMarkup($value);
+            }
+        }
+
+        return $payload;
+    }
+
+    /**
+     * Hides the values of XML elements and JSON fields whose names look like credentials, in a request body sent as a
+     * string.
+     */
+    private function _redactLogMarkup(string $body): string
+    {
+        $body = preg_replace('/<((?:[\w.-]+:)?[\w.-]*(?:' . self::LOG_SECRET_NAMES . ')[\w.-]*)(\s[^>]*)?>[^<]*<\/\1>/i', '<$1$2>' . self::LOG_REDACTED . '</$1>', $body) ?? $body;
+
+        return preg_replace('/("[^"]*(?:' . self::LOG_SECRET_NAMES . ')[^"]*"\s*:\s*)"(?:[^"\\\\]|\\\\.)*"/i', '$1"' . self::LOG_REDACTED . '"', $body) ?? $body;
+    }
+
+    /**
+     * Replaces the carrier's secrets wherever they appear in text about to be logged, as they are and as they'd be
+     * escaped in JSON, XML or a URL.
+     */
+    private function _redactLogText(string $text): string
+    {
+        $search = [];
+
+        foreach ($this->getLogSecrets() as $secret) {
+            $secret = (string)$secret;
+
+            // Very short values would hide unrelated text, and aren't real credentials
+            if (strlen($secret) < 4) {
+                continue;
+            }
+
+            foreach ([$secret, htmlspecialchars($secret, ENT_QUOTES | ENT_XML1), rawurlencode($secret), urlencode($secret)] as $form) {
+                $search[] = $form;
+
+                foreach ([0, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE] as $flags) {
+                    $search[] = substr((string)json_encode($form, $flags), 1, -1);
+                }
+            }
+        }
+
+        $search = array_unique(array_filter($search, fn(string $form) => $form !== ''));
+
+        if (!$search) {
+            return $text;
+        }
+
+        // Replace longer forms first, so a secret inside another is still hidden whole
+        usort($search, fn(string $a, string $b) => strlen($b) <=> strlen($a));
+
+        return str_replace($search, self::LOG_REDACTED, $text);
     }
 
     private function _addResponseFailures(string $operation, Response $response, array $data): array
