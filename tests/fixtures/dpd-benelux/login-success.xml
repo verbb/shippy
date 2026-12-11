@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <soap:Body>
+        <getAuthResponse xmlns="http://dpd.com/common/service/types/LoginService/2.1">
+            <return>
+                <delisId>KD000000</delisId>
+                <customerUid>KD000000</customerUid>
+                <authToken>c2hpcHB5LXRlc3QtdG9rZW4tMDAwMDAx</authToken>
+                <depot>0522</depot>
+                <authTokenExpires>2099-12-12T08:37:02.635086Z</authTokenExpires>
+            </return>
+        </getAuthResponse>
+    </soap:Body>
+</soap:Envelope>

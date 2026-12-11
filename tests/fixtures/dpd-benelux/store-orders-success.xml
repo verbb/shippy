@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <soap:Body>
+        <storeOrdersResponse xmlns="http://dpd.com/common/service/types/ShipmentService/3.5">
+            <orderResult>
+                <parcellabelsPDF>JVBERi0xLjQKJcOkw7zDtsOfCjIgMCBvYmoKPDwvTGVuZ3RoIDMgMCBSPj4Kc3RyZWFtCnNoaXBweS10ZXN0LWxhYmVsCmVuZHN0cmVhbQplbmRvYmoKJSVFT0YK</parcellabelsPDF>
+                <shipmentResponses>
+                    <identificationNumber/>
+                    <mpsId>MPS0522000000000120261211</mpsId>
+                    <parcelInformation>
+                        <parcelLabelNumber>05220000000001</parcelLabelNumber>
+                    </parcelInformation>
+                    <parcelInformation>
+                        <parcelLabelNumber>05220000000002</parcelLabelNumber>
+                    </parcelInformation>
+                </shipmentResponses>
+            </orderResult>
+        </storeOrdersResponse>
+    </soap:Body>
+</soap:Envelope>

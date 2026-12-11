@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+    <soap:Body>
+        <soap:Fault>
+            <faultcode>soap:Server</faultcode>
+            <faultstring>Fault occured</faultstring>
+            <detail>
+                <ns1:authenticationFault xmlns:ns1="http://dpd.com/common/service/types/Authentication/2.0">
+                    <errorCode>LOGIN_6</errorCode>
+                    <errorMessage>Your session has expired</errorMessage>
+                </ns1:authenticationFault>
+            </detail>
+        </soap:Fault>
+    </soap:Body>
+</soap:Envelope>

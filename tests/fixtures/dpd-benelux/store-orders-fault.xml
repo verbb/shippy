@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <soap:Body>
+        <storeOrdersResponse xmlns="http://dpd.com/common/service/types/ShipmentService/3.5">
+            <orderResult>
+                <shipmentResponses>
+                    <identificationNumber/>
+                    <faults>
+                        <faultCode xmlns="">COMMON_7</faultCode>
+                        <message xmlns="">The zip code is invalid. Check the postal code via the websites of national postal services and adjust it.</message>
+                    </faults>
+                </shipmentResponses>
+            </orderResult>
+        </storeOrdersResponse>
+    </soap:Body>
+</soap:Envelope>

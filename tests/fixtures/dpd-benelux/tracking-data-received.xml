@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <soap:Body>
+        <getTrackingDataResponse xmlns="http://dpd.com/common/service/types/ParcelLifeCycleService/2.0">
+            <trackingresult>
+                <shipmentInfo>
+                    <serviceDescription>
+                        <label>
+                            <content>Your DPD service:</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </label>
+                        <content>
+                            <content>DPD BUSINESS</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </content>
+                    </serviceDescription>
+                    <status>SHIPMENT</status>
+                    <label>
+                        <content>Parcel data received</content>
+                        <bold>false</bold>
+                        <paragraph>false</paragraph>
+                    </label>
+                    <description/>
+                    <statusHasBeenReached>false</statusHasBeenReached>
+                    <isCurrentStatus>false</isCurrentStatus>
+                    <showContactInfo>false</showContactInfo>
+                </shipmentInfo>
+            </trackingresult>
+        </getTrackingDataResponse>
+    </soap:Body>
+</soap:Envelope>

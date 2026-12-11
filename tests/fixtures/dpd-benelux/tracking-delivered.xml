@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+    <soap:Body>
+        <getTrackingDataResponse xmlns="http://dpd.com/common/service/types/ParcelLifeCycleService/2.0">
+            <trackingresult>
+                <shipmentInfo>
+                    <serviceDescription>
+                        <label>
+                            <content>Your DPD service:</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </label>
+                        <content>
+                            <content>DPD HOME</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </content>
+                    </serviceDescription>
+                    <status>SHIPMENT</status>
+                    <label>
+                        <content>Parcel data received</content>
+                        <bold>false</bold>
+                        <paragraph>false</paragraph>
+                    </label>
+                    <description/>
+                    <statusHasBeenReached>false</statusHasBeenReached>
+                    <isCurrentStatus>false</isCurrentStatus>
+                    <showContactInfo>false</showContactInfo>
+                </shipmentInfo>
+                <statusInfo>
+                    <status>PickedUp</status>
+                    <label>
+                        <content>Parcel picked up</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </label>
+                    <description>
+                        <content>
+                            <content>The parcel has been picked up by DPD.</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </content>
+                    </description>
+                    <statusHasBeenReached>true</statusHasBeenReached>
+                    <isCurrentStatus>false</isCurrentStatus>
+                    <showContactInfo>true</showContactInfo>
+                    <location>
+                        <content>Oirschot (NL)</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </location>
+                    <date>
+                        <content>12/9/2026 4:12:40 PM</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </date>
+                </statusInfo>
+                <statusInfo>
+                    <status>BetweenDepots</status>
+                    <label>
+                        <content>In transit</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </label>
+                    <description>
+                        <content>
+                            <content>The parcel is at the parcel dispatch centre.</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </content>
+                    </description>
+                    <statusHasBeenReached>true</statusHasBeenReached>
+                    <isCurrentStatus>false</isCurrentStatus>
+                    <showContactInfo>true</showContactInfo>
+                    <location>
+                        <content>Veenendaal (NL)</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </location>
+                    <date>
+                        <content>12/9/2026 8:52:14 PM</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </date>
+                </statusInfo>
+                <statusInfo>
+                    <status>Depot</status>
+                    <label>
+                        <content>Parcel out for delivery</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </label>
+                    <description>
+                        <content>
+                            <content>At parcel delivery centre.</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </content>
+                    </description>
+                    <statusHasBeenReached>true</statusHasBeenReached>
+                    <isCurrentStatus>false</isCurrentStatus>
+                    <showContactInfo>true</showContactInfo>
+                    <location>
+                        <content>Goes (NL)</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </location>
+                    <date>
+                        <content>12/10/2026 3:00:00 AM</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </date>
+                </statusInfo>
+                <statusInfo>
+                    <status>Courier</status>
+                    <label>
+                        <content>Parcel out for delivery</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </label>
+                    <description>
+                        <content>
+                            <content>The parcel has left the parcel delivery centre and is on its way to the consignee.</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </content>
+                    </description>
+                    <statusHasBeenReached>true</statusHasBeenReached>
+                    <isCurrentStatus>false</isCurrentStatus>
+                    <showContactInfo>true</showContactInfo>
+                    <location>
+                        <content>Goes (NL)</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </location>
+                    <date>
+                        <content>12/10/2026 9:47:31 AM</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </date>
+                </statusInfo>
+                <statusInfo>
+                    <status>Delivered</status>
+                    <label>
+                        <content>Parcel delivered</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </label>
+                    <description>
+                        <content>
+                            <content>Your parcel has been delivered successfully.</content>
+                            <bold>false</bold>
+                            <paragraph>false</paragraph>
+                        </content>
+                    </description>
+                    <statusHasBeenReached>true</statusHasBeenReached>
+                    <isCurrentStatus>true</isCurrentStatus>
+                    <showContactInfo>true</showContactInfo>
+                    <location>
+                        <content>Goes (NL)</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </location>
+                    <date>
+                        <content>12/10/2026 2:33:37 PM</content>
+                        <bold>true</bold>
+                        <paragraph>false</paragraph>
+                    </date>
+                </statusInfo>
+            </trackingresult>
+        </getTrackingDataResponse>
+    </soap:Body>
+</soap:Envelope>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+    <soap:Body>
+        <soap:Fault>
+            <faultcode>soap:Server</faultcode>
+            <faultstring>Fault occured</faultstring>
+            <detail>
+                <ns1:faults xmlns:ns1="http://dpd.com/common/service/types/ParcelShopFinderService/5.0">
+                    <faultCode>PSF_2</faultCode>
+                    <faultstring>No city found for the given zip code.</faultstring>
+                </ns1:faults>
+            </detail>
+        </soap:Fault>
+    </soap:Body>
+</soap:Envelope>
