@@ -21,8 +21,10 @@ With this in place, all logging that Shippy does will be routed through your Mon
 Debug logging records each request a carrier sends and the response it gets back, but never the credentials in them. Shippy replaces these with `[redacted]` before anything is logged:
 
 - Guzzle's `auth` option.
-- Any header, field or XML element whose name contains `password`, `passphrase`, `secret`, `token`, `apiKey` (or `api_key`) or `authorization`.
+- Any header, field or XML element whose name contains `password`, `passphrase`, `secret`, `token`, `apiKey` (or `api_key`) or `authorization`, in the request or the response, such as a token a login returns.
 - The value of any carrier setting whose name ends in `password`, `passphrase`, `secret`, `token` or `key`, wherever it appears, including the URL and the response.
+
+Those setting values are also replaced in the errors and failures a carrier returns when a request fails, as Guzzle's error messages include the request URL.
 
 A [custom carrier](../carriers/custom-carrier.md) can hide other values, such as an access token it fetches itself, by overriding `getLogSecrets()`.
 

@@ -1,6 +1,8 @@
 <?php
 namespace verbb\shippy\tests\Unit;
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -168,6 +170,60 @@ class LogRedactionTest extends TestCase
 
         $this->assertStringContainsString('Login failed for [redacted]', $log);
         $this->assertStringNotContainsString(self::PASSWORD, $log);
+    }
+
+    public function testCredentialsInTheUrlAreHiddenInReturnedErrors(): void
+    {
+        $this->transport->queue(401, 'Unauthorized');
+
+        // As DHL Parcel Germany's tracking sends its password inside XML in the query string
+        $response = $this->carrier(['query' => [
+            'apikey' => self::PASSWORD,
+            'xml' => '<data password="' . htmlspecialchars(self::PASSWORD, ENT_QUOTES | ENT_XML1) . '"/>',
+        ]])->getRates($this->shipment());
+
+        $this->assertStringContainsString(rawurlencode(self::PASSWORD), (string)$this->transport->lastRequest()->getUri());
+        $this->assertNotEmpty($response->getErrors());
+        $this->assertReturnedErrorsHidePassword($response->getErrors(), $response->getFailures());
+        $this->assertStringContainsString('apikey=[redacted]', $response->getErrors()[0]);
+    }
+
+    public function testCredentialsInTheUrlAreHiddenInConnectionErrors(): void
+    {
+        $this->transport->queueException(new ConnectException(
+            'cURL error 7: Failed to connect for https://carrier.test/track?apikey=' . rawurlencode(self::PASSWORD),
+            new GuzzleRequest('GET', 'https://carrier.test/track'),
+        ));
+
+        $response = $this->carrier([])->getRates($this->shipment());
+
+        $this->assertNotEmpty($response->getFailures());
+        $this->assertReturnedErrorsHidePassword($response->getErrors(), $response->getFailures());
+        $this->assertStringContainsString('apikey=[redacted]', $response->getFailures()[0]->getMessage());
+        $this->assertStringNotContainsString(rawurlencode(self::PASSWORD), $this->log());
+    }
+
+    public function testTokensInAResponseAreHidden(): void
+    {
+        // As a login that returns a token the carrier doesn't know yet
+        $this->transport->queue(200, '<login><authToken>tok-0123456789abcdef</authToken><depot>0522</depot></login>');
+
+        $this->carrier([])->getRates($this->shipment());
+
+        $log = $this->log();
+
+        $this->assertStringContainsString('<authToken>[redacted]</authToken>', $log);
+        $this->assertStringContainsString('<depot>0522</depot>', $log);
+        $this->assertStringNotContainsString('tok-0123456789abcdef', $log);
+    }
+
+    private function assertReturnedErrorsHidePassword(array $errors, array $failures): void
+    {
+        $text = implode("\n", array_merge($errors, array_map(fn($failure) => $failure->getMessage(), $failures)));
+
+        foreach ([self::PASSWORD, rawurlencode(self::PASSWORD), urlencode(self::PASSWORD), rawurlencode(htmlspecialchars(self::PASSWORD, ENT_QUOTES | ENT_XML1))] as $form) {
+            $this->assertStringNotContainsString($form, $text);
+        }
     }
 
     private function carrier(array $payload): TestCarrier

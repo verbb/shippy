@@ -681,16 +681,20 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
 
             Shippy::error('{name} Request Error: “{message}” {file}:{line}', [
                 'name' => static::getName(),
-                'message' => $this->_redactLogText($messageText),
+                'message' => $this->_redactLogText($this->_redactLogMarkup($messageText)),
                 'file' => $exception->getFile(),
                 'line' => $exception->getLine(),
             ]);
+
+            // Guzzle's message includes the request URL, which can hold credentials, and it reaches the caller as an
+            // error, so the carrier's secrets are hidden as they are in the log
+            $errorMessage = $this->_redactLogText($exception->getMessage());
 
             // If this has been a response error return that to the carrier
             if ($exception instanceof RequestException && $exception->getResponse()) {
                 return new Response([
                     'statusCode' => $exception->getResponse()->getStatusCode(),
-                    'errorMessage' => $exception->getMessage(),
+                    'errorMessage' => $errorMessage,
                     'response' => $exception->getResponse(),
                     'content' => $messageText,
                 ]);
@@ -698,7 +702,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
 
             return new Response([
                 'statusCode' => 500,
-                'errorMessage' => $exception->getMessage(),
+                'errorMessage' => $errorMessage,
             ]);
         }
 
@@ -784,7 +788,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             Shippy::debug('{name} {label} Response: {response}', [
                 'name' => static::getName(),
                 'label' => $label,
-                'response' => preg_match('//u', $content) ? $this->_redactLogText($content) : '[' . strlen($content) . ' bytes]',
+                'response' => preg_match('//u', $content) ? $this->_redactLogText($this->_redactLogMarkup($content)) : '[' . strlen($content) . ' bytes]',
             ]);
 
             return $data;
@@ -806,9 +810,12 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 $failures[] = $requestFailure;
             }
 
+            $message = $this->_redactLogText($exception->getMessage());
+
             $failure = Failure::fromException($exception, [
                 'carrier' => $this->getHandle(),
                 'operation' => $operation,
+                'message' => $message,
                 'statusCode' => $this->_getStatusCode($response),
             ]);
 
@@ -817,7 +824,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 $failure->setCategory(Failure::CATEGORY_PARSE);
             }
 
-            $errors[] = $exception->getMessage();
+            $errors[] = $message;
             $failures[] = $failure;
 
             return [
@@ -847,8 +854,8 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     }
 
     /**
-     * Hides the values of XML elements and JSON fields whose names look like credentials, in a request body sent as a
-     * string.
+     * Hides the values of XML elements and JSON fields whose names look like credentials, in a request or response body
+     * sent as a string, such as a token a login returns.
      */
     private function _redactLogMarkup(string $body): string
     {
@@ -858,8 +865,8 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     }
 
     /**
-     * Replaces the carrier's secrets wherever they appear in text about to be logged, as they are and as they'd be
-     * escaped in JSON, XML or a URL.
+     * Replaces the carrier's secrets wherever they appear in text about to be logged or returned as an error, as they
+     * are and as they'd be escaped in JSON, XML, a URL, or XML inside a URL.
      */
     private function _redactLogText(string $text): string
     {
@@ -873,7 +880,9 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 continue;
             }
 
-            foreach ([$secret, htmlspecialchars($secret, ENT_QUOTES | ENT_XML1), rawurlencode($secret), urlencode($secret)] as $form) {
+            $xml = htmlspecialchars($secret, ENT_QUOTES | ENT_XML1);
+
+            foreach ([$secret, $xml, rawurlencode($secret), urlencode($secret), rawurlencode($xml), urlencode($xml)] as $form) {
                 $search[] = $form;
 
                 foreach ([0, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE] as $flags) {
