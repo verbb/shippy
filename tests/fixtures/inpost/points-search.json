@@ -1,0 +1,83 @@
+{
+    "count": 2,
+    "page": 1,
+    "perPage": 10,
+    "totalPages": 1,
+    "items": [
+        {
+            "id": "PL_KRA02APP",
+            "type": "APM",
+            "displayName": "Paczkomat KRA02APP",
+            "country": "PL",
+            "locationType": "OUTDOOR",
+            "coordinates": {
+                "latitude": 50.0614,
+                "longitude": 19.9372
+            },
+            "location247": true,
+            "capabilities": [
+                "PARCEL_COLLECT",
+                "PARCEL_SEND"
+            ],
+            "address": {
+                "country": "PL",
+                "administrativeArea": "małopolskie",
+                "city": "Kraków",
+                "street": "Pana Tadeusza",
+                "buildingNumber": "4",
+                "postalCode": "30-727"
+            },
+            "description": {
+                "content": "Przy sklepie",
+                "translations": {
+                    "en-GB": "Next to the shop"
+                }
+            },
+            "distance": 412
+        },
+        {
+            "id": "PL_KRA01M",
+            "type": "PUDO",
+            "displayName": "Punkt InPost KRA01M",
+            "country": "PL",
+            "locationType": "INDOOR",
+            "coordinates": {
+                "latitude": 50.0601,
+                "longitude": 19.9401
+            },
+            "location247": false,
+            "capabilities": [
+                "PARCEL_COLLECT"
+            ],
+            "address": {
+                "country": "PL",
+                "administrativeArea": "małopolskie",
+                "city": "Kraków",
+                "street": "Floriańska",
+                "buildingNumber": "12",
+                "postalCode": "31-019"
+            },
+            "operatingHours": {
+                "customer": {
+                    "monday": [
+                        {
+                            "start": "08:00",
+                            "end": "13:00"
+                        },
+                        {
+                            "start": "14:00",
+                            "end": "20:00"
+                        }
+                    ],
+                    "saturday": [
+                        {
+                            "start": "09:00",
+                            "end": "14:00"
+                        }
+                    ]
+                }
+            },
+            "distance": 655
+        }
+    ]
+}

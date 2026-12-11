@@ -1,0 +1,97 @@
+{
+    "parcels": [
+        {
+            "events": [
+                {
+                    "eventTimestamp": "2026-12-03T09:12:41.000+01:00",
+                    "eventCode": "INF.9001",
+                    "eventId": "e48131e0-4bdb-4cc4-9a1e-17fcfa56bc3a#INF.9001",
+                    "location": {
+                        "country": "PL",
+                        "type": "LOGISTIC_CENTER"
+                    }
+                },
+                {
+                    "eventTimestamp": "2026-12-03T08:05:10.000+01:00",
+                    "eventCode": "LMD.1005",
+                    "eventId": "e48131e0-4bdb-4cc4-9a1e-17fcfa56bc3a#LMD.1005",
+                    "location": {
+                        "id": "PL_KRA02APP",
+                        "address": "Pana Tadeusza 4",
+                        "city": "Kraków",
+                        "country": "PL",
+                        "name": "KRA02APP",
+                        "postalCode": "30-727",
+                        "type": "LOCKER_POINT",
+                        "description": "Przy sklepie"
+                    }
+                },
+                {
+                    "eventTimestamp": "2026-12-01T16:30:00.000+01:00",
+                    "eventCode": "CRE.1001",
+                    "eventId": "e48131e0-4bdb-4cc4-9a1e-17fcfa56bc3a#CRE.1001",
+                    "location": {
+                        "country": "PL",
+                        "type": "ADDRESS"
+                    }
+                },
+                {
+                    "eventTimestamp": "2026-12-02T06:20:00.000Z",
+                    "eventCode": "MMD.1001",
+                    "eventId": "e48131e0-4bdb-4cc4-9a1e-17fcfa56bc3a#MMD.1001",
+                    "location": {
+                        "country": "PL",
+                        "type": "LOGISTIC_CENTER"
+                    }
+                }
+            ],
+            "origin": {
+                "country": "PL",
+                "type": "ADDRESS"
+            },
+            "destination": {
+                "id": "PL_KRA02APP",
+                "address": "Pana Tadeusza 4",
+                "city": "Kraków",
+                "country": "PL",
+                "name": "KRA02APP",
+                "postalCode": "30-727",
+                "type": "LOCKER_POINT",
+                "description": "Przy sklepie"
+            },
+            "delivery": {
+                "recipientName": "Jan Kowalski"
+            },
+            "shipment": {
+                "type": "OUTBOUND"
+            },
+            "trackingNumber": "600000658493991742009752"
+        },
+        {
+            "events": [
+                {
+                    "eventTimestamp": "2026-12-02T14:00:00.000+01:00",
+                    "eventCode": "EOL.1001",
+                    "eventId": "a7c1f2d0-0b1e-4c63-9d2a-2f1c7b8e9a10#EOL.1001",
+                    "location": {
+                        "country": "IT",
+                        "type": "ADDRESS"
+                    }
+                },
+                {
+                    "eventTimestamp": "2026-12-02T08:00:00.000+01:00",
+                    "eventCode": "LMD.1001",
+                    "eventId": "a7c1f2d0-0b1e-4c63-9d2a-2f1c7b8e9a10#LMD.1001",
+                    "location": {
+                        "country": "IT",
+                        "type": "LOGISTIC_CENTER"
+                    }
+                }
+            ],
+            "shipment": {
+                "type": "OUTBOUND"
+            },
+            "trackingNumber": "MD01234567890123"
+        }
+    ]
+}

@@ -1,0 +1,23 @@
+{
+    "trackingNumber": "600000658493991742009752",
+    "parcels": [
+        {
+            "references": {
+                "custom": {
+                    "orderId": "ORD-12345"
+                }
+            },
+            "parcelNumbers": [
+                {
+                    "carrier": "inPost",
+                    "id": "parcelNumber",
+                    "value": "600000658493991742009752"
+                }
+            ]
+        }
+    ],
+    "routing": {
+        "deliveryArea": "001454",
+        "deliveryDepotNumber": "0845"
+    }
+}

@@ -1,0 +1,6 @@
+{
+    "status": 403,
+    "type": "Forbidden",
+    "title": "Access forbidden for this token.",
+    "instance": "/shipments/.../.."
+}

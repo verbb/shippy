@@ -1,0 +1,15 @@
+{
+    "status": 400,
+    "type": "ValidationFailed",
+    "title": "There are some validation errors.",
+    "detail": "Check errors object for more info.",
+    "instance": "/shipments/.../..",
+    "errors": {
+        "shipment.recipient.firstName": [
+            "required"
+        ],
+        "shipment.destination.pointId": [
+            "invalid"
+        ]
+    }
+}

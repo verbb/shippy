@@ -1,0 +1,7 @@
+{
+    "type": "urn:inpost:tracking:problem:tracking-numbers-limit-exceeded",
+    "title": "Tracking Numbers Limit Exceeded",
+    "status": 400,
+    "detail": "Limit of 10 tracking numbers per request exceeded",
+    "instance": "/tracking/v1/parcels"
+}

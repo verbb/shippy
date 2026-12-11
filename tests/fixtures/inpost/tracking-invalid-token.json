@@ -1,0 +1,7 @@
+{
+    "type": "urn:inpost:tracking:problem:invalid-token",
+    "title": "Invalid Token",
+    "status": 401,
+    "detail": "Jwt expired at 2026-08-19T09:11:38Z",
+    "instance": "/tracking/v1/parcels"
+}
