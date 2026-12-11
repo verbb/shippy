@@ -1,0 +1,11 @@
+{
+    "awb": "",
+    "barcode": "LX123456799DE",
+    "events": [
+        {
+            "status": "Shipment information uploaded to Deutsche Post",
+            "timestamp": "2026-12-01T09:12:00.000+01:00"
+        }
+    ],
+    "publicUrl": ""
+}

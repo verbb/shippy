@@ -1,0 +1,49 @@
+{
+    "customerEkp": "9012345678",
+    "orderId": 1234,
+    "orderStatus": "FINALIZE",
+    "paperwork": {
+        "contactName": "Max Mustermann",
+        "awbCopyCount": 1,
+        "pickupType": "CUSTOMER_DROP_OFF",
+        "telephoneNumber": "+4922899999999"
+    },
+    "shipments": [
+        {
+            "awb": "9980000123456",
+            "items": [
+                {
+                    "id": 123456,
+                    "barcode": "LX123456785DE",
+                    "product": "GPT",
+                    "serviceLevel": "PRIORITY",
+                    "custRef": "Order 100045",
+                    "recipient": "Jean Dupont",
+                    "addressLine1": "5 Rue de Lobau",
+                    "city": "Paris",
+                    "postalCode": "75004",
+                    "destinationCountry": "FR",
+                    "recipientEmail": "jean@example.com",
+                    "shipmentGrossWeight": 1500,
+                    "returnItemWanted": false,
+                    "contents": []
+                },
+                {
+                    "id": 123457,
+                    "barcode": "LX123456799DE",
+                    "product": "GPT",
+                    "serviceLevel": "PRIORITY",
+                    "recipient": "Jean Dupont",
+                    "addressLine1": "5 Rue de Lobau",
+                    "city": "Paris",
+                    "postalCode": "75004",
+                    "destinationCountry": "FR",
+                    "recipientEmail": "jean@example.com",
+                    "shipmentGrossWeight": 250,
+                    "returnItemWanted": false,
+                    "contents": []
+                }
+            ]
+        }
+    ]
+}
