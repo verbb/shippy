@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShipmentCreationResponse xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.example.org/Response">
+  <Context>
+    <Login>SANITISED@business-api.mondialrelay.com</Login>
+    <Password>ECHOED-PASSWORD</Password>
+    <CustomerId>BDTEST</CustomerId>
+    <Culture>fr-FR</Culture>
+    <VersionAPI>1.0</VersionAPI>
+  </Context>
+  <StatusList>
+    <Status Code="10001" Level="Critical Error" Message="Invalid user and/or password. Check the authentication information." />
+  </StatusList>
+</ShipmentCreationResponse>

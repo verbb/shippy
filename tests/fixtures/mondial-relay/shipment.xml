@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShipmentCreationResponse xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.example.org/Response">
+  <Context>
+    <Login>SANITISED@business-api.mondialrelay.com</Login>
+    <Password>ECHOED-PASSWORD</Password>
+    <CustomerId>BDTEST</CustomerId>
+    <Culture>fr-FR</Culture>
+    <VersionAPI>1.0</VersionAPI>
+  </Context>
+  <OutputOptions>
+    <OutputFormat>10x15</OutputFormat>
+    <OutputType>PdfUrl</OutputType>
+  </OutputOptions>
+  <ShipmentsList>
+    <Shipment ShipmentNumber="96408887">
+      <LabelList>
+        <Label>
+          <RawContent>
+            <Parcel />
+            <Sender ZoneTitle="Expediteur">
+              <AddressLines Order="1" AddressLine="BOUTIQUE EXEMPLE" />
+              <AddressLines Order="2" AddressLine="" />
+              <AddressLines Order="3" AddressLine="10 RUE DE RIVOLI" />
+              <AddressLines Order="4" AddressLine="" />
+              <AddressLines Order="5" AddressLine="FR 75001 PARIS" />
+            </Sender>
+            <Recipient ZoneTitle="Destinataire">
+              <AddressLines Order="1" AddressLine="CLAIRE MARTIN" />
+              <AddressLines Order="2" AddressLine="" />
+              <AddressLines Order="3" AddressLine="5 RUE DU BELLAY" />
+              <AddressLines Order="4" AddressLine="BATIMENT B" />
+              <AddressLines Order="5" AddressLine="FR 75004 PARIS" />
+            </Recipient>
+            <LabelValues Key="MR.Expediteur.Libelle" Value="BOUTIQUE EXEMPLE" />
+            <LabelValues Key="MR.Destinataire.Libelle" Value="CLAIRE MARTIN" />
+            <LabelValues Key="MR.Expedition.NombreColis" Value="1" />
+            <LabelValues Key="MR.Expedition.NumeroExpedition" Value="96408887" />
+            <LabelValues Key="MR.Expedition.Poids" Value="1,25" />
+            <LabelValues Key="MR.Expedition.ReferenceExterne" Value="ORDER-1001" />
+            <LabelValues Key="MR.Expedition.CodeBarres" Value="11964088870101706623669740" />
+            <LabelValues Key="MR.PlanTri.Mode" Value="24R" />
+            <LabelValues Key="NomEtiquette" Value="Label_C_MR_L_MR_FR_10x15" />
+            <LabelValues Key="ModeSandbox" Value="True" />
+            <Barcodes>
+              <Barcode Type="Code128" DisplayedValue="11964088870301006623669740" Value="11964088870301006623669740" CarrierCode="MR" />
+            </Barcodes>
+          </RawContent>
+          <Output>https://connect-sandbox.mondialrelay.com//BDTEST/etiquette/GetStickersExpeditionsAnonyme2?ens=BDTEST&amp;expedition=96408887&amp;lg=fr-FR&amp;format=10x15&amp;crc=00000000000000000000000000000000</Output>
+        </Label>
+      </LabelList>
+    </Shipment>
+  </ShipmentsList>
+  <StatusList>
+    <Status Code="0" Message="API Mondial Relay Sandbox, aucune donnee n a ete enregistree, le resultat ne peut etre utilise sur un flux de production." />
+    <Status Code="10052" Level="Warning" Message="Invalid mobile number defined in the address. Statement ignored." />
+  </StatusList>
+</ShipmentCreationResponse>

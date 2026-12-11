@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ShipmentCreationResponse xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.example.org/Response">
+  <StatusList>
+    <Status Code="10085" Level="Error" Message="A Mandatory phone number is missing" />
+    <Status Code="10053" Level="Warning" Message="Invalid email defined in the address. Statement ignored." />
+  </StatusList>
+</ShipmentCreationResponse>

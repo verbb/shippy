@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <WSI4_PointRelais_RechercheResponse xmlns="http://www.mondialrelay.fr/webservice/">
+      <WSI4_PointRelais_RechercheResult>
+        <STAT>0</STAT>
+        <PointsRelais>
+          <PointRelais_Details>
+            <STAT />
+            <Num>020034</Num>
+            <LgAdr1>TABAC DU MARAIS                     </LgAdr1>
+            <LgAdr2 />
+            <LgAdr3>12 RUE DE RIVOLI</LgAdr3>
+            <LgAdr4 />
+            <CP>75004</CP>
+            <Ville>PARIS</Ville>
+            <Pays>FR</Pays>
+            <Localisation1>FACE AU METRO</Localisation1>
+            <Localisation2 />
+            <Latitude>48.8551000</Latitude>
+            <Longitude>02.3580000</Longitude>
+            <TypeActivite>000</TypeActivite>
+            <Information />
+            <Horaires_Lundi>
+              <string>0900</string>
+              <string>1230</string>
+              <string>1400</string>
+              <string>1900</string>
+            </Horaires_Lundi>
+            <Horaires_Mardi>
+              <string>0900</string>
+              <string>1900</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Mardi>
+            <Horaires_Mercredi>
+              <string>0900</string>
+              <string>1900</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Mercredi>
+            <Horaires_Jeudi>
+              <string>0900</string>
+              <string>1900</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Jeudi>
+            <Horaires_Vendredi>
+              <string>0900</string>
+              <string>1900</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Vendredi>
+            <Horaires_Samedi>
+              <string>1000</string>
+              <string>1300</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Samedi>
+            <Horaires_Dimanche>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Dimanche>
+            <Informations_Dispo />
+            <URL_Photo>https://ww2.mondialrelay.com/public/permanent/photo_relais.aspx?ens=SANITISED&amp;num=020034&amp;pays=FR&amp;crc=00000000000000000000000000000000</URL_Photo>
+            <URL_Plan>https://ww2.mondialrelay.com/public/permanent/plan_relais.aspx?ens=SANITISED&amp;num=020034&amp;pays=FR&amp;crc=00000000000000000000000000000000</URL_Plan>
+            <Distance>350</Distance>
+          </PointRelais_Details>
+          <PointRelais_Details>
+            <STAT />
+            <Num>066974</Num>
+            <LgAdr1>LOCKER HOTEL DE VILLE</LgAdr1>
+            <LgAdr2>MONDIAL RELAY</LgAdr2>
+            <LgAdr3>2 PLACE DE L HOTEL DE VILLE</LgAdr3>
+            <LgAdr4>HALL B</LgAdr4>
+            <CP>75004</CP>
+            <Ville>PARIS</Ville>
+            <Pays>FR</Pays>
+            <Localisation1 />
+            <Localisation2 />
+            <Latitude>48,8566000</Latitude>
+            <Longitude>02,3522000</Longitude>
+            <TypeActivite>000</TypeActivite>
+            <Information />
+            <Horaires_Lundi>
+              <string>0000</string>
+              <string>2359</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Lundi>
+            <Horaires_Mardi>
+              <string>0000</string>
+              <string>2359</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Mardi>
+            <Horaires_Mercredi>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Mercredi>
+            <Horaires_Jeudi>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Jeudi>
+            <Horaires_Vendredi>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Vendredi>
+            <Horaires_Samedi>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Samedi>
+            <Horaires_Dimanche>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+              <string>0000</string>
+            </Horaires_Dimanche>
+            <Informations_Dispo>
+              <Periode>
+                <Debut>2026-12-24T00:00:00</Debut>
+                <Fin>2026-12-27T00:00:00</Fin>
+              </Periode>
+            </Informations_Dispo>
+            <URL_Photo />
+            <URL_Plan />
+            <Distance>620</Distance>
+          </PointRelais_Details>
+        </PointsRelais>
+      </WSI4_PointRelais_RechercheResult>
+    </WSI4_PointRelais_RechercheResponse>
+  </soap:Body>
+</soap:Envelope>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <soap:Body>
+    <WSI2_TracingColisDetailleResponse xmlns="http://www.mondialrelay.fr/webservice/">
+      <WSI2_TracingColisDetailleResult>
+        <STAT>80</STAT>
+        <Libelle01>COLIS ENREGISTRE</Libelle01>
+        <Relais_Libelle />
+        <Relais_Num />
+        <Libelle02 />
+        <Tracing>
+          <ret_WSI2_sub_TracingColisDetaille><Libelle>RECEPTION DES DONNEES</Libelle><Date>08/12/26</Date><Heure>10:10</Heure><Emplacement></Emplacement><Relais_Num></Relais_Num><Relais_Pays></Relais_Pays></ret_WSI2_sub_TracingColisDetaille>
+          <ret_WSI2_sub_TracingColisDetaille><Libelle /><Date /><Heure /><Emplacement /><Relais_Num /><Relais_Pays /></ret_WSI2_sub_TracingColisDetaille>
+        </Tracing>
+      </WSI2_TracingColisDetailleResult>
+    </WSI2_TracingColisDetailleResponse>
+  </soap:Body>
+</soap:Envelope>
