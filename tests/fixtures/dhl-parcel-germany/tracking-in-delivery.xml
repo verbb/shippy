@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<data name="piece-shipment-list" code="0" request-id="00000000-0000-0000-0000-000000000003">
+  <data name="piece-shipment" error-status="0" piece-code="00340434161094022115" status="The shipment has been loaded onto the delivery vehicle" short-status="In delivery" delivery-event-flag="0" ice="SRTED" ruecksendung="false">
+    <data name="piece-event-list">
+      <data name="piece-event" event-timestamp="18.03.2016 09:02" event-status="The shipment has been loaded onto the delivery vehicle" event-text="The shipment has been loaded onto the delivery vehicle" ice="SRTED" event-location="Bonn" event-country="Germany"/>
+    </data>
+  </data>
+</data>

@@ -1,0 +1,196 @@
+{
+    "locations": [
+        {
+            "url": "/locations/8003-4008202",
+            "location": {
+                "ids": [
+                    {
+                        "locationId": "8003-4008202",
+                        "provider": "parcel"
+                    }
+                ],
+                "keyword": "Postfiliale",
+                "keywordId": "502",
+                "type": "postoffice",
+                "leanLocker": false,
+                "dfLocker": false
+            },
+            "name": "Postfiliale 502",
+            "distance": 255,
+            "routingDistance": {
+                "distance": 1500,
+                "distanceType": "routing-by-car"
+            },
+            "place": {
+                "address": {
+                    "countryCode": "DE",
+                    "postalCode": "53113",
+                    "addressLocality": "Bonn",
+                    "streetAddress": "Charles-de-Gaulle-Str. 20"
+                },
+                "geo": {
+                    "latitude": 50.71601,
+                    "longitude": 7.129804
+                }
+            },
+            "openingHours": [
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Monday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Tuesday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Wednesday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Thursday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Friday"
+                },
+                {
+                    "opens": "10:00:00",
+                    "closes": "12:00:00",
+                    "dayOfWeek": "https://schema.org/Saturday"
+                }
+            ],
+            "closurePeriods": [],
+            "serviceTypes": [
+                "parcel:pick-up",
+                "parcel:drop-off-unlabeled",
+                "postident",
+                "express:drop-off-easy",
+                "parcel:drop-off-firstmile-unlabeled",
+                "parcel:drop-off-firstmile",
+                "express:drop-off",
+                "parcel:drop-off-return-unlabeled",
+                "parcel:drop-off-return",
+                "express:drop-off-account",
+                "cash-on-delivery",
+                "express:drop-off-unlabeled",
+                "express:drop-off-prelabeled",
+                "parcel:drop-off",
+                "parking",
+                "age-verification",
+                "express:pick-up",
+                "letter-service"
+            ],
+            "averageCapacityDayOfWeek": []
+        },
+        {
+            "url": "/locations/8007-420095227",
+            "location": {
+                "ids": [
+                    {
+                        "locationId": "8007-420095227",
+                        "provider": "parcel"
+                    }
+                ],
+                "keyword": "DHL Packstation",
+                "keywordId": "227",
+                "type": "locker"
+            },
+            "name": "DHL Packstation 227",
+            "distance": 473,
+            "routingDistance": {
+                "distance": 650,
+                "distanceType": "routing-by-car"
+            },
+            "place": {
+                "address": {
+                    "countryCode": "DE",
+                    "postalCode": "20095",
+                    "addressLocality": "Hamburg",
+                    "streetAddress": "Ballindamm 40"
+                },
+                "geo": {
+                    "latitude": 53.5516856,
+                    "longitude": 9.9952905
+                }
+            },
+            "openingHours": [
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Monday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Tuesday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Wednesday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Thursday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Friday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Saturday"
+                },
+                {
+                    "opens": 28800,
+                    "closes": "17:00:00",
+                    "dayOfWeek": "https://schema.org/Sunday"
+                }
+            ],
+            "closurePeriods": [],
+            "serviceTypes": [
+                "parcel:drop-off-unregistered",
+                "parcel:pick-up-registered"
+            ],
+            "averageCapacityDayOfWeek": [
+                {
+                    "dayOfWeek": "Monday",
+                    "capacity": "very-low"
+                },
+                {
+                    "dayOfWeek": "Tuesday",
+                    "capacity": "low"
+                },
+                {
+                    "dayOfWeek": "Wednesday",
+                    "capacity": "high"
+                },
+                {
+                    "dayOfWeek": "Thursday",
+                    "capacity": "high"
+                },
+                {
+                    "dayOfWeek": "Friday",
+                    "capacity": "low"
+                },
+                {
+                    "dayOfWeek": "Saturday",
+                    "capacity": "very-low"
+                },
+                {
+                    "dayOfWeek": "Sunday",
+                    "capacity": "very-low"
+                }
+            ]
+        }
+    ]
+}

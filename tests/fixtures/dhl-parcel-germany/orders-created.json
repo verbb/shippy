@@ -1,0 +1,46 @@
+{
+    "status": {
+        "title": "OK",
+        "statusCode": 200,
+        "status": 200,
+        "instance": "string",
+        "detail": "The Webservice call ran successfully."
+    },
+    "items": [
+        {
+            "shipmentNo": "340434310428091700",
+            "routingCode": "40327653113+99000933090010",
+            "sstatus": {
+                "title": "OK",
+                "statusCode": 200,
+                "status": 200
+            },
+            "label": {
+                "b64": "JVBERi0xLjQKJSBTaGlwcHkgdGVzdCBsYWJlbAo=",
+                "fileFormat": "PDF",
+                "printFormat": "910-300-700"
+            },
+            "validationMessages": [
+                {
+                    "property": "consignee.addressStreet",
+                    "validationMessage": "The address could not be verified.",
+                    "validationState": "Warning"
+                }
+            ]
+        },
+        {
+            "shipmentNo": "340434310428091717",
+            "routingCode": "40327653113+99000933090010",
+            "sstatus": {
+                "title": "OK",
+                "statusCode": 200,
+                "status": 200
+            },
+            "label": {
+                "b64": "JVBERi0xLjQKJSBTaGlwcHkgdGVzdCBsYWJlbCAyCg==",
+                "fileFormat": "PDF",
+                "printFormat": "910-300-700"
+            }
+        }
+    ]
+}

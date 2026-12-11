@@ -1,0 +1,41 @@
+{
+    "status": {
+        "title": "Multi-Status",
+        "statusCode": 207,
+        "status": 207,
+        "detail": "Some shipments could not be created."
+    },
+    "items": [
+        {
+            "shipmentNo": "340434310428091700",
+            "sstatus": {
+                "title": "OK",
+                "statusCode": 200,
+                "status": 200
+            },
+            "label": {
+                "b64": "JVBERi0xLjQKJSBTaGlwcHkgdGVzdCBsYWJlbAo=",
+                "fileFormat": "PDF"
+            }
+        },
+        {
+            "sstatus": {
+                "title": "Bad Request",
+                "statusCode": 400,
+                "status": 400
+            },
+            "validationMessages": [
+                {
+                    "property": "details.weight.value",
+                    "validationMessage": "The weight exceeds the maximum for this product.",
+                    "validationState": "Error"
+                },
+                {
+                    "property": "consignee.addressStreet",
+                    "validationMessage": "The address could not be verified.",
+                    "validationState": "Warning"
+                }
+            ]
+        }
+    ]
+}
