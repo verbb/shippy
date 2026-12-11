@@ -1,0 +1,17 @@
+{
+    "searchResult": [
+        {
+            "sequenceId": 1,
+            "trackingId": "520000999999",
+            "status": "NOT_FOUND",
+            "type": "PIN",
+            "errors": [
+                {
+                    "code": "3001",
+                    "description": "No tracking information was found for this number."
+                }
+            ]
+        }
+    ],
+    "shipment": []
+}

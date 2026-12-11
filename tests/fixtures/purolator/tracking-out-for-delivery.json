@@ -1,0 +1,122 @@
+{
+    "searchResult": [
+        {
+            "sequenceId": 1,
+            "trackingId": "520000123456",
+            "status": "FOUND",
+            "shipmentIndex": 0,
+            "packageIndex": 0,
+            "type": "PIN"
+        }
+    ],
+    "shipment": [
+        {
+            "id": 0,
+            "status": {
+                "code": "OFD",
+                "description": "Out for Delivery"
+            },
+            "shipmentPin": "520000123456",
+            "shipmentCreated": "2026-12-14",
+            "pieceTotalCount": 1,
+            "details": {
+                "references": [
+                    "ORDER-1001"
+                ],
+                "returnShipment": false,
+                "product": {
+                    "code": "000000000000000202",
+                    "description": "Purolator Express"
+                },
+                "shipper": {
+                    "city": "TORONTO",
+                    "provinceState": "ON",
+                    "countryCode": "CA"
+                },
+                "receiver": {
+                    "city": "OTTAWA",
+                    "provinceState": "ON",
+                    "countryCode": "CA"
+                },
+                "weight": {
+                    "unit": "LB",
+                    "value": 3
+                }
+            },
+            "package": [
+                {
+                    "id": 0,
+                    "pin": "520000123456",
+                    "status": {
+                        "code": "OFD",
+                        "description": "Out for Delivery"
+                    },
+                    "estimatedDeliveryDate": "2026-12-15",
+                    "packageCreated": "2026-12-14",
+                    "packageReceived": "2026-12-14 16:47:08",
+                    "lastEvent": {
+                        "dateTime": "2026-12-15T08:12:40-05:00",
+                        "code": "4200",
+                        "reasonCode": "MANUAL",
+                        "description": "On vehicle for delivery",
+                        "location": {
+                            "city": "OTTAWA",
+                            "provinceState": "ON",
+                            "countryCode": "CA"
+                        },
+                        "terminal": "330",
+                        "routeId": "112"
+                    },
+                    "details": {
+                        "weight": {
+                            "declaredUnit": "LB",
+                            "declaredValue": 3
+                        },
+                        "deliveryDetails": {}
+                    },
+                    "events": [
+                        {
+                            "dateTime": "2026-12-14T16:47:08-05:00",
+                            "code": "2300",
+                            "reasonCode": "ADHOC",
+                            "description": "Picked up by Purolator",
+                            "location": {
+                                "city": "TORONTO",
+                                "provinceState": "ON",
+                                "countryCode": "CA"
+                            },
+                            "terminal": "012",
+                            "routeId": "011"
+                        },
+                        {
+                            "dateTime": "2026-12-15T08:12:40-05:00",
+                            "code": "4200",
+                            "reasonCode": "MANUAL",
+                            "description": "On vehicle for delivery",
+                            "location": {
+                                "city": "OTTAWA",
+                                "provinceState": "ON",
+                                "countryCode": "CA"
+                            },
+                            "terminal": "330",
+                            "routeId": "112"
+                        },
+                        {
+                            "dateTime": "2026-12-15T02:30:11-05:00",
+                            "code": "0300",
+                            "reasonCode": "IN_TERMINAL",
+                            "description": "Arrived at sort facility",
+                            "location": {
+                                "city": "OTTAWA",
+                                "provinceState": "ON",
+                                "countryCode": "CA"
+                            },
+                            "terminal": "330",
+                            "routeId": "000"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

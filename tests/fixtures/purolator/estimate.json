@@ -1,0 +1,153 @@
+{
+    "requestReference": "0b8f1c2e-5d7a-4e1b-9c3f-1a2b3c4d5e6f",
+    "bannerMessages": [
+        "Quote is subject to change based on actual shipment characteristics and service provided."
+    ],
+    "outboundShipmentEstimates": [
+        {
+            "shipmentEstimate": {
+                "lineOfBusiness": "Courier",
+                "serviceId": "PurolatorExpress9AM",
+                "unitOfMeasurement": "IMPERIAL",
+                "shipmentDate": "2026-12-14",
+                "expectedDeliveryDate": "2026-12-15",
+                "estimatedTransitDays": 1,
+                "basePrice": 88.4,
+                "surcharges": [
+                    {
+                        "surcharge": {
+                            "amount": 24.31,
+                            "type": "Fuel",
+                            "description": "Fuel Surcharge"
+                        }
+                    }
+                ],
+                "optionPrices": [],
+                "subTotal": 112.71,
+                "taxes": [
+                    {
+                        "tax": {
+                            "amount": 0,
+                            "type": "PSTQST",
+                            "description": "PST/QST"
+                        }
+                    },
+                    {
+                        "tax": {
+                            "amount": 14.65,
+                            "type": "HST",
+                            "description": "HST"
+                        }
+                    },
+                    {
+                        "tax": {
+                            "amount": 0,
+                            "type": "GST",
+                            "description": "GST"
+                        }
+                    }
+                ],
+                "totalPrice": 127.36
+            }
+        },
+        {
+            "shipmentEstimate": {
+                "lineOfBusiness": "Courier",
+                "serviceId": "PurolatorExpress",
+                "unitOfMeasurement": "IMPERIAL",
+                "shipmentDate": "2026-12-14",
+                "expectedDeliveryDate": "2026-12-15",
+                "estimatedTransitDays": 1,
+                "basePrice": 52.1,
+                "surcharges": [
+                    {
+                        "surcharge": {
+                            "amount": 14.33,
+                            "type": "Fuel",
+                            "description": "Fuel Surcharge"
+                        }
+                    },
+                    {
+                        "surcharge": {
+                            "amount": 5.25,
+                            "type": "ResidentialDelivery",
+                            "description": "Residential Delivery"
+                        }
+                    }
+                ],
+                "optionPrices": [],
+                "subTotal": 71.68,
+                "taxes": [
+                    {
+                        "tax": {
+                            "amount": 0,
+                            "type": "PSTQST",
+                            "description": "PST/QST"
+                        }
+                    },
+                    {
+                        "tax": {
+                            "amount": 9.32,
+                            "type": "HST",
+                            "description": "HST"
+                        }
+                    },
+                    {
+                        "tax": {
+                            "amount": 0,
+                            "type": "GST",
+                            "description": "GST"
+                        }
+                    }
+                ],
+                "totalPrice": 81
+            }
+        },
+        {
+            "shipmentEstimate": {
+                "lineOfBusiness": "Courier",
+                "serviceId": "PurolatorGround",
+                "unitOfMeasurement": "IMPERIAL",
+                "shipmentDate": "2026-12-14",
+                "expectedDeliveryDate": "2026-12-18",
+                "estimatedTransitDays": 4,
+                "basePrice": 21.75,
+                "surcharges": [
+                    {
+                        "surcharge": {
+                            "amount": 5.98,
+                            "type": "Fuel",
+                            "description": "Fuel Surcharge"
+                        }
+                    }
+                ],
+                "optionPrices": [],
+                "subTotal": 27.73,
+                "taxes": [
+                    {
+                        "tax": {
+                            "amount": 0,
+                            "type": "PSTQST",
+                            "description": "PST/QST"
+                        }
+                    },
+                    {
+                        "tax": {
+                            "amount": 3.6,
+                            "type": "HST",
+                            "description": "HST"
+                        }
+                    },
+                    {
+                        "tax": {
+                            "amount": 0,
+                            "type": "GST",
+                            "description": "GST"
+                        }
+                    }
+                ],
+                "totalPrice": 31.33
+            }
+        }
+    ]
+}

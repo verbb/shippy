@@ -1,0 +1,15 @@
+{
+    "requestReference": "6a1d2c3b-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+    "language": "en",
+    "bannerMessages": [
+        "Quote is subject to change based on actual shipment characteristics and service provided."
+    ],
+    "errors": [
+        {
+            "error": {
+                "code": "9001-13",
+                "description": "Outbound: Billing account number '1234567' is invalid."
+            }
+        }
+    ]
+}

@@ -1,0 +1,125 @@
+{
+    "searchResult": [
+        {
+            "sequenceId": 1,
+            "trackingId": "520000223451",
+            "status": "FOUND",
+            "shipmentIndex": 0,
+            "packageIndex": 0,
+            "type": "PIN"
+        },
+        {
+            "sequenceId": 2,
+            "trackingId": "520000223469",
+            "status": "FOUND",
+            "shipmentIndex": 0,
+            "packageIndex": 1,
+            "type": "PIN"
+        }
+    ],
+    "shipment": [
+        {
+            "id": 0,
+            "status": {
+                "code": "DEL",
+                "description": "Delivered"
+            },
+            "shipmentPin": "520000223451",
+            "shipmentCreated": "2026-12-10",
+            "pieceTotalCount": 2,
+            "details": {
+                "returnShipment": false,
+                "product": {
+                    "code": "000000000000000301",
+                    "description": "Purolator Ground"
+                },
+                "weight": {
+                    "unit": "LB",
+                    "value": 12
+                }
+            },
+            "package": [
+                {
+                    "id": 0,
+                    "pin": "520000223451",
+                    "status": {
+                        "code": "DEL",
+                        "description": "Delivered"
+                    },
+                    "events": [
+                        {
+                            "dateTime": "2026-12-10T17:05:00-05:00",
+                            "code": "2300",
+                            "reasonCode": "ADHOC",
+                            "description": "Picked up by Purolator",
+                            "location": {
+                                "city": "MISSISSAUGA",
+                                "provinceState": "ON",
+                                "countryCode": "CA"
+                            }
+                        },
+                        {
+                            "dateTime": "2026-12-12T13:41:00-08:00",
+                            "code": "5000",
+                            "reasonCode": "DELIVERED",
+                            "description": "Delivered to receiver",
+                            "location": {
+                                "city": "VANCOUVER",
+                                "provinceState": "BC",
+                                "countryCode": "CA"
+                            }
+                        }
+                    ],
+                    "details": {
+                        "deliveryDetails": {
+                            "name": "J SMITH",
+                            "deliveryDateTime": "2026-12-12T13:41:00-08:00",
+                            "locationCode": "FD",
+                            "locationDescription": "Front door"
+                        }
+                    }
+                },
+                {
+                    "id": 1,
+                    "pin": "520000223469",
+                    "status": {
+                        "code": "DEL",
+                        "description": "Delivered"
+                    },
+                    "events": [
+                        {
+                            "dateTime": "2026-12-10T17:05:00-05:00",
+                            "code": "2300",
+                            "reasonCode": "ADHOC",
+                            "description": "Picked up by Purolator",
+                            "location": {
+                                "city": "MISSISSAUGA",
+                                "provinceState": "ON",
+                                "countryCode": "CA"
+                            }
+                        },
+                        {
+                            "dateTime": "2026-12-12T13:42:00-08:00",
+                            "code": "5000",
+                            "reasonCode": "DELIVERED",
+                            "description": "Delivered to receiver",
+                            "location": {
+                                "city": "VANCOUVER",
+                                "provinceState": "BC",
+                                "countryCode": "CA"
+                            }
+                        }
+                    ],
+                    "details": {
+                        "deliveryDetails": {
+                            "name": "J SMITH",
+                            "deliveryDateTime": "2026-12-12T13:42:00-08:00",
+                            "locationCode": "FD",
+                            "locationDescription": "Front door"
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

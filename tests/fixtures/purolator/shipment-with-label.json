@@ -1,0 +1,23 @@
+{
+    "requestReference": "7e6d5c4b-3a29-4180-9f8e-7d6c5b4a3928",
+    "validShipment": true,
+    "shipmentDetails": {
+        "shipmentPIN": "520000123456",
+        "packagePINs": [
+            "520000123456"
+        ]
+    },
+    "shipmentDocuments": [
+        {
+            "shipmentPIN": "520000123456",
+            "documents": [
+                {
+                    "documentType": "DomesticBillOfLadingThermal",
+                    "description": "Domestic Bill Of Lading - Thermal",
+                    "documentStatus": "Completed",
+                    "data": "JVBERi0xLjQKJSBTaGlwcHkgdGVzdCBsYWJlbAo="
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "requestReference": "2d3c4b5a-6978-4867-9a5b-4c3d2e1f0a9b",
+    "language": "en",
+    "bannerMessages": [
+        "Quote is subject to change based on actual shipment characteristics and service provided."
+    ],
+    "errors": [
+        {
+            "error": {
+                "code": "9001-254",
+                "description": "Outbound: The billing account is a mandatory field  if payment type is Receiver/ThirdParty."
+            }
+        }
+    ]
+}

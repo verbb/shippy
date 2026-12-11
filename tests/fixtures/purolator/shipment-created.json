@@ -1,0 +1,24 @@
+{
+    "requestReference": "3c2b1a09-8f7e-4d6c-a5b4-c3d2e1f0a9b8",
+    "bannerMessages": [
+        "Quote is subject to change based on actual shipment characteristics and service provided."
+    ],
+    "validShipment": true,
+    "shipmentDetails": {
+        "shipmentPIN": {
+            "value": 520000123456
+        },
+        "packagePINs": [
+            {
+                "PIN": {
+                    "value": 520000123456
+                }
+            },
+            {
+                "PIN": {
+                    "value": 520000123464
+                }
+            }
+        ]
+    }
+}
