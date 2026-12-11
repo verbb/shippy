@@ -1,0 +1,14 @@
+{
+    "servicePointInformationResponse": {
+        "compositeFault": {
+            "faults": [
+                {
+                    "paramValues": null,
+                    "explanationText": "Required String parameter 'countryCode' is not present",
+                    "faultCode": "API-400"
+                }
+            ]
+        },
+        "message": null
+    }
+}

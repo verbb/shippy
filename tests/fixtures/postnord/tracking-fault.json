@@ -1,0 +1,19 @@
+{
+    "TrackingInformationResponse": {
+        "compositeFault": {
+            "faults": [
+                {
+                    "faultCode": "invalidCustomerNumber",
+                    "explanationText": "Customer number not valid",
+                    "paramValues": [
+                        {
+                            "param": "customerNumber",
+                            "value": "123"
+                        }
+                    ]
+                }
+            ]
+        },
+        "shipments": []
+    }
+}

@@ -1,0 +1,47 @@
+{
+    "bookingResponse": {
+        "bookingId": "5RMGB562DSK4E93N4USRW3X5FQ27PI",
+        "idInformation": [
+            {
+                "status": "OK",
+                "references": {
+                    "item": [],
+                    "shipment": [
+                        {
+                            "referenceType": "IL",
+                            "referenceNo": "5RMGB562DSK4E93N4USRW3X5FQ27PI"
+                        }
+                    ]
+                },
+                "ids": [
+                    {
+                        "idType": "itemId",
+                        "value": "00373501093057988970"
+                    }
+                ],
+                "urls": [
+                    {
+                        "type": "TRACKING",
+                        "url": "https://attracking.postnord.com/se/?id=00373501093057988970"
+                    }
+                ]
+            }
+        ]
+    },
+    "labelPrintout": [
+        {
+            "itemIds": [
+                {
+                    "itemIds": "00373501093057988970",
+                    "status": "OK"
+                }
+            ],
+            "printout": {
+                "labelFormat": "ZPL",
+                "encoding": "none",
+                "data": "^XA\n^FO50,50^FDPostNord test label^FS\n^XZ",
+                "type": "LABEL"
+            }
+        }
+    ]
+}

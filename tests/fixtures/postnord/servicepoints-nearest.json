@@ -1,0 +1,390 @@
+{
+    "servicePointInformationResponse": {
+        "compositeFault": null,
+        "customerSupports": [
+            {
+                "customerSupportPhoneNo": "+46771333310",
+                "country": "SE"
+            }
+        ],
+        "servicePoints": [
+            {
+                "name": "ICA KVANTUM GISLAVED",
+                "servicePointId": "376062",
+                "phoneNoToCashRegister": "0371-586600",
+                "routingCode": null,
+                "handlingOffice": null,
+                "locationDetail": null,
+                "routeDistance": 0,
+                "pickup": {
+                    "cashOnDelivery": null,
+                    "products": [
+                        {
+                            "name": "Parcel",
+                            "timeSlots": {
+                                "availableForPickupEarlyCollect": []
+                            }
+                        }
+                    ],
+                    "heavyGoodsProducts": []
+                },
+                "visitingAddress": {
+                    "countryCode": "SE",
+                    "city": "GISLAVED",
+                    "streetName": "Stinsgatan",
+                    "streetNumber": "2",
+                    "postalCode": "33230",
+                    "additionalDescription": null
+                },
+                "deliveryAddress": {
+                    "countryCode": "SE",
+                    "city": "GISLAVED",
+                    "streetName": "Stinsgatan",
+                    "streetNumber": "2",
+                    "postalCode": "33230",
+                    "additionalDescription": null
+                },
+                "notificationArea": {
+                    "postalCodes": [
+                        "33230",
+                        "33231",
+                        "33232",
+                        "33233",
+                        "33234",
+                        "33235",
+                        "33236",
+                        "33237",
+                        "33238",
+                        "33291",
+                        "33292"
+                    ]
+                },
+                "coordinates": [
+                    {
+                        "countryCode": "SE",
+                        "northing": 57.303955262565,
+                        "easting": 13.5433674461746,
+                        "srId": "EPSG:4326"
+                    }
+                ],
+                "openingHours": {
+                    "specialDates": [],
+                    "postalServices": [
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Monday",
+                            "closeTime": "20:00",
+                            "closeDay": "Monday"
+                        },
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Tuesday",
+                            "closeTime": "20:00",
+                            "closeDay": "Tuesday"
+                        },
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Wednesday",
+                            "closeTime": "20:00",
+                            "closeDay": "Wednesday"
+                        },
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Thursday",
+                            "closeTime": "20:00",
+                            "closeDay": "Thursday"
+                        },
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Friday",
+                            "closeTime": "20:00",
+                            "closeDay": "Friday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Saturday",
+                            "closeTime": "18:00",
+                            "closeDay": "Saturday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Sunday",
+                            "closeTime": "18:00",
+                            "closeDay": "Sunday"
+                        }
+                    ]
+                },
+                "type": {
+                    "groupTypeId": 1,
+                    "groupTypeName": "Service agent"
+                }
+            },
+            {
+                "name": "GISLAVED",
+                "servicePointId": "376031",
+                "phoneNoToCashRegister": "010-4361274",
+                "routingCode": null,
+                "handlingOffice": null,
+                "locationDetail": null,
+                "routeDistance": 1235,
+                "pickup": {
+                    "cashOnDelivery": null,
+                    "products": [],
+                    "heavyGoodsProducts": []
+                },
+                "visitingAddress": {
+                    "countryCode": "SE",
+                    "city": "GISLAVED",
+                    "streetName": "Karl-Johansgatan",
+                    "streetNumber": "23",
+                    "postalCode": "33233",
+                    "additionalDescription": null
+                },
+                "deliveryAddress": {
+                    "countryCode": "SE",
+                    "city": "GISLAVED",
+                    "streetName": "Karl-Johansgatan",
+                    "streetNumber": "23",
+                    "postalCode": "33233",
+                    "additionalDescription": null
+                },
+                "notificationArea": {
+                    "postalCodes": [
+                        "33201",
+                        "33220",
+                        "33221",
+                        "33222",
+                        "33223",
+                        "33224",
+                        "33225",
+                        "33228",
+                        "33280",
+                        "33281",
+                        "33501",
+                        "33528",
+                        "33580"
+                    ]
+                },
+                "coordinates": [
+                    {
+                        "countryCode": "SE",
+                        "northing": 57.303493,
+                        "easting": 13.534932,
+                        "srId": "EPSG:4326"
+                    }
+                ],
+                "openingHours": {
+                    "specialDates": [
+                        {
+                            "reason": "All Saints Day",
+                            "isClosed": true
+                        },
+                        {
+                            "reason": "Christmas Eve",
+                            "isClosed": true
+                        },
+                        {
+                            "reason": "Christmas Day",
+                            "isClosed": true
+                        },
+                        {
+                            "reason": "Boxing Day",
+                            "isClosed": true
+                        },
+                        {
+                            "reason": "New Years Eve",
+                            "isClosed": true
+                        },
+                        {
+                            "reason": "New Years Day",
+                            "isClosed": true
+                        },
+                        {
+                            "reason": "Trettondagen",
+                            "isClosed": true
+                        }
+                    ],
+                    "postalServices": [
+                        {
+                            "openTime": "15:00",
+                            "openDay": "Monday",
+                            "closeTime": "18:00",
+                            "closeDay": "Monday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Monday",
+                            "closeTime": "09:30",
+                            "closeDay": "Monday"
+                        },
+                        {
+                            "openTime": "15:00",
+                            "openDay": "Tuesday",
+                            "closeTime": "18:00",
+                            "closeDay": "Tuesday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Tuesday",
+                            "closeTime": "09:30",
+                            "closeDay": "Tuesday"
+                        },
+                        {
+                            "openTime": "15:00",
+                            "openDay": "Wednesday",
+                            "closeTime": "18:00",
+                            "closeDay": "Wednesday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Wednesday",
+                            "closeTime": "09:30",
+                            "closeDay": "Wednesday"
+                        },
+                        {
+                            "openTime": "15:00",
+                            "openDay": "Thursday",
+                            "closeTime": "18:00",
+                            "closeDay": "Thursday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Thursday",
+                            "closeTime": "09:30",
+                            "closeDay": "Thursday"
+                        },
+                        {
+                            "openTime": "15:00",
+                            "openDay": "Friday",
+                            "closeTime": "18:00",
+                            "closeDay": "Friday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Friday",
+                            "closeTime": "09:30",
+                            "closeDay": "Friday"
+                        }
+                    ]
+                },
+                "type": {
+                    "groupTypeId": 1,
+                    "groupTypeName": "Service agent"
+                }
+            },
+            {
+                "name": "COOP ANDERSTORP",
+                "servicePointId": "376064",
+                "phoneNoToCashRegister": "0371-17690",
+                "routingCode": null,
+                "handlingOffice": null,
+                "locationDetail": null,
+                "routeDistance": 1797,
+                "pickup": {
+                    "cashOnDelivery": null,
+                    "products": [
+                        {
+                            "name": "Parcel",
+                            "timeSlots": {
+                                "availableForPickupEarlyCollect": []
+                            }
+                        }
+                    ],
+                    "heavyGoodsProducts": []
+                },
+                "visitingAddress": {
+                    "countryCode": "SE",
+                    "city": "ANDERSTORP",
+                    "streetName": "Brogatan",
+                    "streetNumber": "42",
+                    "postalCode": "33433",
+                    "additionalDescription": null
+                },
+                "deliveryAddress": {
+                    "countryCode": "SE",
+                    "city": "ANDERSTORP",
+                    "streetName": "Brogatan",
+                    "streetNumber": "42",
+                    "postalCode": "33433",
+                    "additionalDescription": null
+                },
+                "notificationArea": {
+                    "postalCodes": [
+                        "33401",
+                        "33420",
+                        "33421",
+                        "33422",
+                        "33423",
+                        "33424",
+                        "33425",
+                        "33431",
+                        "33432",
+                        "33433",
+                        "33435",
+                        "33480",
+                        "33491"
+                    ]
+                },
+                "coordinates": [
+                    {
+                        "countryCode": "SE",
+                        "northing": 57.275367,
+                        "easting": 13.627623,
+                        "srId": "EPSG:4326"
+                    }
+                ],
+                "openingHours": {
+                    "specialDates": [],
+                    "postalServices": [
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Monday",
+                            "closeTime": "21:00",
+                            "closeDay": "Monday"
+                        },
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Tuesday",
+                            "closeTime": "21:00",
+                            "closeDay": "Tuesday"
+                        },
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Wednesday",
+                            "closeTime": "21:00",
+                            "closeDay": "Wednesday"
+                        },
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Thursday",
+                            "closeTime": "21:00",
+                            "closeDay": "Thursday"
+                        },
+                        {
+                            "openTime": "07:00",
+                            "openDay": "Friday",
+                            "closeTime": "21:00",
+                            "closeDay": "Friday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Saturday",
+                            "closeTime": "20:00",
+                            "closeDay": "Saturday"
+                        },
+                        {
+                            "openTime": "08:00",
+                            "openDay": "Sunday",
+                            "closeTime": "20:00",
+                            "closeDay": "Sunday"
+                        }
+                    ]
+                },
+                "type": {
+                    "groupTypeId": 1,
+                    "groupTypeName": "Service agent"
+                }
+            }
+        ]
+    }
+}
