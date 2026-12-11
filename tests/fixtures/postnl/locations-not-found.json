@@ -1,0 +1,11 @@
+{
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+    "title": "Business error occurred.",
+    "status": 404,
+    "detail": "See the errors property for more details.",
+    "errors": {
+        "request": [
+            "No locations found for payload"
+        ]
+    }
+}

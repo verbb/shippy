@@ -1,0 +1,26 @@
+{
+    "traceId": "7b1e4f20-2c9d-4a8e-b6f1-0d3c5a9e8f12",
+    "items": [
+        {
+            "barcode": "3SDEVC2001235",
+            "returnBarcode": "3SDEVC9001235",
+            "labels": [
+                {
+                    "label": "UmV0dXJuIGxhYmVs",
+                    "outputType": "pdf",
+                    "labelType": "ReturnLabel"
+                },
+                {
+                    "label": "JVBERi0xLjQKJcOkw7zDtsOfCjEgMCBvYmoKPDwvVHlwZS9DYXRhbG9nPj4KZW5kb2JqCnRyYWlsZXIKPDwvUm9vdCAxIDAgUj4+CiUlRU9G",
+                    "outputType": "pdf",
+                    "labelType": "Label"
+                }
+            ]
+        }
+    ],
+    "warnings": [
+        {
+            "description": "Postalcode validation failed, housenumber not within known range"
+        }
+    ]
+}

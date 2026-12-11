@@ -1,0 +1,59 @@
+{
+    "CompleteStatus": {
+        "Shipment": [
+            {
+                "MainBarcode": "3SDEVC7755088",
+                "Barcode": "3SDEVC5672025",
+                "ShipmentAmount": "2",
+                "ShipmentCounter": "2",
+                "ProductCode": "003085",
+                "Reference": {},
+                "Status": {
+                    "TimeStamp": "16-12-2026 11:02:00",
+                    "StatusCode": "11",
+                    "StatusDescription": "Shipment delivered",
+                    "PhaseCode": "4",
+                    "PhaseDescription": "Delivered"
+                },
+                "OldStatus": {
+                    "TimeStamp": "16-12-2026 11:02:00",
+                    "StatusCode": "11",
+                    "StatusDescription": "Shipment delivered",
+                    "PhaseCode": "4",
+                    "PhaseDescription": "Delivered"
+                }
+            },
+            {
+                "MainBarcode": "3SDEVC7755088",
+                "Barcode": "3SDEVC7755088",
+                "ShipmentAmount": "2",
+                "ShipmentCounter": "1",
+                "ProductCode": "003085",
+                "Reference": {},
+                "Status": {
+                    "TimeStamp": "16-12-2026 09:15:00",
+                    "StatusCode": "12",
+                    "StatusDescription": "Shipment at pick-up location",
+                    "PhaseCode": "4",
+                    "PhaseDescription": "Delivered"
+                },
+                "OldStatus": [
+                    {
+                        "TimeStamp": "16-12-2026 09:15:00",
+                        "StatusCode": "12",
+                        "StatusDescription": "Shipment at pick-up location",
+                        "PhaseCode": "4",
+                        "PhaseDescription": "Delivered"
+                    },
+                    {
+                        "TimeStamp": "15-12-2026 07:01:00",
+                        "StatusCode": "5",
+                        "StatusDescription": "Shipment sorted",
+                        "PhaseCode": "2",
+                        "PhaseDescription": "Sorting"
+                    }
+                ]
+            }
+        ]
+    }
+}

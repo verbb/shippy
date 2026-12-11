@@ -1,0 +1,145 @@
+{
+    "CompleteStatus": {
+        "Shipment": {
+            "MainBarcode": "3SDEVC2001234",
+            "Barcode": "3SDEVC2001234",
+            "ShipmentAmount": "1",
+            "ShipmentCounter": "1",
+            "Customer": {
+                "CustomerCode": "DEVC",
+                "CustomerNumber": "11223344",
+                "Name": "Test Store"
+            },
+            "ProductCode": "003085",
+            "ProductDescription": "Standard shipment",
+            "Reference": "ORDER-1001",
+            "DeliveryDate": "2026-12-15",
+            "Dimension": {
+                "Height": "100",
+                "Length": "300",
+                "Volume": "6000",
+                "Weight": "1500",
+                "Width": "200"
+            },
+            "Address": [
+                {
+                    "AddressType": "01",
+                    "Building": {},
+                    "City": "Utrecht",
+                    "CompanyName": {},
+                    "CountryCode": "NL",
+                    "DepartmentName": {},
+                    "District": {},
+                    "FirstName": "Peter",
+                    "Floor": {},
+                    "HouseNumber": "74",
+                    "HouseNumberSuffix": {},
+                    "LastName": "de Vries",
+                    "Region": {},
+                    "Remark": {},
+                    "Street": "Molenstraat",
+                    "Zipcode": "3571ZZ"
+                },
+                {
+                    "AddressType": "02",
+                    "Building": {},
+                    "City": "Amsterdam",
+                    "CompanyName": "Test Store",
+                    "CountryCode": "NL",
+                    "DepartmentName": {},
+                    "District": {},
+                    "FirstName": {},
+                    "Floor": {},
+                    "HouseNumber": "1",
+                    "HouseNumberSuffix": {},
+                    "LastName": {},
+                    "Region": {},
+                    "Remark": {},
+                    "Street": "Damstraat",
+                    "Zipcode": "1012AB"
+                }
+            ],
+            "Event": [
+                {
+                    "Code": "J05",
+                    "Description": "Driver is en route",
+                    "DestinationLocationCode": {},
+                    "LocationCode": "171966",
+                    "RouteCode": "0444",
+                    "RouteName": "0444 Utrecht",
+                    "TimeStamp": "15-12-2026 10:13:20"
+                },
+                {
+                    "Code": "B01",
+                    "Description": "Shipment received by PostNL",
+                    "DestinationLocationCode": "171967",
+                    "LocationCode": "212124",
+                    "RouteCode": "444",
+                    "RouteName": "0444 Utrecht",
+                    "TimeStamp": "15-12-2026 00:08:39"
+                }
+            ],
+            "ProductOptions": [
+                {
+                    "OptionCode": "6",
+                    "CharacteristicCode": "118"
+                }
+            ],
+            "Expectation": {
+                "ETAFrom": "2026-12-15T14:50:00",
+                "ETATo": "2026-12-15T16:50:00"
+            },
+            "Status": {
+                "TimeStamp": "15-12-2026 10:13:20",
+                "StatusCode": "7",
+                "StatusDescription": "Shipment out for delivery",
+                "PhaseCode": "3",
+                "PhaseDescription": "Distribution"
+            },
+            "OldStatus": [
+                {
+                    "TimeStamp": "15-12-2026 10:13:20",
+                    "StatusCode": "7",
+                    "StatusDescription": "Shipment out for delivery",
+                    "PhaseCode": "3",
+                    "PhaseDescription": "Distribution"
+                },
+                {
+                    "TimeStamp": "15-12-2026 10:12:59",
+                    "StatusCode": "99",
+                    "StatusDescription": "Not applicable",
+                    "PhaseCode": "99",
+                    "PhaseDescription": "Not applicable"
+                },
+                {
+                    "TimeStamp": "15-12-2026 09:58:11",
+                    "StatusCode": "5",
+                    "StatusDescription": "Shipment sorted",
+                    "PhaseCode": "2",
+                    "PhaseDescription": "Sorting"
+                },
+                {
+                    "TimeStamp": "15-12-2026 00:08:39",
+                    "StatusCode": "2",
+                    "StatusDescription": "Shipment accepted",
+                    "PhaseCode": "1",
+                    "PhaseDescription": "Collection"
+                },
+                {
+                    "TimeStamp": "14-12-2026 19:20:53.471",
+                    "StatusCode": "99",
+                    "StatusDescription": "Not applicable",
+                    "PhaseCode": "99",
+                    "PhaseDescription": "Not applicable"
+                },
+                {
+                    "TimeStamp": "14-12-2026 19:19:31",
+                    "StatusCode": "1",
+                    "StatusDescription": "Shipment pre-alerted",
+                    "PhaseCode": "1",
+                    "PhaseDescription": "Collection"
+                }
+            ]
+        }
+    }
+}

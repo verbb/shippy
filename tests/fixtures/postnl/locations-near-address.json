@@ -1,0 +1,82 @@
+{
+    "locations": [
+        {
+            "pickupLocationId": "204732",
+            "locationType": "retail",
+            "name": "Primera Centrum",
+            "address": {
+                "countryIso": "NL",
+                "postalCode": "1012AB",
+                "houseNumber": "12",
+                "street": "Damstraat",
+                "city": "Amsterdam"
+            },
+            "coordinates": {
+                "latitude": 52.3727,
+                "longitude": 4.8936
+            },
+            "distance": 0.35,
+            "openingTimes": [
+                {
+                    "day": "Monday",
+                    "times": [
+                        {
+                            "from": "09:00:00",
+                            "until": "12:30:00"
+                        },
+                        {
+                            "from": "13:00:00",
+                            "until": "18:00:00"
+                        }
+                    ]
+                },
+                {
+                    "day": "Saturday",
+                    "times": [
+                        {
+                            "from": "10:00:00",
+                            "until": "17:00:00"
+                        }
+                    ]
+                },
+                {
+                    "day": "Sunday",
+                    "times": []
+                }
+            ],
+            "sustainability": {
+                "code": "01",
+                "description": "Sustainable delivery"
+            }
+        },
+        {
+            "pickupLocationId": "900115",
+            "locationType": "parcel_locker",
+            "name": "PostNL Pakketautomaat Centraal",
+            "address": {
+                "countryIso": "NL",
+                "postalCode": "1012AC",
+                "houseNumber": "1",
+                "houseNumberAddition": "A",
+                "street": "Stationsplein",
+                "city": "Amsterdam"
+            },
+            "coordinates": {
+                "latitude": 52.3789,
+                "longitude": 4.9003
+            },
+            "distance": 1.2,
+            "openingTimes": [
+                {
+                    "day": "Monday",
+                    "times": [
+                        {
+                            "from": "00:00:00",
+                            "until": "23:59:00"
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

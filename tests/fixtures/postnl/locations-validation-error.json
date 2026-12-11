@@ -1,0 +1,11 @@
+{
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+    "title": "One or more validation errors occurred.",
+    "status": 400,
+    "detail": "See the errors property for more details.",
+    "errors": {
+        "receiverAddress.postalCode": [
+            "The field postalCode must be a string with a minimum length of 4."
+        ]
+    }
+}

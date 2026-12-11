@@ -1,0 +1,11 @@
+{
+    "type": "https://www.rfc-editor.org/rfc/rfc9457.html",
+    "title": "One or more business errors occurred",
+    "status": 400,
+    "errors": {
+        "receiver.address.postalCode": [
+            "The postal code is not valid for the country."
+        ]
+    },
+    "traceId": "3c6a1d92-5b0e-4f7a-8d2c-9e4b1a6f0c83"
+}

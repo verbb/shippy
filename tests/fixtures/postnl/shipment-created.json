@@ -1,0 +1,18 @@
+{
+    "traceId": "0f8d2c51-7a3e-4b6f-9c2d-5e1a8b7c6d40",
+    "items": [
+        {
+            "shipmentReference": "ORDER-1001",
+            "barcode": "3SDEVC2001234",
+            "codingText": "#X486T4C#51#1417#",
+            "labels": [
+                {
+                    "label": "JVBERi0xLjQKJcOkw7zDtsOfCjEgMCBvYmoKPDwvVHlwZS9DYXRhbG9nPj4KZW5kb2JqCnRyYWlsZXIKPDwvUm9vdCAxIDAgUj4+CiUlRU9G",
+                    "outputType": "pdf",
+                    "labelType": "Label"
+                }
+            ]
+        }
+    ],
+    "warnings": []
+}

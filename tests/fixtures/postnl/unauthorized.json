@@ -1,0 +1,4 @@
+{
+    "message": "Failed to resolve API Key variable 'request.header.apikey'",
+    "http_status_code": 401
+}
