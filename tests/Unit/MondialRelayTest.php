@@ -330,8 +330,8 @@ class MondialRelayTest extends TestCase
 
     public function testTrackingErrorsAreReportedForTheNumber(): void
     {
-        $this->queue('tracing-security-error.xml');
         $this->transport->queueException(new ConnectException('Connection refused', new GuzzleRequest('POST', self::API1_URL)));
+        $this->queue('tracing-security-error.xml');
 
         $response = $this->carrier()->getTrackingStatus(['12345678', '87654321']);
         [$first, $second] = $response->getTracking();
@@ -339,11 +339,61 @@ class MondialRelayTest extends TestCase
         $this->assertSame(Tracking::STATUS_ERROR, $first->getStatus());
         $this->assertSame(Tracking::STATUS_ERROR, $second->getStatus());
 
+        // A failed connection is tried again for the next number
+        $this->assertCount(2, $this->transport->requests());
+
         $failures = $response->getFailures();
-        $this->assertSame(Failure::CATEGORY_AUTHENTICATION, $failures[0]->getCategory());
+        $this->assertSame(Failure::CATEGORY_TRANSPORT, $failures[0]->getCategory());
         $this->assertSame('12345678', $failures[0]->getReference());
-        $this->assertSame(Failure::CATEGORY_TRANSPORT, $failures[1]->getCategory());
+        $this->assertSame(Failure::CATEGORY_AUTHENTICATION, $failures[1]->getCategory());
         $this->assertSame('87654321', $failures[1]->getReference());
+    }
+
+    public function testARefusedSecurityCodeIsNotSentAgain(): void
+    {
+        $this->queue('tracing-security-error.xml');
+
+        $carrier = $this->carrier();
+        $response = $carrier->getTrackingStatus(['11111111', '22222222', '33333333']);
+
+        $this->assertCount(1, $this->transport->requests());
+        $this->assertSame([Tracking::STATUS_ERROR, Tracking::STATUS_ERROR, Tracking::STATUS_ERROR], array_map(fn($tracking) => $tracking->getStatus(), $response->getTracking()));
+
+        $failures = $response->getFailures();
+        $this->assertCount(3, $failures);
+        $this->assertSame(['11111111', '22222222', '33333333'], array_map(fn($failure) => $failure->getReference(), $failures));
+
+        foreach ($failures as $failure) {
+            $this->assertSame(Failure::CATEGORY_AUTHENTICATION, $failure->getCategory());
+            $this->assertSame(Failure::OPERATION_TRACKING, $failure->getOperation());
+        }
+
+        // The same merchant code and key aren't sent to API1 again for pickup points
+        $points = $carrier->getPickupPoints(new Address(['postalCode' => '75004', 'countryCode' => 'FR']));
+
+        $this->assertCount(1, $this->transport->requests());
+        $this->assertSame(Failure::CATEGORY_AUTHENTICATION, $points->getFailures()[0]->getCategory());
+        $this->assertSame(Failure::OPERATION_PICKUP_POINTS, $points->getFailures()[0]->getOperation());
+        $this->assertNull($points->getFailures()[0]->getReference());
+
+        // Another key is tried
+        $this->queue('tracing-in-transit.xml');
+        $carrier->setPrivateKey('another-key');
+
+        $this->assertSame(Tracking::STATUS_IN_TRANSIT, $carrier->getTrackingStatus(['96408887'])->getTracking()[0]->getStatus());
+        $this->assertCount(2, $this->transport->requests());
+    }
+
+    public function testTrackingIsReadWhenTheResponseDeclaresUtf16(): void
+    {
+        $body = str_replace('encoding="utf-8"', 'encoding="utf-16"', (string)file_get_contents(dirname(__DIR__) . '/fixtures/mondial-relay/tracing-in-transit.xml'));
+        $this->transport->queue(200, $body, ['Content-Type' => 'text/xml; charset=utf-8']);
+
+        $response = $this->carrier()->getTrackingStatus(['96408887']);
+
+        $this->assertStringContainsString('encoding="utf-16"', $body);
+        $this->assertSame([], $response->getErrors());
+        $this->assertSame(Tracking::STATUS_IN_TRANSIT, $response->getTracking()[0]->getStatus());
     }
 
     public function testPointRelaisLabelNeedsAPoint(): void
@@ -593,6 +643,51 @@ class MondialRelayTest extends TestCase
         $this->assertStringNotContainsString('ECHOED-PASSWORD', json_encode($response->getResponse()));
     }
 
+    public function testARefusedLoginIsNotSentAgainForEachPackage(): void
+    {
+        $this->queue('shipment-login-error.xml');
+
+        $shipment = $this->shipment();
+        $shipment->addPackage(new Package(['weight' => '1', 'weightUnit' => 'kg', 'price' => '10']));
+        $shipment->addPackage(new Package(['weight' => '2', 'weightUnit' => 'kg', 'price' => '10']));
+
+        $carrier = $this->carrier();
+        $response = $carrier->getLabels($shipment, $this->rate($carrier, 'home-delivery'));
+
+        $this->assertCount(1, $this->transport->requests());
+        $this->assertSame([], $response->getLabels());
+
+        $failures = $response->getFailures();
+        $this->assertCount(3, $failures);
+        $this->assertNotSame($failures[0], $failures[1]);
+
+        foreach ($failures as $failure) {
+            $this->assertSame(Failure::CATEGORY_AUTHENTICATION, $failure->getCategory());
+            $this->assertSame(Failure::OPERATION_LABELS, $failure->getOperation());
+            $this->assertSame('10001', $failure->getCode());
+        }
+
+        // Production is another login
+        $this->queue('shipment-zpl.xml');
+        $production = $carrier->setIsProduction(true)->getLabels($this->shipment(), $this->rate($carrier, 'home-delivery'), ['format' => 'zpl']);
+
+        $this->assertCount(2, $this->transport->requests());
+        $this->assertCount(1, $production->getLabels());
+    }
+
+    public function testLabelIsReadWhenTheResponseDeclaresUtf16(): void
+    {
+        // Mondial Relay's guide shows a response declared as UTF-16, though it says responses are sent as UTF-8
+        $this->queue('shipment-utf16-declaration.xml');
+
+        $carrier = $this->carrier();
+        $response = $carrier->getLabels($this->shipment(), $this->rate($carrier, 'home-delivery'), ['format' => 'zpl']);
+
+        $this->assertSame([], $response->getErrors());
+        $this->assertCount(1, $response->getLabels());
+        $this->assertSame('96408888', $response->getLabels()[0]->getTrackingNumber());
+    }
+
     public function testFailedDownloadStillReportsTheShipmentNumber(): void
     {
         $this->queue('shipment.xml');
@@ -622,7 +717,92 @@ class MondialRelayTest extends TestCase
         $this->assertNull($this->text($xpath, 'ShipmentsList/Shipment/Sender/Address/PhoneNo'));
     }
 
+    public function testANationalPrefixAfterTheCountryCodeIsLeftOut(): void
+    {
+        $this->queue('shipment-zpl.xml');
+
+        $shipment = $this->shipment();
+        $shipment->getTo()->setPhone('+33 (0)6 12 34 56 78');
+        $shipment->getFrom()->setPhone('0044 (0) 20 7946 0000');
+
+        $carrier = $this->carrier();
+        $carrier->getLabels($shipment, $this->rate($carrier, 'home-delivery'), ['format' => 'zpl']);
+
+        $xpath = $this->xpath($this->transport->lastRequest());
+        $this->assertSame('+33612345678', $this->text($xpath, 'ShipmentsList/Shipment/Recipient/Address/PhoneNo'));
+        $this->assertSame('+442079460000', $this->text($xpath, 'ShipmentsList/Shipment/Sender/Address/PhoneNo'));
+    }
+
     public function testCredentialsNeverReachTheLogOrErrors(): void
+    {
+        $logger = $this->logger();
+
+        $this->queue('point-search-error.xml');
+        $this->transport->queueException(new ConnectException('Connection refused for ' . self::API_PASSWORD, new GuzzleRequest('POST', self::SANDBOX_URL)));
+        $this->queue('shipment-login-error.xml');
+
+        $carrier = $this->carrier();
+        $points = $carrier->getPickupPoints(new Address(['postalCode' => '75004', 'countryCode' => 'FR']));
+        $failed = $carrier->getLabels($this->shipment(), $this->rate($carrier, 'home-delivery'));
+        $refused = $carrier->getLabels($this->shipment(), $this->rate($carrier, 'home-delivery'));
+
+        $log = implode("\n", $logger->lines);
+        $errors = json_encode(array_merge($points->getErrors(), $refused->getErrors(), $failed->getErrors()));
+
+        $this->assertStringContainsString('[redacted]', $log);
+
+        foreach ([self::PRIVATE_KEY, htmlspecialchars(self::PRIVATE_KEY, ENT_XML1), self::API_PASSWORD, 'ECHOED-PASSWORD'] as $secret) {
+            $this->assertStringNotContainsString($secret, $log);
+            $this->assertStringNotContainsString($secret, $errors);
+        }
+
+        // The rest of the request is still logged
+        $this->assertStringContainsString('BDTEST13', $log);
+        $this->assertStringContainsString('ShipmentCreationRequest', $log);
+    }
+
+    public function testSecurityCodeNeverReachesTheLog(): void
+    {
+        // The other values hashed with the private key are logged, so the hash would let the key be guessed offline
+        $logger = $this->logger();
+
+        $this->queue('tracing-in-transit.xml');
+        $this->queue('point-search.xml');
+
+        $carrier = $this->carrier();
+        $carrier->getTrackingStatus(['96408887']);
+        $carrier->getPickupPoints(new Address(['postalCode' => '75004', 'countryCode' => 'FR']));
+
+        $log = implode("\n", $logger->lines);
+        [$tracking, $points] = $this->transport->requests();
+
+        foreach ([$tracking, $points] as $request) {
+            $hash = $this->parameters($request)['Security'];
+
+            $this->assertMatchesRegularExpression('/^[0-9A-F]{32}$/', $hash);
+            $this->assertStringNotContainsString($hash, $log);
+        }
+
+        $this->assertStringContainsString('<Expedition>96408887<', $log);
+    }
+
+
+    // Private Methods
+    // =========================================================================
+
+    private function carrier(array $config = []): MondialRelay
+    {
+        return new MondialRelay(array_merge([
+            'merchantId' => 'BDTEST13',
+            'privateKey' => self::PRIVATE_KEY,
+            'apiLogin' => 'shop@business-api.mondialrelay.com',
+            'apiPassword' => self::API_PASSWORD,
+            'customerId' => 'BDTEST',
+            'httpHandler' => $this->transport->handler(),
+        ], $config));
+    }
+
+    private function logger(): AbstractLogger
     {
         $logger = new class () extends AbstractLogger {
             public array $lines = [];
@@ -641,44 +821,7 @@ class MondialRelayTest extends TestCase
 
         Shippy::setLogger($logger);
 
-        $this->queue('point-search-error.xml');
-        $this->queue('shipment-login-error.xml');
-        $this->transport->queueException(new ConnectException('Connection refused for ' . self::API_PASSWORD, new GuzzleRequest('POST', self::SANDBOX_URL)));
-
-        $carrier = $this->carrier();
-        $points = $carrier->getPickupPoints(new Address(['postalCode' => '75004', 'countryCode' => 'FR']));
-        $refused = $carrier->getLabels($this->shipment(), $this->rate($carrier, 'home-delivery'));
-        $failed = $carrier->getLabels($this->shipment(), $this->rate($carrier, 'home-delivery'));
-
-        $log = implode("\n", $logger->lines);
-        $errors = json_encode(array_merge($points->getErrors(), $refused->getErrors(), $failed->getErrors()));
-
-        $this->assertStringContainsString('[redacted]', $log);
-
-        foreach ([self::PRIVATE_KEY, htmlspecialchars(self::PRIVATE_KEY, ENT_XML1), self::API_PASSWORD, 'ECHOED-PASSWORD'] as $secret) {
-            $this->assertStringNotContainsString($secret, $log);
-            $this->assertStringNotContainsString($secret, $errors);
-        }
-
-        // The rest of the request is still logged
-        $this->assertStringContainsString('BDTEST13', $log);
-        $this->assertStringContainsString('ShipmentCreationRequest', $log);
-    }
-
-
-    // Private Methods
-    // =========================================================================
-
-    private function carrier(array $config = []): MondialRelay
-    {
-        return new MondialRelay(array_merge([
-            'merchantId' => 'BDTEST13',
-            'privateKey' => self::PRIVATE_KEY,
-            'apiLogin' => 'shop@business-api.mondialrelay.com',
-            'apiPassword' => self::API_PASSWORD,
-            'customerId' => 'BDTEST',
-            'httpHandler' => $this->transport->handler(),
-        ], $config));
+        return $logger;
     }
 
     private function queue(string $fixture): void

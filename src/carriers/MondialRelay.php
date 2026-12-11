@@ -173,6 +173,12 @@ class MondialRelay extends AbstractCarrier
     protected ?string $customerId = null;
     protected string $culture = 'fr-FR';
 
+    // API1 security codes sent, which are kept out of the log, as the private key could be guessed from them
+    private array $_securityCodes = [];
+
+    // Logins Mondial Relay refused, so they aren't sent again for each package or tracking number
+    private array $_refusedLogins = [];
+
 
     // Public Methods
     // =========================================================================
@@ -320,14 +326,16 @@ class MondialRelay extends AbstractCarrier
         $tracking = [];
 
         foreach ($trackingNumbers as $trackingNumber) {
-            $request = $this->_createApi1Request('WSI2_TracingColisDetaille', [
-                'Enseigne' => $this->_getMerchantId(),
-                'Expedition' => $trackingNumber,
-                'Langue' => $this->_getLanguage(),
-            ]);
+            $data = $this->_fetchUnlessRefused($this->_getApi1Login(), Failure::OPERATION_TRACKING, function() use ($trackingNumber) {
+                $request = $this->_createApi1Request('WSI2_TracingColisDetaille', [
+                    'Enseigne' => $this->_getMerchantId(),
+                    'Expedition' => $trackingNumber,
+                    'Langue' => $this->_getLanguage(),
+                ]);
 
-            $data = $this->fetchTracking($request, function(Response $response) {
-                return $this->_getApi1Result($response, 'WSI2_TracingColisDetaille', Failure::OPERATION_TRACKING, array_merge(range(80, 89), self::API1_NOT_FOUND_CODES));
+                return $this->fetchTracking($request, function(Response $response) {
+                    return $this->_getApi1Result($response, 'WSI2_TracingColisDetaille', Failure::OPERATION_TRACKING, array_merge(range(80, 89), self::API1_NOT_FOUND_CODES));
+                });
             });
 
             $responses[$trackingNumber] = $data;
@@ -413,29 +421,33 @@ class MondialRelay extends AbstractCarrier
             };
         }
 
+        $baseUri = $this->isProduction() ? 'https://connect-api.mondialrelay.com/api/' : 'https://connect-api-sandbox.mondialrelay.com/api/';
         $httpClient = $this->createHttpClient([
-            'base_uri' => $this->isProduction() ? 'https://connect-api.mondialrelay.com/api/' : 'https://connect-api-sandbox.mondialrelay.com/api/',
+            'base_uri' => $baseUri,
         ]);
+        $login = implode('|', ['api2', $baseUri, trim((string)$this->apiLogin), trim((string)$this->customerId), md5((string)$this->apiPassword)]);
 
         $data = [];
         $labels = [];
 
         foreach ($shipment->getPackagesForCarrier($this) as $package) {
-            $request = new Request([
-                'httpClient' => $httpClient,
-                'method' => 'POST',
-                'endpoint' => 'shipment',
-                'payload' => [
-                    'headers' => [
-                        'Accept' => 'application/xml',
-                        'Content-Type' => 'text/xml; charset=utf-8',
+            $shipmentData = $this->_fetchUnlessRefused($login, Failure::OPERATION_LABELS, function() use ($httpClient, $shipment, $package, $settings) {
+                $request = new Request([
+                    'httpClient' => $httpClient,
+                    'method' => 'POST',
+                    'endpoint' => 'shipment',
+                    'payload' => [
+                        'headers' => [
+                            'Accept' => 'application/xml',
+                            'Content-Type' => 'text/xml; charset=utf-8',
+                        ],
+                        'body' => $this->_getShipmentXml($shipment, $package, $settings),
                     ],
-                    'body' => $this->_getShipmentXml($shipment, $package, $settings),
-                ],
-            ]);
+                ]);
 
-            $shipmentData = $this->fetchLabels($request, function(Response $response) {
-                return $this->_getApi2Result($response);
+                return $this->fetchLabels($request, function(Response $response) {
+                    return $this->_getApi2Result($response);
+                });
             });
 
             $shipmentResult = $this->_toList(Arr::get($shipmentData, 'ShipmentsList.Shipment'))[0] ?? [];
@@ -507,7 +519,7 @@ class MondialRelay extends AbstractCarrier
             $action = (string)$options['service'] === 'point-relais-xl' ? '24L' : '';
         }
 
-        $request = $this->_createApi1Request('WSI4_PointRelais_Recherche', [
+        $parameters = [
             'Enseigne' => $this->_getMerchantId(),
             'Pays' => $countryCode,
             'NumPointRelais' => isset($options['id']) ? $this->_getPointNumber((string)$options['id']) : '',
@@ -522,10 +534,12 @@ class MondialRelay extends AbstractCarrier
             'RayonRecherche' => isset($options['maxDistance']) ? (string)(int)$options['maxDistance'] : '',
             'TypeActivite' => '',
             'NombreResultats' => (string)$limit,
-        ]);
+        ];
 
-        $data = $this->fetchPickupPoints($request, function(Response $response) {
-            return $this->_getApi1Result($response, 'WSI4_PointRelais_Recherche', Failure::OPERATION_PICKUP_POINTS);
+        $data = $this->_fetchUnlessRefused($this->_getApi1Login(), Failure::OPERATION_PICKUP_POINTS, function() use ($parameters) {
+            return $this->fetchPickupPoints($this->_createApi1Request('WSI4_PointRelais_Recherche', $parameters), function(Response $response) {
+                return $this->_getApi1Result($response, 'WSI4_PointRelais_Recherche', Failure::OPERATION_PICKUP_POINTS);
+            });
         });
 
         $pickupPoints = [];
@@ -567,6 +581,15 @@ class MondialRelay extends AbstractCarrier
 
     // Protected Methods
     // =========================================================================
+
+    /**
+     * API1's security code is a hash of the private key and the request's other values, which are logged, so it's
+     * kept out of the log as well, or the key could be guessed from it.
+     */
+    protected function getLogSecrets(): array
+    {
+        return array_merge(parent::getLogSecrets(), array_values($this->_securityCodes));
+    }
 
     protected function getLabelFormatOptions(string $format, array $labelOptions): array
     {
@@ -631,6 +654,7 @@ class MondialRelay extends AbstractCarrier
     private function _createApi1Request(string $method, array $parameters): Request
     {
         $parameters['Security'] = strtoupper(md5(implode('', $parameters) . (string)$this->privateKey));
+        $this->_securityCodes[$parameters['Security']] = $parameters['Security'];
 
         $body = '<?xml version="1.0" encoding="utf-8"?>'
             . '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">'
@@ -658,6 +682,78 @@ class MondialRelay extends AbstractCarrier
     }
 
     /**
+     * Decodes an XML response. Mondial Relay sends UTF-8, but its guide shows a response declared as UTF-16, which the
+     * XML parser refuses to read as UTF-8, so a UTF-16 declaration on text without UTF-16's null bytes is read as
+     * UTF-8. The response keeps its own content for the log.
+     */
+    private function _getXml(Response $response): array
+    {
+        $content = $response->getContent();
+
+        if (str_contains($content, "\0")) {
+            return $response->xml();
+        }
+
+        $declaration = '/^((?:\xEF\xBB\xBF)?\s*<\?xml\b[^>]*?\bencoding\s*=\s*)(["\'])utf-?16(?:le|be)?\2/i';
+        $utf8 = preg_replace($declaration, '$1$2utf-8$2', $content, 1);
+
+        if ($utf8 === null || $utf8 === $content) {
+            return $response->xml();
+        }
+
+        $response->setContent($utf8);
+        $data = $response->xml();
+        $response->setContent($content);
+
+        return $data;
+    }
+
+    private function _getApi1Login(): string
+    {
+        return implode('|', ['api1', $this->_getMerchantId(), md5((string)$this->privateKey)]);
+    }
+
+    /**
+     * Fetches a request unless Mondial Relay already refused the same login, which isn't sent again. Mondial Relay may
+     * block a login that fails too often. A timeout or server error is tried again, as it may not happen twice.
+     */
+    private function _fetchUnlessRefused(string $login, string $operation, callable $fetch): array
+    {
+        if (isset($this->_refusedLogins[$login])) {
+            return $this->_copyRefusal($this->_refusedLogins[$login], $operation);
+        }
+
+        $data = $fetch();
+
+        foreach ($data['__failures'] ?? [] as $failure) {
+            if ($failure instanceof Failure && $failure->getCategory() === Failure::CATEGORY_AUTHENTICATION) {
+                $this->_refusedLogins[$login] = $this->_copyRefusal($data, $operation);
+
+                break;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * A copy of a refused login's errors for another request, so each request's failures name its own operation and
+     * get their own reference.
+     */
+    private function _copyRefusal(array $data, string $operation): array
+    {
+        $data['__failures'] = array_map(function($failure) use ($operation) {
+            if (!$failure instanceof Failure) {
+                return $failure;
+            }
+
+            return (clone $failure)->setOperation($operation)->setReference(null);
+        }, $data['__failures'] ?? []);
+
+        return $data;
+    }
+
+    /**
      * The result element of an API1 response, with a SOAP fault or an error status added as an error.
      *
      * @param int[] $acceptedCodes Status codes other than 0 that aren't errors, such as tracking statuses
@@ -668,7 +764,7 @@ class MondialRelay extends AbstractCarrier
             return [];
         }
 
-        $body = Arr::get($this->_stripPrefixes($response->xml()), 'Body', []);
+        $body = Arr::get($this->_stripPrefixes($this->_getXml($response)), 'Body', []);
 
         if (!is_array($body)) {
             return [];
@@ -713,7 +809,7 @@ class MondialRelay extends AbstractCarrier
      */
     private function _getApi2Result(Response $response): array
     {
-        $data = Arr::except($response->xml(), ['Context', '@xmlns', '@xmlns:xsd', '@xmlns:xsi']);
+        $data = Arr::except($this->_getXml($response), ['Context', '@xmlns', '@xmlns:xsd', '@xmlns:xsi']);
 
         foreach ($this->_toList(Arr::get($data, 'StatusList.Status')) as $status) {
             $code = $this->_text($status['@Code'] ?? null);
@@ -1052,7 +1148,8 @@ class MondialRelay extends AbstractCarrier
      */
     private function _formatPhone(string $phone, string $countryCode): string
     {
-        $phone = preg_replace('/[^\d+]/', '', $phone);
+        // A national prefix written after the country code, such as `+33 (0)6 12 34 56 78`, isn't dialled
+        $phone = preg_replace('/[^\d+]/', '', (string)preg_replace('/\(\s*0\s*\)/', '', $phone));
 
         if (str_starts_with($phone, '00')) {
             $phone = '+' . substr($phone, 2);

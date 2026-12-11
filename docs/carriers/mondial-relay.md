@@ -119,7 +119,7 @@ Shippy creates a Mondial Relay shipment for each package. Each shipment has its 
 
 Mondial Relay needs each parcel's weight, which Shippy sends in grams, 10 g at least, and its dimensions in centimetres when the package has them. The package's reference is sent as the order number, in capitals and shortened to 15 characters, and the package's price as the parcel's value in euros. Mondial Relay's text fields take plain letters, so Shippy writes accented letters without their accents and leaves out characters Mondial Relay doesn't accept, such as `&`.
 
-Phone numbers are sent with their international dialling code, such as `+33612345678`. Shippy adds the code for the address's country to a national number, such as `06 12 34 56 78` for France. A number it can't write that way is left out. Home delivery needs the recipient's phone number.
+Phone numbers are sent with their international dialling code, such as `+33612345678`. Shippy adds the code for the address's country to a national number, such as `06 12 34 56 78` for France, and leaves out a `(0)` written after the code, as in `+33 (0)6 12 34 56 78`. A number it can't write that way is left out. Home delivery needs the recipient's phone number.
 
 ### Label Formats
 Labels are PDF by default, on a 10 x 15 cm page. Pass the `format` label option to choose another, with `size` where it applies.
