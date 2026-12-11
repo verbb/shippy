@@ -3,9 +3,12 @@ namespace verbb\shippy\tests\Support;
 
 use RuntimeException;
 use verbb\shippy\carriers\AbstractCarrier;
+use verbb\shippy\models\Address;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
+use verbb\shippy\models\PickupPoint;
+use verbb\shippy\models\PickupPointResponse;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Request;
@@ -31,6 +34,89 @@ class TestCarrier extends AbstractCarrier
     public static function getDimensionUnit(Shipment $shipment): string
     {
         return 'cm';
+    }
+
+    public static function getServiceCodes(): array
+    {
+        return [
+            'standard' => 'Standard',
+            'locker' => 'Locker',
+        ];
+    }
+
+    public static function getPickupPointServiceCodes(): array
+    {
+        return ['locker'];
+    }
+
+    public bool $pickupPoints = false;
+
+    public function canFetchPickupPoints(): bool
+    {
+        return $this->pickupPoints;
+    }
+
+    public function getPickupPoints(Address $address, array $options = []): ?PickupPointResponse
+    {
+        if (!$this->pickupPoints) {
+            return parent::getPickupPoints($address, $options);
+        }
+
+        $request = new Request([
+            'method' => 'GET',
+            'endpoint' => 'points',
+            'payload' => [
+                'query' => [
+                    'postcode' => $address->getPostalCode(),
+                    'country' => $address->getCountryCode(),
+                ],
+            ],
+        ]);
+
+        $data = $this->fetchPickupPoints($request, function(Response $response) {
+            return $response->json();
+        });
+
+        $pickupPoints = [];
+
+        foreach ($data['points'] ?? [] as $point) {
+            $pickupPoints[] = new PickupPoint([
+                'carrier' => $this,
+                'response' => $point,
+                'id' => $point['id'],
+                'name' => $point['name'],
+                'type' => PickupPoint::TYPE_LOCKER,
+                'address' => [
+                    'street1' => $point['street'],
+                    'city' => $point['city'],
+                    'postalCode' => $point['postcode'],
+                    'countryCode' => $point['country'],
+                ],
+                'latitude' => $point['lat'],
+                'longitude' => $point['lng'],
+                'distance' => $point['distance'],
+            ]);
+        }
+
+        return new PickupPointResponse([
+            'response' => $data,
+            'pickupPoints' => $pickupPoints,
+        ]);
+    }
+
+    public function pickupPointOption(array $options): ?PickupPoint
+    {
+        return $this->getPickupPointOption($options);
+    }
+
+    public function labelOptions(array $options): array
+    {
+        return $this->resolveLabelOptions($options);
+    }
+
+    public function priceTableRates(Shipment $shipment, ?string $currency = null): RateResponse
+    {
+        return $this->getPriceTableRateResponse($shipment, $currency);
     }
 
     public ?int $lastStatusCode = null;

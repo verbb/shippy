@@ -6,8 +6,10 @@
             "get-started/installation",
             "get-started/core-concepts",
             "get-started/fetching-rates",
+            "get-started/price-tables",
             "get-started/tracking-status",
-            "get-started/creating-labels"
+            "get-started/creating-labels",
+            "get-started/pickup-points"
         ]
     },
     {
@@ -54,6 +56,9 @@
             "models/label",
             "models/label-response",
             "models/package",
+            "models/pickup-point",
+            "models/pickup-point-response",
+            "models/price-table",
             "models/rate",
             "models/rate-response",
             "models/request",

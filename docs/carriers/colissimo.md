@@ -7,6 +7,8 @@ Colissimo don't offer live rates via their API, so Shippy calculates rates from 
 
 Parcels can weigh up to 30 kg, be up to 100 cm long and measure up to 150 cm in length + width + height. Parcels outside the European Union, Switzerland and the United Kingdom stop at 20 kg.
 
+If you have your own prices from Colissimo, set a [price table](docs:get-started/price-tables) with the service codes below, and Shippy quotes from it in place of the built-in prices.
+
 ## Services
 | Service code | What it quotes |
 | --- | --- |

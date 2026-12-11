@@ -28,7 +28,7 @@ class PostNL extends AbstractCarrier
     {
         return 'mm';
     }
-    
+
     public static function getTrackingUrl(string $trackingNumber): ?string
     {
         return "https://mijnpakket.postnl.nl/Claim?Barcode={$trackingNumber}";
@@ -63,6 +63,11 @@ class PostNL extends AbstractCarrier
 
     public function getRates(Shipment $shipment): ?RateResponse
     {
+        // A merchant's own prices replace the list prices
+        if ($this->getPriceTable()) {
+            return $this->getPriceTableRateResponse($shipment, 'EUR');
+        }
+
         $rates = [];
 
         foreach (self::getServiceCodes() as $serviceCode => $serviceName) {

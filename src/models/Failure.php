@@ -22,6 +22,7 @@ class Failure extends Model
     public const OPERATION_RATES = 'rates';
     public const OPERATION_TRACKING = 'tracking';
     public const OPERATION_LABELS = 'labels';
+    public const OPERATION_PICKUP_POINTS = 'pickupPoints';
 
 
     // Static Methods
@@ -117,6 +118,7 @@ class Failure extends Model
     public function setCategory(string $category): Failure
     {
         $this->category = $category;
+
         return $this;
     }
 
@@ -128,6 +130,7 @@ class Failure extends Model
     public function setMessage(string $message): Failure
     {
         $this->message = $message;
+
         return $this;
     }
 
@@ -139,6 +142,7 @@ class Failure extends Model
     public function setCode(?string $code): Failure
     {
         $this->code = $code;
+
         return $this;
     }
 
@@ -150,6 +154,7 @@ class Failure extends Model
     public function setStatusCode(?int $statusCode): Failure
     {
         $this->statusCode = $statusCode;
+
         return $this;
     }
 
@@ -161,6 +166,7 @@ class Failure extends Model
     public function setCarrier(?string $carrier): Failure
     {
         $this->carrier = $carrier;
+
         return $this;
     }
 
@@ -172,6 +178,7 @@ class Failure extends Model
     public function setOperation(?string $operation): Failure
     {
         $this->operation = $operation;
+
         return $this;
     }
 
@@ -186,6 +193,7 @@ class Failure extends Model
     public function setReference(?string $reference): Failure
     {
         $this->reference = $reference;
+
         return $this;
     }
 
@@ -197,6 +205,7 @@ class Failure extends Model
     public function setException(?Throwable $exception): Failure
     {
         $this->exception = $exception;
+
         return $this;
     }
 

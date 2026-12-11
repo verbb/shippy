@@ -235,6 +235,11 @@ class RoyalMail extends AbstractCarrier
      */
     public function getRates(Shipment $shipment): ?RateResponse
     {
+        // A merchant's own prices replace the list prices, whichever rates type is set
+        if ($this->getPriceTable()) {
+            return $this->getPriceTableRateResponse($shipment, 'GBP');
+        }
+
         if (!in_array(strtolower($this->ratesType ?? 'online'), ['online', 'postoffice'], true)) {
             throw new InvalidRequestException('The ratesType parameter must be “online” or “postOffice”.');
         }

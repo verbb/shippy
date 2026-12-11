@@ -10,6 +10,8 @@ Domestic letters, Brievenbuspakje+ and parcels, and international letters, use P
 
 PostNL prices international parcels and buspakjes per country, but has only published its 2027 parcel prices for Belgium, Germany, France, Spain, Italy, the United Kingdom and the United States. Parcels to those countries use the 2027 prices from the same booklet. Parcels to every other country, and buspakjes and small parcels abroad, use PostNL's prices per country from January 2026, from [Basisprijzen buspakjes en pakketten buitenland](https://www.postnl.nl/api/assets/blt43aa441bfc1e29f2/bltc1e6e2122987d099/landentarieven-consument-2026v2.pdf), until PostNL publishes its 2027 prices per country. A country PostNL doesn't list is quoted at PostNL's price for other European countries, or for the rest of the world.
 
+If you have your own prices from PostNL, set a [price table](docs:get-started/price-tables) with the service codes below, and Shippy quotes from it in place of the built-in prices.
+
 ## Services
 | Service code | What it quotes |
 | --- | --- |

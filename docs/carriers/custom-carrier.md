@@ -505,3 +505,84 @@ if (!isset($labelFile['content'])) {
     ]);
 }
 ```
+
+### Pickup Points
+If your carrier delivers to pickup points, return `true` from `supportsPickupPoints()` and override `getPickupPoints()`. Send the lookup through `fetchPickupPoints()`, which works like `fetchRates()`, and return a [PickupPointResponse](docs:models/pickup-point-response).
+
+```php
+use Illuminate\Support\Arr;
+use verbb\shippy\models\Address;
+use verbb\shippy\models\PickupPoint;
+use verbb\shippy\models\PickupPointResponse;
+use verbb\shippy\models\Request;
+use verbb\shippy\models\Response;
+
+public static function supportsPickupPoints(): bool
+{
+    return true;
+}
+
+public static function getPickupPointServiceCodes(): array
+{
+    return ['locker'];
+}
+
+public function getPickupPoints(Address $address, array $options = []): ?PickupPointResponse
+{
+    $request = new Request([
+        'method' => 'GET',
+        'endpoint' => 'points',
+        'payload' => [
+            'query' => [
+                'postcode' => $address->getPostalCode(),
+                'country' => $address->getCountryCode(),
+                'limit' => $options['limit'] ?? 10,
+            ],
+        ],
+    ]);
+
+    $data = $this->fetchPickupPoints($request, function(Response $response) {
+        return $response->json();
+    });
+
+    $pickupPoints = [];
+
+    foreach (Arr::get($data, 'points', []) as $point) {
+        $pickupPoints[] = new PickupPoint([
+            'carrier' => $this,
+            'response' => $point,
+            'id' => Arr::get($point, 'id'),
+            'name' => Arr::get($point, 'name'),
+            'type' => PickupPoint::TYPE_LOCKER,
+            'address' => [
+                'street1' => Arr::get($point, 'street'),
+                'city' => Arr::get($point, 'city'),
+                'postalCode' => Arr::get($point, 'postcode'),
+                'countryCode' => Arr::get($point, 'country'),
+            ],
+        ]);
+    }
+
+    return new PickupPointResponse([
+        'response' => $data,
+        'pickupPoints' => $pickupPoints,
+    ]);
+}
+```
+
+`getPickupPointServiceCodes()` lists the services that only deliver to a pickup point. When creating labels, read the chosen point with `getPickupPointOption($options)`, which returns a [PickupPoint](docs:models/pickup-point) or `null`, and add its ID to your shipment request. `resolveLabelOptions()` leaves the `pickupPoint` option out of the options it returns, so it never reaches your payload by accident.
+
+### Price Tables
+If your carrier has no rates API, it can quote from a [price table](docs:get-started/price-tables) set by the business. Return `getPriceTableRateResponse()` from `getRates()`, with the carrier's currency for tables that don't set one. Without a price table, it returns a `configuration` failure explaining that one is needed.
+
+```php
+public function getRates(Shipment $shipment): ?RateResponse
+{
+    return $this->getPriceTableRateResponse($shipment, 'EUR');
+}
+
+public function canFetchRates(): bool
+{
+    return $this->getPriceTable() !== null;
+}
+```

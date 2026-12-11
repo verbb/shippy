@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Added
+- Add price tables, which hold your own prices for a carrier, such as contract prices, and quote rates from them. Each row prices a service to a set of countries (or `domestic`) up to a maximum weight, with an optional price for each extra kilogram. Tables can be imported from and exported to CSV.
+- Add pickup point lookups. `getPickupPoints()` returns the pickup points near an address for carriers that support them, `canFetchPickupPoints()` and `isPickupPointService()` say which carriers and services use them, and the `pickupPoint` label option sends the chosen point with the label.
+- Add the `beforeFetchPickupPoints` and `afterFetchPickupPoints` events.
+- Add `fetchPickupPoints()`, `getPickupPointOption()` and `getPriceTableRateResponse()` for carriers, including custom carriers.
+
+### Changed
+- Royal Mail, PostNL and Colissimo quote rates from a carrier’s price table in place of their built-in prices when one is set.
+
 ## 1.5.0 - 2026-12-10
 
 ### Added

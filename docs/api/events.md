@@ -126,3 +126,29 @@ $carrier->on(AustraliaPost::EVENT_AFTER_FETCH_LABELS, function(LabelEvent $event
     // ...
 });
 ```
+
+## Pickup point related events
+
+### The `beforeFetchPickupPoints` event
+The event raised before pickup points are fetched from the carrier's API.
+
+```php
+use verbb\shippy\carriers\AbstractCarrier;
+use verbb\shippy\events\PickupPointEvent;
+
+$carrier->on(AbstractCarrier::EVENT_BEFORE_FETCH_PICKUP_POINTS, function(PickupPointEvent $event) {
+    // ...
+});
+```
+
+### The `afterFetchPickupPoints` event
+The event raised after pickup points are fetched from the carrier's API, and parsed by the carrier class.
+
+```php
+use verbb\shippy\carriers\AbstractCarrier;
+use verbb\shippy\events\PickupPointEvent;
+
+$carrier->on(AbstractCarrier::EVENT_AFTER_FETCH_PICKUP_POINTS, function(PickupPointEvent $event) {
+    // ...
+});
+```

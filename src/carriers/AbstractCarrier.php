@@ -3,16 +3,21 @@ namespace verbb\shippy\carriers;
 
 use verbb\shippy\Shippy;
 use verbb\shippy\events\LabelEvent;
+use verbb\shippy\events\PickupPointEvent;
 use verbb\shippy\events\RateEvent;
 use verbb\shippy\events\TrackingEvent;
 use verbb\shippy\exceptions\InvalidRequestException;
 use verbb\shippy\exceptions\UnsupportedLabelFormatException;
 use verbb\shippy\helpers\Json;
+use verbb\shippy\models\Address;
 use verbb\shippy\models\Failure;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
 use verbb\shippy\models\Model;
+use verbb\shippy\models\PickupPoint;
+use verbb\shippy\models\PickupPointResponse;
+use verbb\shippy\models\PriceTable;
 use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Request;
@@ -38,6 +43,8 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     public const EVENT_AFTER_FETCH_TRACKING = 'afterFetchTracking';
     public const EVENT_BEFORE_FETCH_LABELS = 'beforeFetchLabels';
     public const EVENT_AFTER_FETCH_LABELS = 'afterFetchLabels';
+    public const EVENT_BEFORE_FETCH_PICKUP_POINTS = 'beforeFetchPickupPoints';
+    public const EVENT_AFTER_FETCH_PICKUP_POINTS = 'afterFetchPickupPoints';
 
 
     // Static Methods
@@ -71,7 +78,20 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     {
         return [];
     }
-    
+
+    public static function supportsPickupPoints(): bool
+    {
+        return false;
+    }
+
+    /**
+     * The service codes that only deliver to a pickup point, so a label for them needs the `pickupPoint` option.
+     */
+    public static function getPickupPointServiceCodes(): array
+    {
+        return [];
+    }
+
     public static function getTrackingUrl(string $trackingNumber): ?string
     {
         return null;
@@ -86,6 +106,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     protected array $settings = [];
     protected ?string $handle = null;
     protected mixed $httpHandler = null;
+    protected ?PriceTable $priceTable = null;
 
 
     // Public Methods
@@ -109,6 +130,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     public function setIsProduction(bool $isProduction): AbstractCarrier
     {
         $this->isProduction = $isProduction;
+
         return $this;
     }
 
@@ -120,6 +142,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     public function setAllowedServiceCodes(array $allowedServiceCodes): AbstractCarrier
     {
         $this->allowedServiceCodes = $allowedServiceCodes;
+
         return $this;
     }
 
@@ -131,6 +154,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     public function setSettings(array $settings): AbstractCarrier
     {
         $this->settings = $settings;
+
         return $this;
     }
 
@@ -142,6 +166,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     public function setHandle(?string $handle): AbstractCarrier
     {
         $this->handle = $handle;
+
         return $this;
     }
 
@@ -153,6 +178,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     public function setHttpHandler(?callable $httpHandler): AbstractCarrier
     {
         $this->httpHandler = $httpHandler;
+
         return $this;
     }
 
@@ -176,6 +202,46 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         return $this->canCreateLabels() ? static::getSupportedLabelFormats() : [];
     }
 
+    public function canFetchPickupPoints(): bool
+    {
+        return static::supportsPickupPoints();
+    }
+
+    public function isPickupPointService(string $serviceCode): bool
+    {
+        return in_array($serviceCode, array_map('strval', static::getPickupPointServiceCodes()), true);
+    }
+
+    /**
+     * The merchant's own prices, which carriers with static rates use in place of the list prices Shippy ships.
+     */
+    public function getPriceTable(): ?PriceTable
+    {
+        return $this->priceTable;
+    }
+
+    /**
+     * Accepts a `PriceTable`, or its config as an array, such as `['currency' => 'EUR', 'rows' => [...]]`.
+     */
+    public function setPriceTable(PriceTable|array|null $priceTable): AbstractCarrier
+    {
+        $this->priceTable = is_array($priceTable) ? new PriceTable($priceTable) : $priceTable;
+
+        return $this;
+    }
+
+    /**
+     * Looks up the pickup points near an address. Carriers that support pickup points override this, and
+     * `canFetchPickupPoints()` says whether one does. Options are carrier-specific, apart from `limit`, the most
+     * points to return, which carriers apply where they can.
+     */
+    public function getPickupPoints(Address $address, array $options = []): ?PickupPointResponse
+    {
+        return new PickupPointResponse([
+            'response' => $this->createUnavailableResponseData(Failure::OPERATION_PICKUP_POINTS, static::getName() . ' doesn’t support pickup points.'),
+        ]);
+    }
+
     public function getSetting(string $key): mixed
     {
         return Arr::get($this->settings, $key);
@@ -184,6 +250,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     public function setSetting(string $key, mixed $value): AbstractCarrier
     {
         Arr::set($this->settings, $key, $value);
+
         return $this;
     }
 
@@ -274,6 +341,26 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         $this->trigger(self::EVENT_AFTER_FETCH_LABELS, $event);
     }
 
+    public function beforeFetchPickupPoints(Request $request): void
+    {
+        $event = new PickupPointEvent([
+            'carrier' => $this,
+            'request' => $request,
+        ]);
+
+        $this->trigger(self::EVENT_BEFORE_FETCH_PICKUP_POINTS, $event);
+    }
+
+    public function afterFetchPickupPoints(array $data): void
+    {
+        $event = new PickupPointEvent([
+            'carrier' => $this,
+            'data' => $data,
+        ]);
+
+        $this->trigger(self::EVENT_AFTER_FETCH_PICKUP_POINTS, $event);
+    }
+
 
     // Protected Methods
     // =========================================================================
@@ -303,6 +390,9 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
      */
     protected function resolveLabelOptions(array $options): array
     {
+        // The chosen pickup point is read with `getPickupPointOption()`, so it never reaches a carrier's own payload
+        unset($options['pickupPoint']);
+
         $labelOptions = [
             'format' => Arr::pull($options, 'format'),
             'resolution' => Arr::pull($options, 'resolution'),
@@ -337,6 +427,54 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
 
         // Keep provider-specific options as the highest-precedence escape hatch.
         return array_replace_recursive($this->getLabelFormatOptions($format, $labelOptions), $options);
+    }
+
+    /**
+     * The pickup point chosen for a label, from the `pickupPoint` option. It can be a `PickupPoint`, its config as
+     * an array, or the carrier's ID for the point.
+     */
+    protected function getPickupPointOption(array $options): ?PickupPoint
+    {
+        $pickupPoint = $options['pickupPoint'] ?? null;
+
+        if (is_array($pickupPoint)) {
+            $pickupPoint = new PickupPoint($pickupPoint);
+        } elseif (is_string($pickupPoint) || is_int($pickupPoint)) {
+            $pickupPoint = new PickupPoint(['id' => $pickupPoint]);
+        }
+
+        if (!$pickupPoint instanceof PickupPoint || $pickupPoint->getId() === '') {
+            return null;
+        }
+
+        return $pickupPoint;
+    }
+
+    /**
+     * Rates from the carrier's price table, for carriers with static rates. Carriers that ship list prices call
+     * this when a price table is set, and carriers without public prices always call it, so a missing table is
+     * reported as a configuration failure. Only services in `getServiceCodes()` are rated, when the carrier lists any.
+     *
+     * @param string|null $currency The currency to use when the table doesn't set one
+     */
+    protected function getPriceTableRateResponse(Shipment $shipment, ?string $currency = null): RateResponse
+    {
+        if (!$this->priceTable) {
+            return new RateResponse([
+                'response' => $this->createUnavailableResponseData(Failure::OPERATION_RATES, static::getName() . ' has no public prices, so it needs a price table for rates.'),
+            ]);
+        }
+
+        $rates = $this->priceTable->getRates($shipment, $this, $currency);
+
+        // Rows for services the carrier doesn't list are ignored, because labels can't be booked on them
+        if ($serviceCodes = static::getServiceCodes()) {
+            $rates = array_values(array_filter($rates, fn(Rate $rate) => array_key_exists((string)$rate->getServiceCode(), $serviceCodes)));
+        }
+
+        return new RateResponse([
+            'rates' => $rates,
+        ]);
     }
 
     protected function getLabelFormatOptions(string $format, array $labelOptions): array
@@ -391,6 +529,11 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
     protected function fetchLabels(Request $request, callable $callback): array
     {
         return $this->_fetch(Failure::OPERATION_LABELS, $request, $callback);
+    }
+
+    protected function fetchPickupPoints(Request $request, callable $callback): array
+    {
+        return $this->_fetch(Failure::OPERATION_PICKUP_POINTS, $request, $callback);
     }
 
     /**
@@ -548,6 +691,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
         $label = match ($operation) {
             Failure::OPERATION_RATES => 'Rate',
             Failure::OPERATION_TRACKING => 'Tracking',
+            Failure::OPERATION_PICKUP_POINTS => 'Pickup Points',
             default => 'Labels',
         };
 
@@ -559,6 +703,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             match ($operation) {
                 Failure::OPERATION_RATES => $this->beforeFetchRates($request),
                 Failure::OPERATION_TRACKING => $this->beforeFetchTracking($request),
+                Failure::OPERATION_PICKUP_POINTS => $this->beforeFetchPickupPoints($request),
                 default => $this->beforeFetchLabels($request),
             };
 
@@ -606,6 +751,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             match ($operation) {
                 Failure::OPERATION_RATES => $this->afterFetchRates($data),
                 Failure::OPERATION_TRACKING => $this->afterFetchTracking($data),
+                Failure::OPERATION_PICKUP_POINTS => $this->afterFetchPickupPoints($data),
                 default => $this->afterFetchLabels($data),
             };
 
@@ -675,7 +821,7 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
             // HTTP errors keep the "{status} {message}" string Shippy has always reported
             $errors[] = (string)$failure;
             $failures[] = $failure;
-        } else if ($parseError = $response->getParseError()) {
+        } elseif ($parseError = $response->getParseError()) {
             $errors[] = $parseError;
 
             $failures[] = $this->createFailure($operation, [

@@ -1,5 +1,5 @@
 # Failure
-A Failure model describes one problem encountered while fetching rates, tracking or labels. Every [RateResponse](docs:models/rate-response), [TrackingResponse](docs:models/tracking-response) and [LabelResponse](docs:models/label-response) returns its failures from `getFailures()`, alongside the plain error strings from `getErrors()`.
+A Failure model describes one problem encountered while fetching rates, tracking, labels or pickup points. Every [RateResponse](docs:models/rate-response), [TrackingResponse](docs:models/tracking-response), [LabelResponse](docs:models/label-response) and [PickupPointResponse](docs:models/pickup-point-response) returns its failures from `getFailures()`, alongside the plain error strings from `getErrors()`.
 
 ## Properties
 Properties are `protected` and can be accessed with their `getPropertyName()` getter method or set via `setPropertyName(value)` setter method.
@@ -11,7 +11,7 @@ Properties are `protected` and can be accessed with their `getPropertyName()` ge
 | `code`                | `?string`     | The carrier's own error code, where the carrier provides one.
 | `statusCode`          | `?int`        | The HTTP status code of the carrier's response, or `null` when no response was received.
 | `carrier`             | `?string`     | The handle of the carrier that reported the problem, where known.
-| `operation`           | `?string`     | The operation that failed: `rates`, `tracking` or `labels`, where known.
+| `operation`           | `?string`     | The operation that failed: `rates`, `tracking`, `labels` or `pickupPoints`, where known.
 | `reference`           | `?string`     | What the failure relates to, such as the tracking number when several are fetched at once, where known.
 | `exception`           | `?Throwable`  | The original exception, where one was thrown. It isn't kept when the failure is serialized.
 

@@ -28,7 +28,7 @@ class Colissimo extends AbstractCarrier
     {
         return 'mm';
     }
-    
+
     public static function getTrackingUrl(string $trackingNumber): ?string
     {
         return "https://www.colissimo.fr/portail_colissimo/suivre.do?language=fr_FR&parcelnumber={$trackingNumber}";
@@ -63,6 +63,11 @@ class Colissimo extends AbstractCarrier
 
     public function getRates(Shipment $shipment): ?RateResponse
     {
+        // A merchant's own prices replace the list prices
+        if ($this->getPriceTable()) {
+            return $this->getPriceTableRateResponse($shipment, 'EUR');
+        }
+
         $rates = [];
 
         foreach (self::getServiceCodes() as $serviceCode => $serviceName) {

@@ -10,6 +10,8 @@ Royal Mail do not offer live rates via their API. Prices are calculated from bui
 ## Prices
 Set `ratesType` to `online` (the default) for Royal Mail's online prices, or `postOffice` for the prices at a Post Office counter.
 
+If you have your own prices from Royal Mail, set a [price table](docs:get-started/price-tables) with the service codes below, and Shippy quotes from it in place of the built-in prices, whichever `ratesType` is set.
+
 Jersey, Guernsey and the Isle of Man get Royal Mail's UK services at UK prices, because Royal Mail doesn't include them in any of its international zones. Parcelforce prices them in their own zone, so they're quoted Parcelforce's services for that zone. Goods sent to the Channel Islands still need a customs declaration.
 
 ## API Credentials
