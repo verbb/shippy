@@ -1,0 +1,23 @@
+{
+    "coverageAreas": [
+        {
+            "countyCode": "ARIC",
+            "countyName": "ARICA",
+            "regionCode": "R15",
+            "ineCountyCode": 15101,
+            "queryMode": 1,
+            "coverageName": "ARICA"
+        },
+        {
+            "countyCode": "PUTR",
+            "countyName": "PUTRE",
+            "regionCode": "R15",
+            "ineCountyCode": 15201,
+            "queryMode": 1,
+            "coverageName": "PUTRE"
+        }
+    ],
+    "statusCode": 0,
+    "statusDescription": "Extraccion exitosa",
+    "errors": null
+}

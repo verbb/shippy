@@ -1,0 +1,29 @@
+{
+    "data": {
+        "courierServiceOptions": [
+            {
+                "serviceTypeCode": 2,
+                "serviceDescription": "PRIORITARIO",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "2.00",
+                "serviceValue": "8100",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            },
+            {
+                "serviceTypeCode": 3,
+                "serviceDescription": "EXPRESS",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "2.00",
+                "serviceValue": "5400",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            }
+        ]
+    },
+    "statusCode": 0,
+    "statusDescription": "OK",
+    "errors": null
+}

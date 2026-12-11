@@ -1,0 +1,55 @@
+{
+    "coverageAreas": [
+        {
+            "countyCode": "STGO",
+            "countyName": "SANTIAGO CENTRO",
+            "regionCode": "RM",
+            "ineCountyCode": 13101,
+            "queryMode": 1,
+            "coverageName": "SANTIAGO CENTRO"
+        },
+        {
+            "countyCode": "PROV",
+            "countyName": "PROVIDENCIA",
+            "regionCode": "RM",
+            "ineCountyCode": 13123,
+            "queryMode": 1,
+            "coverageName": "PROVIDENCIA"
+        },
+        {
+            "countyCode": "LCON",
+            "countyName": "LAS CONDES",
+            "regionCode": "RM",
+            "ineCountyCode": 13114,
+            "queryMode": 1,
+            "coverageName": "LAS CONDES"
+        },
+        {
+            "countyCode": "PUDA",
+            "countyName": "PUDAHUEL",
+            "regionCode": "RM",
+            "ineCountyCode": 13124,
+            "queryMode": 1,
+            "coverageName": "PUDAHUEL"
+        },
+        {
+            "countyCode": "NUNO",
+            "countyName": "NUNOA",
+            "regionCode": "RM",
+            "ineCountyCode": 13120,
+            "queryMode": 1,
+            "coverageName": "NUNOA"
+        },
+        {
+            "countyCode": "PUDE",
+            "countyName": "PUDAHUEL",
+            "regionCode": "RM",
+            "ineCountyCode": 13124,
+            "queryMode": 2,
+            "coverageName": "ENEA PUDAHUEL"
+        }
+    ],
+    "statusCode": 0,
+    "statusDescription": "Extraccion exitosa",
+    "errors": null
+}

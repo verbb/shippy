@@ -1,0 +1,15 @@
+{
+    "coverageAreas": [
+        {
+            "countyCode": "PARE",
+            "countyName": "PUNTA ARENAS",
+            "regionCode": "R12",
+            "ineCountyCode": 12101,
+            "queryMode": 1,
+            "coverageName": "PUNTA ARENAS"
+        }
+    ],
+    "statusCode": 0,
+    "statusDescription": "Extraccion exitosa",
+    "errors": null
+}

@@ -1,0 +1,113 @@
+{
+    "data": {
+        "addressData": {
+            "destinationCoverageCode": "PROVIDENCIA",
+            "originCoverageCode": "SANTIAGO CENTRO",
+            "address": "AVENIDA PROVIDENCIA 1245",
+            "latitude": "-33.42628000",
+            "longitude": "-70.61622000"
+        },
+        "deliveryData": {
+            "receptorRut": "",
+            "receptorName": "CAMILA ROJAS",
+            "deliveryDate": "2026-12-14",
+            "deliveryHour": "16:06",
+            "deliveryDateTime": "2026-12-14T16:06:00.0000000+00:00"
+        },
+        "trackingEvents": [
+            {
+                "eventDate": "2026-12-12",
+                "eventHour": "18:42",
+                "description": "RECEPCIONADO",
+                "motive": null,
+                "location": "SANTIAGO CENTRO",
+                "latitude": "-33.44000000",
+                "longitude": "-70.65000000",
+                "eventDateTime": "2026-12-12T18:42:00.0000000+00:00",
+                "officeId": "0",
+                "code": {
+                    "eventCode": "4",
+                    "compEventCode": "4",
+                    "clientEventCode": "0201",
+                    "clientCompEventCode": "0201",
+                    "clientEventDescription": "EN RUTA"
+                }
+            },
+            {
+                "eventDate": "2026-12-14",
+                "eventHour": "16:06",
+                "description": "PIEZA ENTREGADA A DESTINATARIO",
+                "motive": null,
+                "location": null,
+                "latitude": "0.00000000",
+                "longitude": "0.00000000",
+                "eventDateTime": "2026-12-14T16:06:00.0000000+00:00",
+                "officeId": "0",
+                "code": {
+                    "eventCode": "14",
+                    "compEventCode": "14-0",
+                    "clientEventCode": "",
+                    "clientCompEventCode": "0401",
+                    "clientEventDescription": "ENTREGADO"
+                }
+            },
+            {
+                "eventDate": "2026-12-14",
+                "eventHour": "09:05",
+                "description": "PIEZA EN RUTA",
+                "motive": null,
+                "location": null,
+                "latitude": "0.00000000",
+                "longitude": "0.00000000",
+                "eventDateTime": "2026-12-14T09:05:00.0000000+00:00",
+                "officeId": "0",
+                "code": {
+                    "eventCode": "13",
+                    "compEventCode": "13-0",
+                    "clientEventCode": "",
+                    "clientCompEventCode": "0211",
+                    "clientEventDescription": "EN RUTA"
+                }
+            },
+            {
+                "eventDate": "2026-12-13",
+                "eventHour": "19:12",
+                "description": "PIEZA EN TRANSITO AL DESTINO",
+                "motive": null,
+                "location": null,
+                "latitude": "0.00000000",
+                "longitude": "0.00000000",
+                "eventDateTime": "2026-12-13T19:12:00.0000000+00:00",
+                "officeId": "0",
+                "code": {
+                    "eventCode": "11",
+                    "compEventCode": "11",
+                    "clientEventCode": "",
+                    "clientCompEventCode": "",
+                    "clientEventDescription": ""
+                }
+            }
+        ],
+        "internationalData": {
+            "country": "",
+            "areaGuide": "",
+            "trackingNumber": "",
+            "courier": "",
+            "zipCode": ""
+        },
+        "transportOrderData": {
+            "transportOrderNumber": "712100833404",
+            "certificateNumber": "712100832940",
+            "reference": "ORDER-1001",
+            "product": "ENCOMIENDA",
+            "service": "CHEX",
+            "dimensions": "30x20x10",
+            "weight": "2.00",
+            "status": "DESCARGADA",
+            "locationStatus": "PROVIDENCIA"
+        }
+    },
+    "statusCode": 0,
+    "statusDescription": "Extraccion exitosa",
+    "errors": null
+}

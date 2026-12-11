@@ -1,0 +1,7 @@
+{
+    "statusCode": 90,
+    "statusDescription": "El JSON de entrada no es válido",
+    "errors": [
+        "The CustomerCardNumber field is required."
+    ]
+}

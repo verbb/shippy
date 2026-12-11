@@ -1,0 +1,59 @@
+{
+    "data": {
+        "addressData": {
+            "destinationCoverageCode": "ARICA",
+            "originCoverageCode": "SANTIAGO CENTRO",
+            "address": "21 DE MAYO 450",
+            "latitude": "0.00000000",
+            "longitude": "0.00000000"
+        },
+        "deliveryData": {
+            "receptorRut": "",
+            "receptorName": "",
+            "deliveryDate": "",
+            "deliveryHour": "",
+            "deliveryDateTime": ""
+        },
+        "trackingEvents": [
+            {
+                "eventDate": "2026-12-12",
+                "eventHour": "18:42",
+                "description": "RECEPCIONADO",
+                "motive": null,
+                "location": "SANTIAGO CENTRO",
+                "latitude": "0.00000000",
+                "longitude": "0.00000000",
+                "eventDateTime": "2026-12-12T18:42:00.0000000+00:00",
+                "officeId": "0",
+                "code": {
+                    "eventCode": "4",
+                    "compEventCode": "4",
+                    "clientEventCode": "0201",
+                    "clientCompEventCode": "0201",
+                    "clientEventDescription": "EN RUTA"
+                }
+            }
+        ],
+        "internationalData": {
+            "country": "",
+            "areaGuide": "",
+            "trackingNumber": "",
+            "courier": "",
+            "zipCode": ""
+        },
+        "transportOrderData": {
+            "transportOrderNumber": "712100833415",
+            "certificateNumber": "712100832940",
+            "reference": "ORDER-1001",
+            "product": "ENCOMIENDA",
+            "service": "CHEX",
+            "dimensions": "30x20x10",
+            "weight": "2.00",
+            "status": "EN TRANSITO",
+            "locationStatus": "SANTIAGO CENTRO"
+        }
+    },
+    "statusCode": 0,
+    "statusDescription": "Extraccion exitosa",
+    "errors": null
+}

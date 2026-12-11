@@ -1,0 +1,140 @@
+{
+    "offices": [
+        {
+            "regionName": "METROPOLITANA DE SANTIAGO",
+            "countyName": "PROVIDENCIA",
+            "officeName": "PICK UP ALMACEN LOS LEONES",
+            "officeType": 4,
+            "streetName": "AVENIDA LOS LEONES",
+            "streetNumber": 1250,
+            "complement": "AVENIDA LOS LEONES  1250 ",
+            "addressId": 9158402,
+            "latitude": "-33.42550000",
+            "longitude": "-70.60310000",
+            "streetNameId": 41118,
+            "ineCountyId": 590,
+            "managerName": "",
+            "telephone": "0",
+            "businessHour": [
+                {
+                    "day": "Lunes",
+                    "initialStartHour": "10:00",
+                    "initialEndHour": "14:00",
+                    "finalStartHour": "14:00",
+                    "finalEndHour": "20:00"
+                },
+                {
+                    "day": "Martes",
+                    "initialStartHour": "10:00",
+                    "initialEndHour": "14:00",
+                    "finalStartHour": "14:00",
+                    "finalEndHour": "20:00"
+                },
+                {
+                    "day": "Miércoles",
+                    "initialStartHour": "10:00",
+                    "initialEndHour": "14:00",
+                    "finalStartHour": "14:00",
+                    "finalEndHour": "20:00"
+                },
+                {
+                    "day": "Jueves",
+                    "initialStartHour": "10:00",
+                    "initialEndHour": "14:00",
+                    "finalStartHour": "14:00",
+                    "finalEndHour": "20:00"
+                },
+                {
+                    "day": "Viernes",
+                    "initialStartHour": "10:00",
+                    "initialEndHour": "14:00",
+                    "finalStartHour": "14:00",
+                    "finalEndHour": "20:00"
+                }
+            ],
+            "officeServices": [
+                {
+                    "serviceDescription": "EnviosEntrega",
+                    "serviceTypeCode": 1,
+                    "serviceStatusCode": 1
+                }
+            ],
+            "officeCode": 1402,
+            "regionCode": "RM",
+            "eMail": ""
+        },
+        {
+            "regionName": "METROPOLITANA DE SANTIAGO",
+            "countyName": "PROVIDENCIA",
+            "officeName": "PROVIDENCIA MANUEL MONTT",
+            "officeType": 3,
+            "streetName": "AVENIDA MANUEL MONTT",
+            "streetNumber": 427,
+            "complement": "AVENIDA MANUEL MONTT  427 ",
+            "addressId": 9157706,
+            "latitude": "-33.43001000",
+            "longitude": "-70.61948000",
+            "streetNameId": 41118,
+            "ineCountyId": 590,
+            "managerName": "",
+            "telephone": "61 2233308",
+            "businessHour": [
+                {
+                    "day": "Lunes",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "13:30",
+                    "finalStartHour": "14:30",
+                    "finalEndHour": "18:30"
+                },
+                {
+                    "day": "Martes",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "13:30",
+                    "finalStartHour": "14:30",
+                    "finalEndHour": "18:30"
+                },
+                {
+                    "day": "Miércoles",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "13:30",
+                    "finalStartHour": "14:30",
+                    "finalEndHour": "18:30"
+                },
+                {
+                    "day": "Jueves",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "13:30",
+                    "finalStartHour": "14:30",
+                    "finalEndHour": "18:30"
+                },
+                {
+                    "day": "Viernes",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "13:30",
+                    "finalStartHour": "14:30",
+                    "finalEndHour": "18:30"
+                },
+                {
+                    "day": "Sábado",
+                    "initialStartHour": "10:00",
+                    "initialEndHour": "13:00",
+                    "finalStartHour": "",
+                    "finalEndHour": ""
+                }
+            ],
+            "officeServices": [
+                {
+                    "serviceDescription": "EnviosEntrega",
+                    "serviceTypeCode": 1,
+                    "serviceStatusCode": 1
+                }
+            ],
+            "officeCode": 706,
+            "regionCode": "RM",
+            "eMail": ""
+        }
+    ],
+    "statusCode": 0,
+    "statusDescription": "Registro Exitoso",
+    "errors": null
+}

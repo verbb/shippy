@@ -1,0 +1,70 @@
+{
+    "offices": [
+        {
+            "regionName": "MAGALLANES Y LA ANTARTICA CHILENA",
+            "countyName": "PUNTA ARENAS",
+            "officeName": "PUNTA ARENAS ESPANA",
+            "officeType": 3,
+            "streetName": "AVENIDA ESPANA",
+            "streetNumber": 1375,
+            "complement": "AVENIDA ESPANA  1375 ",
+            "addressId": 9157653,
+            "latitude": "-53.13880000",
+            "longitude": "-70.89053000",
+            "streetNameId": 41118,
+            "ineCountyId": 590,
+            "managerName": "",
+            "telephone": "61 2233308",
+            "businessHour": [
+                {
+                    "day": "Lunes",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "18:00",
+                    "finalStartHour": "",
+                    "finalEndHour": ""
+                },
+                {
+                    "day": "Martes",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "18:00",
+                    "finalStartHour": "",
+                    "finalEndHour": ""
+                },
+                {
+                    "day": "Miércoles",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "18:00",
+                    "finalStartHour": "",
+                    "finalEndHour": ""
+                },
+                {
+                    "day": "Jueves",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "18:00",
+                    "finalStartHour": "",
+                    "finalEndHour": ""
+                },
+                {
+                    "day": "Viernes",
+                    "initialStartHour": "09:00",
+                    "initialEndHour": "18:00",
+                    "finalStartHour": "",
+                    "finalEndHour": ""
+                }
+            ],
+            "officeServices": [
+                {
+                    "serviceDescription": "EnviosEntrega",
+                    "serviceTypeCode": 1,
+                    "serviceStatusCode": 1
+                }
+            ],
+            "officeCode": 653,
+            "regionCode": "R12",
+            "eMail": ""
+        }
+    ],
+    "statusCode": 0,
+    "statusDescription": "Registro Exitoso",
+    "errors": null
+}

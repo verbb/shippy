@@ -1,0 +1,41 @@
+{
+    "data": {
+        "header": {
+            "certificateNumber": 712100832940,
+            "countOfGeneratedOrders": 1
+        },
+        "detail": [
+            {
+                "transportOrderNumber": 712100833426,
+                "reference": "ORDER-1002",
+                "productDescription": "E",
+                "serviceDescription": "CHEX",
+                "serviceDescriptionFull": "EXPRESS",
+                "genericString1": "1",
+                "genericString2": "E",
+                "deliveryTypeCode": "",
+                "destinationCoverageAreaName": "(RM)PROVIDENCIA",
+                "additionalProductDescription": "",
+                "barcode": "61003033117121008334260",
+                "classificationData": "6100303311",
+                "printedDate": "12-12-2026",
+                "labelVersion": "V1.0",
+                "distributionDescription": "C MIGUEL CLARO-1",
+                "companyName": "CHILEXPRESS SA",
+                "recipient": "Camila Rojas",
+                "address": "AVENIDA PROVIDENCIA 1245 DEPTO 301",
+                "groupReference": "",
+                "createdDate": "2026-12-12T10:15:00.0000000+00:00",
+                "label": {
+                    "labelData": "N\nq812\nA50,50,0,4,1,1,N,\"CHILEXPRESS\"\nP1\n",
+                    "labelType": "EPL"
+                },
+                "statusCode": 0,
+                "statusDescription": "Extraccion exitosa"
+            }
+        ]
+    },
+    "statusCode": 0,
+    "statusDescription": "Extraccion exitosa",
+    "errors": null
+}
