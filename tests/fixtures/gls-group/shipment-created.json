@@ -1,0 +1,62 @@
+{
+  "CreatedShipment": {
+    "ShipmentReference": [
+      "ORDER-1001"
+    ],
+    "ParcelData": [
+      {
+        "TrackID": "ZX7KQ2M4",
+        "ParcelNumber": "500170625021",
+        "ShipmentUnitReference": [
+          "ORDER-1001-1"
+        ],
+        "Barcodes": {
+          "Primary2D": "ADE 500DE 5000000000000000000 ZX7KQ2M4AA 2NST1010117 0125400100153237 ",
+          "Secondary2D": "A|Erika Mustermann|Pariser Platz 1|Berlin|1|ORDER-1001-1|ORDER-1001| ",
+          "Primary1D": "500170625021",
+          "Primary1DPrint": true
+        },
+        "RoutingInfo": {
+          "Tour": "0815",
+          "InboundSortingFlag": "003",
+          "FinalLocationCode": "DE 500",
+          "HubLocation": "esa",
+          "LastRoutingDate": "2026-12-14"
+        }
+      },
+      {
+        "TrackID": "ZX7KQ2M5",
+        "ParcelNumber": "500170625038",
+        "Barcodes": {
+          "Primary2D": "ADE 500DE 5000000000000000000 ZX7KQ2M5AA 2NST1010117 0125400100153237 ",
+          "Secondary2D": "A|Erika Mustermann|Pariser Platz 1|Berlin|1||ORDER-1001| ",
+          "Primary1D": "500170625038",
+          "Primary1DPrint": true
+        },
+        "RoutingInfo": {
+          "Tour": "0815",
+          "InboundSortingFlag": "003",
+          "FinalLocationCode": "DE 500",
+          "HubLocation": "esa",
+          "LastRoutingDate": "2026-12-14"
+        }
+      }
+    ],
+    "PrintData": [
+      {
+        "Data": "JVBERi0xLjQgR0xTIGxhYmVsIDE=",
+        "LabelFormat": "PDF"
+      },
+      {
+        "Data": "JVBERi0xLjQgR0xTIGxhYmVsIDI=",
+        "LabelFormat": "PDF"
+      }
+    ],
+    "CustomerID": "5000000000",
+    "PickupLocation": "DE 500",
+    "GDPR": [
+      "Information about Data Protection in GLS Group can be found at",
+      "gls-group.eu/dataprotection"
+    ]
+  }
+}

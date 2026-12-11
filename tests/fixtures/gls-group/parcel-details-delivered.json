@@ -1,0 +1,71 @@
+{
+  "UnitDetail": {
+    "TrackID": "ZX7KQ2M4",
+    "ShipmentReference": [
+      "ORDER-1001"
+    ],
+    "ShipmentUnitReference": [
+      "ORDER-1001-1"
+    ],
+    "Weight": 2.5,
+    "DeliveryDate": "2026-12-16T11:42:00+01:00",
+    "Signature": "MUSTERMANN",
+    "Product": "PARCEL",
+    "Consignee": {
+      "Address": {
+        "Name1": "Erika Mustermann",
+        "CountryCode": "DE",
+        "ZIPCode": "10117",
+        "City": "Berlin",
+        "Street": "Pariser Platz 1"
+      }
+    },
+    "Shipper": {
+      "ContactID": "276a1b2c3d"
+    },
+    "Service": [],
+    "ShipmentService": [],
+    "History": [
+      {
+        "Date": "2026-12-14T09:02:03+01:00",
+        "LocationCode": "DE 350",
+        "Location": "Kassel DE 350",
+        "Country": "DE",
+        "StatusCode": "DATA_RECEIVED",
+        "Description": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS."
+      },
+      {
+        "Date": "2026-12-14T17:15:06+01:00",
+        "LocationCode": "DE 350",
+        "Location": "Kassel DE 350",
+        "Country": "DE",
+        "StatusCode": "PICKUP",
+        "Description": "The parcel was handed over to GLS."
+      },
+      {
+        "Date": "2026-12-15T03:40:12+01:00",
+        "LocationCode": "DE 500",
+        "Location": "Berlin DE 500",
+        "Country": "DE",
+        "StatusCode": "HUB",
+        "Description": "The parcel has reached the parcel center."
+      },
+      {
+        "Date": "2026-12-16T07:55:41+01:00",
+        "LocationCode": "DE 500",
+        "Location": "Berlin DE 500",
+        "Country": "DE",
+        "StatusCode": "IN_DELIVERY",
+        "Description": "The parcel is expected to be delivered during the day."
+      },
+      {
+        "Date": "2026-12-16T11:42:00+01:00",
+        "LocationCode": "DE 500",
+        "Location": "Berlin DE 500",
+        "Country": "DE",
+        "StatusCode": "DELIVERED",
+        "Description": "The parcel has been delivered."
+      }
+    ]
+  }
+}

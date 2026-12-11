@@ -1,0 +1,37 @@
+{
+  "UnitDetail": {
+    "TrackID": "ZX7KQ2M5",
+    "Weight": 0.75,
+    "Product": "PARCEL",
+    "Consignee": {
+      "Address": {
+        "Name1": "Erika Mustermann",
+        "CountryCode": "DE",
+        "ZIPCode": "10117",
+        "City": "Berlin",
+        "Street": "Pariser Platz 1"
+      }
+    },
+    "Shipper": {
+      "ContactID": "276a1b2c3d"
+    },
+    "History": [
+      {
+        "Date": "2026-12-16T07:55:41+01:00",
+        "LocationCode": "DE 500",
+        "Location": "Berlin DE 500",
+        "Country": "DE",
+        "StatusCode": "IN_DELIVERY",
+        "Description": "The parcel is expected to be delivered during the day."
+      },
+      {
+        "Date": "2026-12-14T09:02:03+01:00",
+        "LocationCode": "DE 350",
+        "Location": "Kassel DE 350",
+        "Country": "DE",
+        "StatusCode": "DATA_RECEIVED",
+        "Description": "The parcel data was entered into the GLS IT system; the parcel was not yet handed over to GLS."
+      }
+    ]
+  }
+}

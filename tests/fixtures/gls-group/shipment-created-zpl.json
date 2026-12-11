@@ -1,0 +1,23 @@
+{
+  "CreatedShipment": {
+    "ShipmentReference": [],
+    "ParcelData": [
+      {
+        "TrackID": "ZX7KQ2M4",
+        "ParcelNumber": "500170625021"
+      },
+      {
+        "TrackID": "ZX7KQ2M5",
+        "ParcelNumber": "500170625038"
+      }
+    ],
+    "PrintData": [
+      {
+        "Data": "XlhBXkZER0xTXkZTXlha",
+        "LabelFormat": "ZEBRA"
+      }
+    ],
+    "CustomerID": "5000000000",
+    "PickupLocation": "DE 500"
+  }
+}

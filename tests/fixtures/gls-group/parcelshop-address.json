@@ -1,0 +1,93 @@
+{
+  "ParcelShop": [
+    {
+      "ParcelShopID": "GLS_DE-2760000001",
+      "Type": "SHOP",
+      "Location": {
+        "Latitude": "52.51621",
+        "Longitude": "13.38110"
+      },
+      "Address": {
+        "Name1": "Kiosk am Platz",
+        "Name2": "",
+        "Name3": "",
+        "CountryCode": "DE",
+        "ZIPCode": "10117",
+        "City": "Berlin",
+        "Street": "Unter den Linden",
+        "StreetNumber": "10"
+      },
+      "WorkingDay": [
+        {
+          "DayOfWeek": "MON",
+          "OpeningHours": {
+            "OpeningHours": [
+              {
+                "From": 25200000,
+                "To": 61200000
+              }
+            ]
+          },
+          "Breaks": {
+            "OpeningHours": [
+              {
+                "From": 39600000,
+                "To": 43200000
+              }
+            ]
+          }
+        },
+        {
+          "DayOfWeek": "SAT",
+          "OpeningHours": {
+            "OpeningHours": [
+              {
+                "From": 28800000,
+                "To": 43200000
+              }
+            ]
+          },
+          "Breaks": {
+            "OpeningHours": [
+              {
+                "From": -3600000,
+                "To": -3600000
+              }
+            ]
+          }
+        }
+      ],
+      "AirlineDistance": "0.432169"
+    },
+    {
+      "ParcelShopID": "GLS_DE-2760000002",
+      "Type": "LOCKER",
+      "Location": {
+        "Latitude": "52.52003",
+        "Longitude": "13.38877"
+      },
+      "Address": {
+        "Name1": "GLS Paketstation Friedrichstrasse",
+        "CountryCode": "DE",
+        "ZIPCode": "10117",
+        "City": "Berlin",
+        "Street": "Friedrichstrasse",
+        "StreetNumber": "140"
+      },
+      "WorkingDay": [
+        {
+          "DayOfWeek": "SUN",
+          "OpeningHours": {
+            "OpeningHours": [
+              {
+                "From": -3600000,
+                "To": 82800000
+              }
+            ]
+          }
+        }
+      ],
+      "AirlineDistance": "1.25"
+    }
+  ]
+}
