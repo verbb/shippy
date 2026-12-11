@@ -27,7 +27,7 @@ new NovaPost([
 ]);
 ```
 
-With `isProduction` set to `false`, Shippy connects to Nova Post's test environment. Shippy fetches a token before its first request and reuses it until a minute before it expires. If Nova Post refuses the key, the request returns an `authentication` failure, and Shippy doesn't send the key again for the rest of the request.
+With `isProduction` set to `false`, Shippy connects to Nova Post's test environment. Shippy fetches a token before its first request and reuses it until a minute before it expires. If Nova Post refuses the key, the request returns a failure, which is an `authentication` failure when Nova Post answers 401 or 403, and Shippy doesn't send the key again for the rest of the request. If Nova Post stops accepting a token Shippy has kept, Shippy fetches a new one and sends the request again once. A token Nova Post refuses as soon as it's issued isn't replaced for every later request.
 
 ### Payment
 These settings decide who pays for delivery and how parcels reach Nova Post.
@@ -37,7 +37,7 @@ These settings decide who pays for delivery and how parcels reach Nova Post.
 | `payerType` | Who pays for delivery: `Sender` (the default), `Recipient` or `ThirdPerson`. The `NovaPost::PAYER_*` constants hold the same values. |
 | `payerContractNumber` | The contract number delivery is billed to, such as `CNPP-00001797`. It's required when `payerType` is `ThirdPerson`, and isn't sent when the recipient pays. |
 | `senderDivision` | The branch or locker you hand parcels in at, as Nova Post's ID for it or its number, such as `32521/1`. Without it, parcels are sent from the shipment's `from` address. |
-| `companyTin` | Your company's tax number, such as its NIP in Poland, sent with labels. |
+| `companyTin` | Your company's tax number, such as its NIP in Poland. Shippy sends it with the `from` address's company name for rates and labels, so Nova Post bills shipments to your company and applies your company's discount to rates. |
 
 ## Services
 Nova Post has no service codes of its own. It prices a parcel by where it's delivered, so Shippy's services are the two places it can deliver.
@@ -77,7 +77,7 @@ These options are available.
 | `latitude`, `longitude` | Search near these coordinates in place of the address, such as from a point on a map. Each point's distance from them is given in metres. |
 | `search` | Your own search text, such as a street or a division's name, in place of the city. |
 | `categories` | Only these kinds of division: `Postomat` for parcel lockers, `PostBranch` for branches, `CargoBranch` for cargo branches and `PUDO` for partner points. The `NovaPost::DIVISION_*` constants hold the same values. |
-| `language` | The language for division names, such as `en`, `pl` or `uk`. |
+| `language` | The language for division names, such as `en`, `pl` or `uk`. Nova Post uses `cz` for Czech. |
 
 Each point's ID is Nova Post's ID for the division. Lockers have the `locker` type, branches the `postOffice` type, cargo branches the `depot` type and partner points the `shop` type. A day with a break has two opening periods.
 
@@ -94,9 +94,9 @@ $labelResponse = $shipment->getLabels($rate, [
 
 The sender and recipient each need a name and phone number. Phone numbers are best given in international form, such as `+48 512 345 678`, which Shippy sends as Nova Post asks, as `48512345678`. Deliveries to partner points and addresses in another country need a mobile number from the recipient's country.
 
-Nova Post wants the building and flat apart from the street. Shippy takes them from the end of the first address line, as in `Marszałkowska 10/5`, or from its start, as in `10 Downing Street`, and sends the second address line as the flat.
+Nova Post wants the building and flat apart from the street. Shippy takes them from the end of the first address line, as in `Marszałkowska 10/5`, or from its start, as in `10 Downing Street`, and sends the second address line as the flat. A word before the flat number, such as `Apartment 12`, `m. 3` or `Wohnung 7`, is left out, as Nova Post takes 10 characters for a flat. A second address line that's longer, or that follows a flat from the first line, is sent as the address's note.
 
-Each parcel is insured for its package's price, at least 1 in the sender's currency, and described by the package's description, or `Goods` without one. A package's reference becomes the shipment's `clientOrder`.
+Nova Post counts weight in steps of 10 g, so Shippy rounds each parcel's weight up to the next 10 g. Each parcel is insured for its package's price, and for 1.01 in the sender's currency without one, as Nova Post needs more than 1. A parcel is described by the package's description, or `Goods` without one. A package's reference becomes the shipment's `clientOrder`.
 
 ### Label Options
 Other label options are added to the Nova Post shipment request, and replace any of its own values. You can use them for Nova Post's shipment fields, such as your order number, a note, cash on delivery or a customs invoice. For cash on delivery, `bankAccountId` is your company's tax number and `bankAccountName` is the IBAN Nova Post pays the money into.

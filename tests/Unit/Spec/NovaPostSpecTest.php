@@ -56,7 +56,7 @@ class NovaPostSpecTest extends TestCase
     public function testRateRequestsMatchTheSpec(): void
     {
         $spec = $this->spec();
-        $carrier = $this->carrier();
+        $carrier = $this->carrier(['companyTin' => '5260250274']);
         $this->transport->queueFixture('nova-post/authorization.json');
         $this->transport->queueFixture('nova-post/divisions.json');
         $this->transport->queueFixture('nova-post/calculations-division.json');
@@ -107,6 +107,27 @@ class NovaPostSpecTest extends TestCase
             $this->assertRequestMatchesSpec($spec, $requests[$count - 2], self::KNOWN_SHIPMENT_MISMATCHES);
             $this->assertRequestMatchesSpec($spec, $requests[$count - 1], []);
         }
+    }
+
+    public function testAnUnpricedParcelAndASecondAddressLineMatchTheSpec(): void
+    {
+        $spec = $this->spec();
+        $package = new Package(['length' => '20', 'width' => '15', 'height' => '5', 'weight' => '0', 'price' => '0', 'dimensionUnit' => 'cm', 'weightUnit' => 'kg']);
+        $carrier = $this->carrier(['allowedServiceCodes' => ['address']]);
+        $this->transport->queueFixture('nova-post/authorization.json');
+        $this->transport->queueFixture('nova-post/calculations-address.json');
+
+        $carrier->getRates($this->shipment($package, 'Apartment 12'));
+
+        $this->assertRequestMatchesSpec($spec, $this->transport->lastRequest());
+
+        $this->transport->queueFixture('nova-post/shipment-created.json', 201, ['Content-Type' => 'application/json']);
+        $this->transport->queueFixture('nova-post/label.pdf', 200, ['Content-Type' => 'application/pdf']);
+
+        $carrier->getLabels($this->shipment($package, 'Klatka B, piętro 3, mieszkanie 12'), new Rate(['carrier' => $carrier, 'serviceCode' => 'address']));
+
+        $requests = $this->transport->requests();
+        $this->assertRequestMatchesSpec($spec, $requests[count($requests) - 2]);
     }
 
     public function testTrackingAndPickupPointRequestsMatchTheSpec(): void
@@ -277,7 +298,7 @@ class NovaPostSpecTest extends TestCase
         ], $settings));
     }
 
-    private function shipment(): Shipment
+    private function shipment(?Package $package = null, string $street2 = '5'): Shipment
     {
         return new Shipment([
             'from' => new Address([
@@ -286,10 +307,10 @@ class NovaPostSpecTest extends TestCase
             ]),
             'to' => new Address([
                 'firstName' => 'Anna', 'lastName' => 'Nowak', 'phone' => '+48 512 345 678', 'email' => 'anna@example.com',
-                'street1' => 'Rynek 1', 'street2' => '5', 'city' => 'Wrocław', 'postalCode' => '50-106', 'countryCode' => 'PL',
+                'street1' => 'Rynek 1', 'street2' => $street2, 'city' => 'Wrocław', 'postalCode' => '50-106', 'countryCode' => 'PL',
             ]),
             'packages' => [
-                new Package(['length' => '20', 'width' => '15', 'height' => '5', 'weight' => '0.5', 'price' => '25', 'dimensionUnit' => 'cm', 'weightUnit' => 'kg', 'description' => 'Books']),
+                $package ?? new Package(['length' => '20', 'width' => '15', 'height' => '5', 'weight' => '0.5', 'price' => '25', 'dimensionUnit' => 'cm', 'weightUnit' => 'kg', 'description' => 'Books']),
             ],
         ]);
     }

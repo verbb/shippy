@@ -2,8 +2,10 @@
 namespace verbb\shippy\tests\Unit;
 
 use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Query;
 use GuzzleHttp\Psr7\Request as PsrRequest;
+use GuzzleHttp\Psr7\Response as PsrResponse;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\RequestInterface;
 use Psr\Log\AbstractLogger;
@@ -158,14 +160,57 @@ class NovaPostTest extends TestCase
     {
         $carrier = $this->carrier();
         $this->transport->queueFixture('nova-post/authorization.json');
+        $this->transport->queueFixture('nova-post/tracking.json');
+        $carrier->getTrackingStatus(['SHPL2326420334']);
+
+        // The kept token is refused later, so a new one is fetched and the request sent again
         $this->transport->queueJson(['errors' => ['errorMessage' => 'Invalid token']], 401);
         $this->transport->queueFixture('nova-post/authorization.json');
         $this->transport->queueFixture('nova-post/tracking.json');
 
         $response = $carrier->getTrackingStatus(['SHPL2326420334']);
 
-        $this->assertCount(4, $this->transport->requests());
+        $this->assertCount(5, $this->transport->requests());
+        $this->assertStringContainsString('clients/authorization', (string)$this->transport->requests()[3]->getUri());
         $this->assertSame(Tracking::STATUS_DELIVERED, $response->getTracking()[0]->getStatus());
+    }
+
+    public function testATokenRefusedAsSoonAsItsIssuedIsntReplaced(): void
+    {
+        $token = (string)file_get_contents(dirname(__DIR__) . '/fixtures/nova-post/authorization.json');
+        $uris = [];
+        $handler = function(RequestInterface $request) use (&$uris, $token) {
+            $uris[] = (string)$request->getUri();
+
+            if (str_contains((string)$request->getUri(), 'clients/authorization')) {
+                return Create::promiseFor(new PsrResponse(200, ['Content-Type' => 'application/json'], $token));
+            }
+
+            return Create::promiseFor(new PsrResponse(401, ['Content-Type' => 'application/json'], '{"errors":{"errorMessage":"Unauthorized"}}'));
+        };
+        $logins = function() use (&$uris): int {
+            return count(array_filter($uris, fn(string $uri) => str_contains($uri, 'clients/authorization')));
+        };
+
+        $carrier = new NovaPost(['apiKey' => uniqid('test-key-', true), 'httpHandler' => $handler]);
+
+        // Three requests of tracking numbers, and one token
+        $numbers = array_map(fn(int $number) => sprintf('SHPL%010d', $number), range(1, 25));
+        $response = $carrier->getTrackingStatus($numbers);
+
+        $this->assertSame(1, $logins());
+        $this->assertSame(Tracking::STATUS_ERROR, $response->getTracking()[0]->getStatus());
+        $categories = array_map(fn(Failure $failure) => $failure->getCategory(), $response->getFailures());
+        $this->assertContains(Failure::CATEGORY_AUTHENTICATION, $categories);
+
+        // Later requests don't log in again either
+        $carrier->getRates($this->shipment());
+        $this->assertSame(1, $logins());
+
+        // Another carrier with the same key replaces the kept token once
+        $carrier = new NovaPost(['apiKey' => $carrier->getApiKey(), 'httpHandler' => $handler]);
+        $carrier->getRates($this->shipment());
+        $this->assertSame(2, $logins());
     }
 
     public function testRatesCalculateEachService(): void
@@ -294,6 +339,31 @@ class NovaPostTest extends TestCase
         $body = json_decode((string)$this->transport->lastRequest()->getBody(), true);
         $this->assertSame('Recipient', $body['payerType']);
         $this->assertArrayNotHasKey('payerContractNumber', $body);
+    }
+
+    public function testRatesSendTheSendersCompanyForItsDiscount(): void
+    {
+        $carrier = $this->carrier(['allowedServiceCodes' => ['address'], 'companyTin' => '5260250274']);
+        $this->transport->queueFixture('nova-post/authorization.json');
+        $this->transport->queueFixture('nova-post/calculations-address.json');
+
+        $carrier->getRates($this->shipment());
+
+        $body = json_decode((string)$this->transport->lastRequest()->getBody(), true);
+        $this->assertSame([
+            'countryCode' => 'PL',
+            'addressParts' => ['city' => 'Warszawa', 'street' => 'Plac Zamkowy', 'building' => '4', 'postCode' => '00-277'],
+            'companyTin' => '5260250274',
+            'companyName' => 'Sklep Testowy',
+        ], $body['sender']);
+
+        // From a division as well
+        $carrier->setSenderDivision('948360');
+        $this->transport->queueFixture('nova-post/calculations-address.json');
+        $carrier->getRates($this->shipment());
+
+        $body = json_decode((string)$this->transport->lastRequest()->getBody(), true);
+        $this->assertSame(['countryCode' => 'PL', 'divisionId' => 948360, 'companyTin' => '5260250274', 'companyName' => 'Sklep Testowy'], $body['sender']);
     }
 
     public function testRateCurrencyFallsBackToTheSendersCountry(): void
@@ -484,6 +554,82 @@ class NovaPostTest extends TestCase
             $this->assertSame($building, $parts['building'] ?? null, $street1);
             $this->assertSame($flat, $parts['flat'] ?? null, $street1);
         }
+    }
+
+    public function testASecondAddressLineKeepsItsFlatNumber(): void
+    {
+        $lines = [
+            'Apartment 12' => ['12', null],
+            'Mieszkanie 12' => ['12', null],
+            'm. 3' => ['3', null],
+            'lok. 3' => ['3', null],
+            'Wohnung 7' => ['7', null],
+            'Apt #4B' => ['4B', null],
+            'Flat 2' => ['2', null],
+            '5' => ['5', null],
+            'Klatka B, piętro 3, mieszkanie 12' => [null, 'Klatka B, piętro 3, mieszkanie 12'],
+        ];
+
+        $carrier = $this->carrier(['allowedServiceCodes' => ['address']]);
+        $this->transport->queueFixture('nova-post/authorization.json');
+
+        foreach ($lines as $street2 => [$flat, $note]) {
+            $this->transport->queueFixture('nova-post/calculations-address.json');
+
+            $to = new Address(['firstName' => 'Anna', 'lastName' => 'Nowak', 'phone' => '+48 512 345 678', 'street1' => 'Rynek 1', 'street2' => $street2, 'city' => 'Wrocław', 'postalCode' => '50-106', 'countryCode' => 'PL']);
+            $carrier->getRates($this->shipment(null, null, $to));
+
+            $parts = json_decode((string)$this->transport->lastRequest()->getBody(), true)['recipient']['addressParts'];
+
+            $this->assertSame($flat, $parts['flat'] ?? null, $street2);
+            $this->assertSame($note, $parts['note'] ?? null, $street2);
+        }
+
+        // A flat from the first line keeps the second line as a note
+        $this->transport->queueFixture('nova-post/calculations-address.json');
+
+        $to = new Address(['firstName' => 'Anna', 'lastName' => 'Nowak', 'phone' => '+48 512 345 678', 'street1' => 'Marszałkowska 10/5', 'street2' => 'Klatka B', 'city' => 'Warszawa', 'postalCode' => '00-001', 'countryCode' => 'PL']);
+        $carrier->getRates($this->shipment(null, null, $to));
+
+        $parts = json_decode((string)$this->transport->lastRequest()->getBody(), true)['recipient']['addressParts'];
+        $this->assertSame('5', $parts['flat']);
+        $this->assertSame('Klatka B', $parts['note']);
+    }
+
+    public function testACompanyWithoutAContactNameSendsItsCompanyName(): void
+    {
+        $carrier = $this->carrier();
+        $this->queueLabel();
+
+        $from = new Address(['companyName' => 'Sklep Testowy', 'phone' => '+48 22 123 45 67', 'street1' => 'Plac Zamkowy 4', 'city' => 'Warszawa', 'postalCode' => '00-277', 'countryCode' => 'PL']);
+        $carrier->getLabels($this->shipment(null, $from), $this->rate($carrier, 'address'));
+
+        $sender = json_decode((string)$this->transport->requests()[1]->getBody(), true)['sender'];
+        $this->assertSame('Sklep Testowy', $sender['name']);
+        $this->assertSame('Sklep Testowy', $sender['companyName']);
+    }
+
+    public function testWeightsAreRoundedUpToTenGrams(): void
+    {
+        $packages = [
+            $this->package(200, 150, 50, 500),
+            $this->package(200, 150, 50, 501),
+            $this->package(200, 150, 50, 0),
+            new Package(['length' => '20', 'width' => '15', 'height' => '5', 'weight' => '1.005', 'price' => '0', 'dimensionUnit' => 'cm', 'weightUnit' => 'kg']),
+        ];
+
+        $carrier = $this->carrier(['allowedServiceCodes' => ['address']]);
+        $this->transport->queueFixture('nova-post/authorization.json');
+        $this->transport->queueFixture('nova-post/calculations-address.json');
+
+        $carrier->getRates($this->shipment($packages));
+
+        $parcels = json_decode((string)$this->transport->lastRequest()->getBody(), true)['parcels'];
+        $this->assertSame([500, 510, 10, 1010], array_column($parcels, 'actualWeight'));
+
+        // A parcel with no price is still insured for more than 1, which shipments need
+        $this->assertGreaterThan(1, $parcels[3]['insuranceCost']);
+        $this->assertSame(25, $parcels[0]['insuranceCost']);
     }
 
     public function testADivisionLabelNeedsTheChosenPoint(): void

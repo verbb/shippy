@@ -56,6 +56,9 @@ class NovaPost extends AbstractCarrier
     private const HOST_PRODUCTION = 'https://api.novapost.com/v.1.0/';
     private const HOST_SANDBOX = 'https://api-stage.novapost.pl/v.1.0/';
 
+    // Shipments need a parcel's insurance to be more than 1, so an unpriced parcel is insured for a little more
+    private const MIN_INSURANCE_COST = 1.01;
+
     /**
      * The tracking page's locale for each country, which is the country in a shipment number such as `SHPL…`.
      */
@@ -165,6 +168,9 @@ class NovaPost extends AbstractCarrier
 
     // Keys Nova Post refused, so one bad key doesn't log in again for every request
     private array $_refusedKeys = [];
+
+    // Keys whose new token Nova Post refused straight away, so another new one isn't fetched for every request
+    private array $_refusedTokens = [];
 
 
     // Public Methods
@@ -297,7 +303,7 @@ class NovaPost extends AbstractCarrier
                 'payerType' => $this->payerType,
                 'payerContractNumber' => $this->_getPayerContractNumber(),
                 'parcels' => $this->_getParcels($packages, false),
-                'sender' => $this->_getSenderLocation($from),
+                'sender' => array_merge($this->_getSenderLocation($from), $this->_getSenderCompany($from)),
                 'recipient' => $recipient,
             ], fn($value) => $value !== null && $value !== '');
 
@@ -549,15 +555,18 @@ class NovaPost extends AbstractCarrier
     }
 
     /**
-     * Sends a request with a token, and when Nova Post no longer accepts the token, sends it once more with a new one.
+     * Sends a request with a token, and when Nova Post no longer accepts a kept token, sends it once more with a new
+     * one. A token refused as soon as it's issued isn't replaced, as another new one would be refused too.
      *
      * @return array The callback's data, or the token request's `__errors` and `__failures`
      */
     private function _send(string $operation, string $method, string $endpoint, array $payload, callable $callback): array
     {
         $data = [];
+        $cacheKey = $this->_getTokenCacheKey();
 
         foreach ([false, true] as $refresh) {
+            $issued = $refresh || !$this->_hasToken($cacheKey);
             $token = $this->_getToken($operation, $refresh);
 
             if (is_array($token)) {
@@ -582,6 +591,18 @@ class NovaPost extends AbstractCarrier
             };
 
             if (!$this->_hasStatusCode($data, 401)) {
+                unset($this->_refusedTokens[$cacheKey]);
+
+                break;
+            }
+
+            if ($issued) {
+                $this->_refusedTokens[$cacheKey] = true;
+
+                break;
+            }
+
+            if (isset($this->_refusedTokens[$cacheKey])) {
                 break;
             }
         }
@@ -598,10 +619,9 @@ class NovaPost extends AbstractCarrier
     private function _getToken(string $operation, bool $refresh = false): string|array
     {
         $cacheKey = $this->_getTokenCacheKey();
-        $cached = self::$tokenCache[$cacheKey] ?? null;
 
-        if (!$refresh && $cached && $cached['expiresAt'] > time()) {
-            return $cached['token'];
+        if (!$refresh && $this->_hasToken($cacheKey)) {
+            return self::$tokenCache[$cacheKey]['token'];
         }
 
         unset(self::$tokenCache[$cacheKey]);
@@ -657,6 +677,13 @@ class NovaPost extends AbstractCarrier
         }
 
         return $data;
+    }
+
+    private function _hasToken(string $cacheKey): bool
+    {
+        $cached = self::$tokenCache[$cacheKey] ?? null;
+
+        return $cached && $cached['expiresAt'] > time();
     }
 
     /**
@@ -918,11 +945,7 @@ class NovaPost extends AbstractCarrier
             $recipient['addressParts'] = $this->_getAddressParts($to);
         }
 
-        $sender = array_merge($this->_getContact($from), $this->_getSenderLocation($from));
-
-        if ($this->companyTin) {
-            $sender['companyTin'] = $this->companyTin;
-        }
+        $sender = array_merge($this->_getContact($from), $this->_getSenderLocation($from), $this->_getSenderCompany($from));
 
         $references = array_filter(array_map(fn(Package $package) => $package->getReference(), $packages));
 
@@ -956,6 +979,25 @@ class NovaPost extends AbstractCarrier
     }
 
     /**
+     * A company sending with its tax number is billed as that company, and its own discount applies to rates too.
+     */
+    private function _getSenderCompany(Address $from): array
+    {
+        $companyTin = trim((string)$this->companyTin);
+
+        if ($companyTin === '') {
+            return [];
+        }
+
+        $companyName = trim($from->getCompanyName());
+
+        return array_filter([
+            'companyTin' => $companyTin,
+            'companyName' => $companyName !== '' ? mb_substr($companyName, 0, 100) : null,
+        ], fn($value) => $value !== null);
+    }
+
+    /**
      * Nova Post's IDs are numbers, and its division numbers look like `32521/1`, so either can be given.
      */
     private function _getDivisionReference(string $division): array
@@ -976,7 +1018,7 @@ class NovaPost extends AbstractCarrier
 
         return array_filter([
             'name' => mb_substr($name !== '' ? $name : $companyName, 0, 100),
-            'companyName' => $name !== '' && $companyName !== '' ? mb_substr($companyName, 0, 100) : null,
+            'companyName' => $companyName !== '' ? mb_substr($companyName, 0, 100) : null,
             'phone' => $this->_getPhone($address->getPhone()),
             'email' => trim($address->getEmail()),
         ], fn($value) => $value !== null && $value !== '');
@@ -996,10 +1038,19 @@ class NovaPost extends AbstractCarrier
     private function _getAddressParts(Address $address): array
     {
         [$street, $building, $flat] = $this->_splitStreet($address->getStreet1());
+        $street2 = trim($address->getStreet2());
+        $note = null;
 
-        // A second address line is usually a flat or unit
-        if ($flat === null && trim($address->getStreet2()) !== '') {
-            $flat = trim($address->getStreet2());
+        // A second address line is usually a flat or unit. Nova Post takes 10 characters for a flat, so a word such as
+        // "Apartment" is dropped, and a line that still doesn't fit is sent whole as a note
+        if ($street2 !== '') {
+            $number = $this->_getFlatNumber($street2);
+
+            if ($flat === null && $number !== '' && mb_strlen($number) <= 10) {
+                $flat = $number;
+            } else {
+                $note = $street2;
+            }
         }
 
         return array_filter([
@@ -1009,7 +1060,18 @@ class NovaPost extends AbstractCarrier
             'building' => $building !== null ? mb_substr($building, 0, 100) : null,
             'flat' => $flat !== null ? mb_substr($flat, 0, 10) : null,
             'postCode' => mb_substr(trim($address->getPostalCode()), 0, 10),
+            'note' => $note !== null ? mb_substr($note, 0, 100) : null,
         ], fn($value) => $value !== null && $value !== '');
+    }
+
+    /**
+     * A flat or unit line without a leading word such as "Apartment", "Flat", "m." or "Wohnung".
+     */
+    private function _getFlatNumber(string $line): string
+    {
+        $words = 'apartament|apartment|appartement|mieszkanie|wohnung|lokal|suite|flat|unit|apt|app|whg|lok|byt|m';
+
+        return trim(preg_replace('/^(?:(?:' . $words . ')(?:\.|(?=[\s#\d]))\s*)?(?:(?:no|nr)\.?\s*|#\s*)?/iu', '', $line) ?? $line);
     }
 
     /**
@@ -1032,7 +1094,8 @@ class NovaPost extends AbstractCarrier
     }
 
     /**
-     * Parcels in grams and millimetres. Each is insured for its price, and Nova Post requires at least 1 in the
+     * Parcels in grams and millimetres. Nova Post counts weight in steps of 10 g and drops anything under a step, so
+     * weights are rounded up to one. Each parcel is insured for its price, and shipments need more than 1 in the
      * sender's currency.
      */
     private function _getParcels(array $packages, bool $withDescription): array
@@ -1042,12 +1105,12 @@ class NovaPost extends AbstractCarrier
         foreach (array_values($packages) as $index => $package) {
             $parcel = [
                 'cargoCategory' => $package->isDocument() ? 'documents' : 'parcel',
-                'insuranceCost' => max(1, round((float)$package->getPrice(), 2)),
+                'insuranceCost' => max(self::MIN_INSURANCE_COST, round((float)$package->getPrice(), 2)),
                 'rowNumber' => $index + 1,
                 'width' => max(1, (int)ceil((float)$package->getWidth(2))),
                 'length' => max(1, (int)ceil((float)$package->getLength(2))),
                 'height' => max(1, (int)ceil((float)$package->getHeight(2))),
-                'actualWeight' => max(1, (int)ceil((float)$package->getWeight(2))),
+                'actualWeight' => max(10, (int)ceil(round((float)$package->getWeight(2), 2) / 10) * 10),
             ];
 
             if ($withDescription) {
