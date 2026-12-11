@@ -6,7 +6,7 @@ Shippy provides the following feature support for Chilexpress.
 - Labels
 - Pickup points
 
-Shippy connects to Chilexpress through its developer APIs. Chilexpress is Chile's largest courier, and delivers to the customer's address or to a Chilexpress office or Pick Up shop. It prices shipments within Chile, between the communes it calls coverage areas.
+Shippy connects to Chilexpress through its developer APIs. Chilexpress is Chile's largest courier, and delivers to the customer's address or to a Chilexpress office or Pick Up shop. It prices shipments within Chile, between the communes it calls coverage areas. Chilexpress only ships within Chile, so Shippy refuses an address in any other country without sending a request.
 
 Chilexpress support is at Spec level. Shippy's requests are checked against the OpenAPI files Chilexpress publishes on its developer portal, and its handling of responses follows the examples in those files, but they haven't yet been checked against Chilexpress's test system. Chilexpress has a separate test system, so it'll move up a level once it has been run there.
 
@@ -17,7 +17,7 @@ Chilexpress has three APIs, and each has its own subscription key. To get them:
 1. Subscribe to the **Coberturas**, **Cotizador** and **Envíos** products.
 1. Copy each product's primary key as `coverageApiKey`, `ratesApiKey` and `shipmentsApiKey` with the Shippy carrier.
 1. Set `customerCardNumber` to your Chilexpress customer card number (TCC), which labels are billed to.
-1. Set `rut` to your company's RUT, which tracking needs. Shippy sends its number without dots or the check digit, so `96.756.430-3` and `96756430` both work.
+1. Set `rut` to your company's RUT, which tracking needs. Shippy sends its number without dots or the check digit, so `96.756.430-3` and `96756430` both work. Keep the hyphen before the check digit, as Shippy can't tell a check digit from the number without it.
 
 ```php
 use verbb\shippy\carriers\Chilexpress;
@@ -32,9 +32,11 @@ new Chilexpress([
 ]);
 ```
 
-With `isProduction` set to `false`, Shippy connects to Chilexpress's test system at `testservices.wschilexpress.com`, which takes the same portal keys. Chilexpress publishes a test customer card number and RUT in its API reference, so you can create test labels before you have a customer card of your own. Turn `isProduction` on to create real transport orders, which Chilexpress bills to your customer card.
+With `isProduction` set to `false`, Shippy connects to Chilexpress's test system at `testservices.wschilexpress.com`. Your portal keys are expected to work there too, but this hasn't been confirmed yet. Chilexpress publishes a test customer card number and RUT in its API reference, so you can create test labels before you have a customer card of your own. Turn `isProduction` on to create real transport orders, which Chilexpress bills to your customer card.
 
 Rates need the Coberturas and Cotizador keys, tracking needs the Envíos key, labels need the Coberturas and Envíos keys, and pickup points need the Coberturas key.
+
+When Chilexpress refuses a key, Shippy doesn't send it again from the same carrier, so a wrong key gives one error rather than one for each package or tracking number. A timeout or server error is still tried again.
 
 ## Communes
 Chilexpress prices and delivers between communes, which it identifies by its own coverage codes, such as `STGO` for Santiago Centro and `PROV` for Providencia. Shippy finds each address's coverage code from its city, so put the commune in the address's `city`, such as `Providencia` or `Ñuñoa`. Accents and letter case don't matter, and `Santiago` is taken as Santiago Centro.
@@ -65,6 +67,8 @@ Chilexpress's services are delivery speeds, identified by the code its rates and
 
 Every service can deliver to the customer's address or to a Chilexpress office, so none is a pickup point service.
 
+Chilexpress may also return services that aren't listed here, such as its return services `43` and `44`. Shippy returns them with Chilexpress's own name, so only offer the services you want customers to choose.
+
 ## Rates
 Chilexpress prices one package at a time, so Shippy prices each package and adds them up. A service is only returned when Chilexpress offers it for every package. Prices are in Chilean pesos (CLP), including VAT, and are Chilexpress's list prices.
 
@@ -77,7 +81,7 @@ new Chilexpress([
 ]);
 ```
 
-Packages are sent as parcels, or as documents when every package is marked as a document. Chilexpress takes weights in kilograms and sides in whole centimetres, so Shippy rounds sides up. Each package's price is its declared value.
+Packages are priced as parcels, or as documents when every package is marked as a document. Chilexpress takes weights in kilograms and sides in whole centimetres, so Shippy rounds sides up. Each package's price is its declared value, which Chilexpress takes in pesos, so give prices in pesos.
 
 ## Pickup Points
 Look up Chilexpress offices and Pick Up shops near the customer's address with `getPickupPoints()`. Read [Pickup Points](docs:get-started/pickup-points) for how a customer chooses one and how it's sent with the label.
@@ -95,7 +99,7 @@ $response = $carrier->getPickupPoints(new Address([
 ]);
 ```
 
-When the address has a street and number, Shippy asks Chilexpress to place it and returns the points nearest it, nearest first, with their distance. Otherwise, or when Chilexpress can't place it, Shippy returns the points in the address's commune.
+When the address has a street and number, Shippy asks Chilexpress to place it and returns the points nearest it, nearest first, with their distance. Otherwise, or when Chilexpress can't place it or has no points near it, Shippy returns the points in the address's commune.
 
 These options are available.
 
@@ -127,7 +131,7 @@ $labelResponse = $shipment->getLabels($rate, [
 ]);
 ```
 
-Shippy sends the street name and number separately, with anything after the number, such as `Depto 301`, and the second address line as a supplement. Returned parcels go back to the shipment's `from` address. Chilexpress takes phone numbers of up to 15 characters, so Shippy removes spaces and cuts longer numbers.
+Shippy sends the street name and number separately, with anything after the number, such as `Depto 301`, and the second address line as a supplement. A word such as `Torre` or `Casa` only starts the supplement after the number, so a street such as `Camino La Torre 1450` keeps its name and number. Each package is sent as a document when it's marked as one, and otherwise as a parcel. Returned parcels go back to the shipment's `from` address. Chilexpress takes phone numbers of up to 15 characters, so Shippy removes spaces and cuts longer numbers.
 
 Labels are images by default. Pass `'format' => 'epl'` for EPL labels for Zebra printers. Shippy reads the image's type from the file Chilexpress sends.
 
@@ -152,7 +156,7 @@ $trackingResponse = $carrier->getTrackingStatus(['712100833404'], [
 ]);
 ```
 
-For several orders with different references, pass `references` keyed by tracking number. Without a reference, Shippy sends the tracking number as the reference.
+For several orders with different references, pass `references` keyed by tracking number. Without a reference, Shippy sends the tracking number as the reference, which Chilexpress may not accept, so store the reference you created each label with.
 
 Chilexpress's event descriptions are mapped to Shippy's statuses, and the latest event's description is the tracking's status detail. Event times are in Chilean time. A delivered order has the name of the person who received it. An order Chilexpress can't find is returned with the `not_found` status.
 

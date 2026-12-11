@@ -1,6 +1,8 @@
 <?php
 namespace verbb\shippy\tests\Unit;
 
+use GuzzleHttp\Exception\ConnectException;
+use GuzzleHttp\Psr7\Request as GuzzleRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
@@ -237,12 +239,16 @@ class ChilexpressTest extends TestCase
     {
         $logger = $this->logger();
         $carrier = $this->carrier();
+
+        // A second response is queued, so a repeated lookup is recorded rather than failing on an empty queue
+        $this->transport->queueFixture('chilexpress/error-subscription-key.json', 401);
         $this->transport->queueFixture('chilexpress/error-subscription-key.json', 401);
 
         $response = $carrier->getRates($this->shipment());
 
         // A failed coverage lookup isn't repeated for the destination
         $this->assertCount(1, $this->transport->requests());
+        $this->assertCount(2, $response->getErrors());
         $this->assertSame([], $response->getRates());
         $this->assertStringStartsWith('Access denied due to invalid subscription key.', $response->getErrors()[0]);
 
@@ -257,6 +263,114 @@ class ChilexpressTest extends TestCase
             $this->assertStringNotContainsString($key, $log);
             $this->assertStringNotContainsString($key, implode(' ', $response->getErrors()));
         }
+    }
+
+    public function testARefusedCoverageKeyIsntSentAgain(): void
+    {
+        $carrier = $this->carrier();
+
+        for ($i = 0; $i < 4; $i++) {
+            $this->transport->queueFixture('chilexpress/error-subscription-key.json', 401);
+        }
+
+        $labels = $carrier->getLabels($this->shipment(), $this->rate());
+
+        $this->assertCount(1, $this->transport->requests());
+        $this->assertCount(2, $labels->getErrors());
+        $this->assertSame(Failure::OPERATION_LABELS, $labels->getFailures()[0]->getOperation());
+
+        // The same key is refused for the next request without sending it, under that request's own operation
+        $points = $carrier->getPickupPoints($this->customer());
+
+        $this->assertCount(1, $this->transport->requests());
+        $this->assertSame($labels->getErrors(), $points->getErrors());
+        $this->assertSame(Failure::OPERATION_PICKUP_POINTS, $points->getFailures()[0]->getOperation());
+        $this->assertSame(Failure::OPERATION_LABELS, $labels->getFailures()[0]->getOperation());
+
+        // A new key is tried
+        $carrier->setCoverageApiKey('new-coverage-key');
+        $carrier->getPickupPoints($this->customer());
+
+        $this->assertCount(2, $this->transport->requests());
+    }
+
+    public function testATimeoutIsTriedAgain(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueException(new ConnectException('Connection timed out', new GuzzleRequest('GET', self::TEST_HOST)));
+        $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+        $this->transport->queueFixture('chilexpress/offices.json');
+
+        $this->assertNotSame([], $carrier->getPickupPoints($this->customer(['street1' => 'Avenida Providencia']))->getErrors());
+        $this->assertSame(['706'], array_map(fn(PickupPoint $point) => $point->getId(), $carrier->getPickupPoints($this->customer(['street1' => 'Avenida Providencia']), ['type' => 'office'])->getPickupPoints()));
+        $this->assertCount(3, $this->transport->requests());
+    }
+
+    public function testARefusedRatesKeyIsSentOnceForEveryPackage(): void
+    {
+        $carrier = $this->carrier(['originCountyCode' => 'STGO']);
+        $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->transport->queueFixture('chilexpress/error-subscription-key.json', 401);
+        }
+
+        $response = $carrier->getRates($this->shipment([], [$this->package(), $this->package(), $this->package()]));
+
+        $this->assertCount(2, $this->transport->requests());
+        $this->assertCount(2, $response->getErrors());
+        $this->assertSame([], $response->getRates());
+    }
+
+    public function testTrackingStopsSendingARefusedKey(): void
+    {
+        $carrier = $this->carrier();
+
+        for ($i = 0; $i < 3; $i++) {
+            $this->transport->queueFixture('chilexpress/error-subscription-key.json', 401);
+        }
+
+        $response = $carrier->getTrackingStatus(['712100833404', '712100833405', '712100833406']);
+
+        $this->assertCount(1, $this->transport->requests());
+        $this->assertSame([], $response->getTracking());
+
+        // Each number still reports the refusal, with its own reference
+        $references = array_unique(array_map(fn(Failure $failure) => $failure->getReference(), $response->getFailures()));
+        $this->assertSame(['712100833404', '712100833405', '712100833406'], array_values($references));
+        $this->assertSame([Failure::OPERATION_TRACKING], array_values(array_unique(array_map(fn(Failure $failure) => $failure->getOperation(), $response->getFailures()))));
+    }
+
+    public function testAddressesOutsideChileAreRefusedWithoutARequest(): void
+    {
+        // Responses are queued, so any request is recorded
+        for ($i = 0; $i < 20; $i++) {
+            $this->transport->queueJson(['coverageAreas' => [], 'statusCode' => -1, 'statusDescription' => 'No se encontró información', 'errors' => null], 400);
+        }
+
+        $argentina = ['street1' => 'Avenida Corrientes 1234', 'city' => 'Buenos Aires', 'stateProvince' => 'Buenos Aires', 'countryCode' => 'AR'];
+        $message = 'Chilexpress only ships within Chile.';
+
+        $rates = $this->carrier(['originCountyCode' => 'STGO'])->getRates($this->shipment($argentina));
+        $this->assertSame([$message], $rates->getErrors());
+        $this->assertSame(Failure::CATEGORY_CONFIGURATION, $rates->getFailures()[0]->getCategory());
+        $this->assertSame(Failure::OPERATION_RATES, $rates->getFailures()[0]->getOperation());
+
+        $rates = $this->carrier()->getRates($this->shipment([], [], $argentina));
+        $this->assertSame([$message], $rates->getErrors());
+
+        $labels = $this->carrier()->getLabels($this->shipment($argentina), $this->rate());
+        $this->assertSame([$message], $labels->getErrors());
+        $this->assertSame(Failure::OPERATION_LABELS, $labels->getFailures()[0]->getOperation());
+
+        $labels = $this->carrier(['originCountyCode' => 'STGO'])->getLabels($this->shipment([], [], $argentina), $this->rate());
+        $this->assertSame([$message], $labels->getErrors());
+
+        $points = $this->carrier()->getPickupPoints(new Address($argentina));
+        $this->assertSame([$message], $points->getErrors());
+        $this->assertSame(Failure::OPERATION_PICKUP_POINTS, $points->getFailures()[0]->getOperation());
+
+        $this->assertCount(0, $this->transport->requests());
     }
 
     public function testShipmentKeyStaysOutOfTheLog(): void
@@ -519,6 +633,32 @@ class ChilexpressTest extends TestCase
         $this->assertTrue($destination['deliveryOnCommercialOffice']);
     }
 
+    public function testStreetNamesWithApartmentWordsKeepTheirNumber(): void
+    {
+        $cases = [
+            'Camino La Torre 1450' => ['Camino La Torre', '1450', null],
+            'Pasaje Casa Blanca 220' => ['Pasaje Casa Blanca', '220', null],
+            'Avenida El Local 99' => ['Avenida El Local', '99', null],
+            'Camino La Torre 1450 Depto 12' => ['Camino La Torre', '1450', 'Depto 12'],
+            'Avenida Providencia 1245 Depto 301' => ['Avenida Providencia', '1245', 'Depto 301'],
+            'Avenida Providencia 1245, Depto 301' => ['Avenida Providencia', '1245', 'Depto 301'],
+            'Huérfanos N° 1160 Oficina 5' => ['Huérfanos', '1160', 'Oficina 5'],
+        ];
+
+        foreach ($cases as $street => [$name, $number, $supplement]) {
+            $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+            $this->transport->queueFixture('chilexpress/transport-order.json');
+
+            $carrier = $this->carrier(['originCountyCode' => 'STGO']);
+            $carrier->getLabels($this->shipment(['street1' => $street]), $this->rate(), ['reference' => 'X']);
+
+            $destination = json_decode((string)$this->transport->lastRequest()->getBody(), true)['details'][0]['addresses'][0];
+            $this->assertSame($name, $destination['streetName'], $street);
+            $this->assertSame($number, $destination['streetNumber'] ?? null, $street);
+            $this->assertSame($supplement, $destination['supplement'] ?? null, $street);
+        }
+    }
+
     public function testLabelErrorsAreReported(): void
     {
         $carrier = $this->carrier(['originCountyCode' => 'STGO']);
@@ -630,6 +770,23 @@ class ChilexpressTest extends TestCase
         $requests = $this->transport->requests();
         $this->assertCount(3, $requests);
         $this->assertStringContainsString('georeference/api/v1.0/offices?Type=0&', (string)$requests[2]->getUri());
+        $this->assertSame([], $response->getErrors());
+        $this->assertSame(['1402'], array_map(fn(PickupPoint $point) => $point->getId(), $response->getPickupPoints()));
+    }
+
+    public function testNoNearbyOfficesListsTheCommunesOffices(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+        $this->transport->queueFixture('chilexpress/georeference.json');
+        $this->transport->queueJson(['nearbyOffice' => [], 'statusCode' => -1, 'statusDescription' => 'No se encontró información', 'errors' => null], 400);
+        $this->transport->queueFixture('chilexpress/offices.json');
+
+        $response = $carrier->getPickupPoints($this->customer(), ['limit' => 1]);
+
+        $requests = $this->transport->requests();
+        $this->assertCount(4, $requests);
+        $this->assertStringContainsString('georeference/api/v1.0/offices?Type=0&', (string)$requests[3]->getUri());
         $this->assertSame([], $response->getErrors());
         $this->assertSame(['1402'], array_map(fn(PickupPoint $point) => $point->getId(), $response->getPickupPoints()));
     }

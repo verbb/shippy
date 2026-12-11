@@ -159,6 +159,9 @@ class Chilexpress extends AbstractCarrier
 
     private array $_coverageAreas = [];
 
+    // Keys Chilexpress refused, so a wrong key isn't sent again for each commune, package or tracking number
+    private array $_refusedKeys = [];
+
 
     // Public Methods
     // =========================================================================
@@ -299,12 +302,27 @@ class Chilexpress extends AbstractCarrier
             $this->validate('customerCardNumber');
         }
 
+        if ($error = $this->_getCountryError(Failure::OPERATION_RATES, $shipment->getFrom(), $shipment->getTo())) {
+            return new RateResponse([
+                'response' => $error,
+                'rates' => [],
+            ]);
+        }
+
         $data = [];
         $origin = $this->originCountyCode;
 
         if (!$origin) {
             [$area, $data] = $this->_findCoverageArea($shipment->getFrom(), Failure::OPERATION_RATES, $data);
             $origin = $area['countyCode'] ?? null;
+
+            // The destination isn't looked up without an origin to price from
+            if (!$origin) {
+                return new RateResponse([
+                    'response' => $data,
+                    'rates' => [],
+                ]);
+            }
         }
 
         [$area, $data] = $this->_findCoverageArea($shipment->getTo(), Failure::OPERATION_RATES, $data);
@@ -337,10 +355,9 @@ class Chilexpress extends AbstractCarrier
                 $payload['customerCardNumber'] = (string)$this->customerCardNumber;
             }
 
-            $result = $this->fetchRates(new Request([
+            $result = $this->_send(Failure::OPERATION_RATES, 'ratesApiKey', new Request([
                 'endpoint' => $this->businessRates ? 'rating/api/v1.0/rates/business' : 'rating/api/v1.0/rates/courier',
                 'payload' => [
-                    'headers' => ['Ocp-Apim-Subscription-Key' => (string)$this->ratesApiKey],
                     'json' => $payload,
                 ],
             ]), function(Response $response) {
@@ -349,6 +366,14 @@ class Chilexpress extends AbstractCarrier
 
             $data = $this->mergeResponseErrors($data, $result, count($packages) > 1 ? 'package ' . ($index + 1) : null);
             $data['packages'][] = Arr::except($result, ['__errors', '__failures']);
+
+            // A service must carry every package, so once one can't be priced there are no rates to find
+            if (isset($result['__errors'])) {
+                $totals = [];
+
+                break;
+            }
+
             $packageTotals = [];
 
             foreach ((array)Arr::get($result, 'data.courierServiceOptions', []) as $option) {
@@ -413,10 +438,9 @@ class Chilexpress extends AbstractCarrier
         foreach ($trackingNumbers as $trackingNumber) {
             $reference = (string)($references[$trackingNumber] ?? $options['reference'] ?? $trackingNumber);
 
-            $data = $this->fetchTracking(new Request([
+            $data = $this->_send(Failure::OPERATION_TRACKING, 'shipmentsApiKey', new Request([
                 'endpoint' => 'transport-orders/api/v1.0/tracking',
                 'payload' => [
-                    'headers' => ['Ocp-Apim-Subscription-Key' => (string)$this->shipmentsApiKey],
                     'json' => [
                         'reference' => $reference,
                         'transportOrderNumber' => $this->_toNumber($trackingNumber),
@@ -466,15 +490,28 @@ class Chilexpress extends AbstractCarrier
         $packages = array_values($shipment->getPackagesForCarrier($this));
         $data = [];
 
+        // An office is in its own commune, which may not be the customer's
+        $destinationAddress = $pickupPoint?->getAddress() && $pickupPoint->getAddress()->getCity() !== '' ? $pickupPoint->getAddress() : $shipment->getTo();
+
+        if ($error = $this->_getCountryError(Failure::OPERATION_LABELS, $shipment->getFrom(), $shipment->getTo(), $destinationAddress)) {
+            return new LabelResponse([
+                'response' => $error,
+            ]);
+        }
+
         $origin = $this->originCountyCode;
 
         if (!$origin) {
             [$area, $data] = $this->_findCoverageArea($shipment->getFrom(), Failure::OPERATION_LABELS, $data);
             $origin = $area['countyCode'] ?? null;
+
+            if (!$origin) {
+                return new LabelResponse([
+                    'response' => $data,
+                ]);
+            }
         }
 
-        // An office is in its own commune, which may not be the customer's
-        $destinationAddress = $pickupPoint?->getAddress() && $pickupPoint->getAddress()->getCity() !== '' ? $pickupPoint->getAddress() : $shipment->getTo();
         [$area, $data] = $this->_findCoverageArea($destinationAddress, Failure::OPERATION_LABELS, $data);
         $destination = $area['countyCode'] ?? null;
 
@@ -542,7 +579,6 @@ class Chilexpress extends AbstractCarrier
         $request = new Request([
             'endpoint' => 'transport-orders/api/v1.0/transport-orders',
             'payload' => [
-                'headers' => ['Ocp-Apim-Subscription-Key' => (string)$this->shipmentsApiKey],
                 'json' => [
                     'header' => array_replace($header, (array)($options['header'] ?? [])),
                     'details' => [
@@ -559,7 +595,7 @@ class Chilexpress extends AbstractCarrier
             ],
         ]);
 
-        $result = $this->fetchLabels($request, function(Response $response) {
+        $result = $this->_send(Failure::OPERATION_LABELS, 'shipmentsApiKey', $request, function(Response $response) {
             return $this->_parseResponse($response);
         });
 
@@ -623,6 +659,12 @@ class Chilexpress extends AbstractCarrier
     {
         $this->validate('coverageApiKey');
 
+        if ($error = $this->_getCountryError(Failure::OPERATION_PICKUP_POINTS, $address)) {
+            return new PickupPointResponse([
+                'response' => $error,
+            ]);
+        }
+
         [$area, $data] = $this->_findCoverageArea($address, Failure::OPERATION_PICKUP_POINTS, []);
 
         if (!$area) {
@@ -648,22 +690,24 @@ class Chilexpress extends AbstractCarrier
                     'radius' => isset($options['radius']) ? (int)$options['radius'] : null,
                 ], fn($value) => $value !== null);
 
-                $result = $this->fetchPickupPoints(new Request([
+                $result = $this->_send(Failure::OPERATION_PICKUP_POINTS, 'coverageApiKey', new Request([
                     'method' => 'GET',
                     'endpoint' => "georeference/api/v1.0/nearby-offices/{$addressId}",
                     'payload' => [
-                        'headers' => ['Ocp-Apim-Subscription-Key' => (string)$this->coverageApiKey],
                         'query' => $query,
                     ],
                 ]), function(Response $response) {
                     return $this->_parseResponse($response, true);
                 });
 
-                if (!isset($result['__errors'])) {
+                $nearbyOffices = (array)Arr::get($result, 'nearbyOffice', []);
+
+                // With none nearby, the commune's offices are listed instead
+                if (!isset($result['__errors']) && $nearbyOffices) {
                     $data = array_merge($data, $result);
                     $offices = [];
 
-                    foreach ((array)Arr::get($result, 'nearbyOffice', []) as $nearby) {
+                    foreach ($nearbyOffices as $nearby) {
                         $distance = Arr::get($nearby, 'distance');
                         $offices[] = [(array)Arr::get($nearby, 'office', []), is_numeric($distance) ? (int)round((float)$distance) : null];
                     }
@@ -671,13 +715,12 @@ class Chilexpress extends AbstractCarrier
             }
         }
 
-        // Without a placed address, the commune's offices are listed
+        // Without a placed address, or offices near it, the commune's offices are listed
         if ($offices === null) {
-            $result = $this->fetchPickupPoints(new Request([
+            $result = $this->_send(Failure::OPERATION_PICKUP_POINTS, 'coverageApiKey', new Request([
                 'method' => 'GET',
                 'endpoint' => 'georeference/api/v1.0/offices',
                 'payload' => [
-                    'headers' => ['Ocp-Apim-Subscription-Key' => (string)$this->coverageApiKey],
                     'query' => [
                         'Type' => match ($type) {
                             'office' => 1,
@@ -760,17 +803,18 @@ class Chilexpress extends AbstractCarrier
 
         foreach ($regions as $regionCode) {
             if (!isset($this->_coverageAreas[$regionCode])) {
-                $result = $this->_fetchCoverage($operation, new Request([
+                $result = $this->_send($operation, 'coverageApiKey', new Request([
                     'method' => 'GET',
                     'endpoint' => 'georeference/api/v1.0/coverage-areas',
                     'payload' => [
-                        'headers' => ['Ocp-Apim-Subscription-Key' => (string)$this->coverageApiKey],
                         'query' => [
                             'RegionCode' => $regionCode,
                             'type' => 0,
                         ],
                     ],
-                ]));
+                ]), function(Response $response) {
+                    return $this->_parseResponse($response, true);
+                });
 
                 // A failed lookup, such as a wrong key, won't work for another region either
                 if (isset($result['__errors'])) {
@@ -788,18 +832,83 @@ class Chilexpress extends AbstractCarrier
         return [null, $this->mergeResponseErrors($data, ['__errors' => [static::getName() . " has no coverage area for “{$address->getCity()}”."]])];
     }
 
-    private function _fetchCoverage(string $operation, Request $request): array
+    /**
+     * Response data refusing an address outside Chile, or `null` when every address is in Chile or has no country.
+     */
+    private function _getCountryError(string $operation, ?Address ...$addresses): ?array
     {
-        $callback = function(Response $response) {
-            return $this->_parseResponse($response, true);
-        };
+        foreach ($addresses as $address) {
+            $countryCode = strtoupper(trim((string)$address?->getCountryCode()));
 
-        return match ($operation) {
+            if ($countryCode !== '' && $countryCode !== 'CL') {
+                $message = static::getName() . ' only ships within Chile.';
+
+                return [
+                    '__errors' => [$message],
+                    '__failures' => [
+                        $this->createFailure($operation, [
+                            'category' => Failure::CATEGORY_CONFIGURATION,
+                            'message' => $message,
+                        ]),
+                    ],
+                ];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Sends a request with one of Chilexpress's subscription keys, named by its setting. A key Chilexpress refused
+     * isn't sent again, so a wrong key gives one refusal rather than one for every commune, package or tracking
+     * number. A timeout or server error is tried again.
+     */
+    private function _send(string $operation, string $keySetting, Request $request, callable $callback): array
+    {
+        $key = (string)$this->$keySetting;
+        $refusedKey = $keySetting . '|' . md5($key);
+
+        if (isset($this->_refusedKeys[$refusedKey])) {
+            return $this->_copyRefusal($this->_refusedKeys[$refusedKey], $operation);
+        }
+
+        $payload = $request->getPayload();
+        $payload['headers']['Ocp-Apim-Subscription-Key'] = $key;
+        $request->setPayload($payload);
+
+        $data = match ($operation) {
             Failure::OPERATION_RATES => $this->fetchRates($request, $callback),
             Failure::OPERATION_TRACKING => $this->fetchTracking($request, $callback),
             Failure::OPERATION_PICKUP_POINTS => $this->fetchPickupPoints($request, $callback),
             default => $this->fetchLabels($request, $callback),
         };
+
+        foreach ($data['__failures'] ?? [] as $failure) {
+            if ($failure instanceof Failure && $failure->getCategory() === Failure::CATEGORY_AUTHENTICATION) {
+                $this->_refusedKeys[$refusedKey] = $this->_copyRefusal(Arr::only($data, ['__errors', '__failures']), $operation);
+
+                break;
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * A copy of a refused key's errors for another request, so each request's failures name its own operation and
+     * get their own reference.
+     */
+    private function _copyRefusal(array $data, string $operation): array
+    {
+        $data['__failures'] = array_map(function($failure) use ($operation) {
+            if (!$failure instanceof Failure) {
+                return $failure;
+            }
+
+            return (clone $failure)->setOperation($operation)->setReference(null);
+        }, $data['__failures'] ?? []);
+
+        return $data;
     }
 
     /**
@@ -885,10 +994,9 @@ class Chilexpress extends AbstractCarrier
      */
     private function _placeAddress(string $countyName, string $streetName, string $streetNumber): ?int
     {
-        $result = $this->fetchPickupPoints(new Request([
+        $result = $this->_send(Failure::OPERATION_PICKUP_POINTS, 'coverageApiKey', new Request([
             'endpoint' => 'georeference/api/v1.0/addresses/georeference',
             'payload' => [
-                'headers' => ['Ocp-Apim-Subscription-Key' => (string)$this->coverageApiKey],
                 'json' => [
                     'countyName' => $countyName,
                     'streetName' => $streetName,
@@ -1012,10 +1120,17 @@ class Chilexpress extends AbstractCarrier
         $line = trim((string)preg_replace('/\s+/', ' ', $address->getStreet1()));
         $extra = [];
 
-        // A comma, or a word for an apartment, office or the like, starts the supplement
-        if (preg_match('/^(.*?)\s*(?:,\s*|\s(?=(?:depto|dpto|departamento|depart|of|oficina|casa|block|torre|local|piso)\b\.?))(.*)$/iu', $line, $matches) && $matches[1] !== '') {
+        // A comma starts the supplement
+        if (preg_match('/^(.*?)\s*,\s*(.*)$/u', $line, $matches) && $matches[1] !== '') {
             $line = trim($matches[1]);
             $extra[] = trim($matches[2]);
+        }
+
+        // So does a word for an apartment, office or the like after the number, as streets such as "Camino La Torre"
+        // use the same words
+        if (preg_match('/^(.*?\s(?:N[°º.]?\s*|#\s*)?\d+[A-Za-z]?)\s+((?:depto|dpto|departamento|depart|of|oficina|casa|block|torre|local|piso)\b.*)$/iu', $line, $matches)) {
+            $line = trim($matches[1]);
+            array_unshift($extra, trim($matches[2]));
         }
 
         $streetName = $line;
