@@ -51,6 +51,10 @@ return [
         'be-brussels' => $contact('020000000') + ['street1' => 'Rue de la Loi 16', 'city' => 'Bruxelles', 'postalCode' => '1000', 'countryCode' => 'BE'],
         'cz-prague' => $contact('224000000') + ['street1' => 'Staroměstské náměstí 1', 'city' => 'Praha', 'postalCode' => '110 00', 'countryCode' => 'CZ'],
         'bg-sofia' => $contact('0888000000') + ['street1' => 'бул. Витоша 1', 'city' => 'София', 'postalCode' => '1000', 'countryCode' => 'BG'],
+        'cl-santiago' => $contact('+56226000000') + ['street1' => "Avenida Libertador Bernardo O'Higgins 651", 'city' => 'Santiago', 'stateProvince' => 'RM', 'postalCode' => '8320000', 'countryCode' => 'CL'],
+        'cl-providencia' => $contact('+56226000001') + ['street1' => 'Avenida Andrés Bello 2425', 'city' => 'Providencia', 'stateProvince' => 'RM', 'postalCode' => '7510689', 'countryCode' => 'CL'],
+        'cl-valparaiso' => $contact('+56322000000') + ['street1' => 'Plaza Sotomayor 592', 'city' => 'Valparaíso', 'stateProvince' => 'VS', 'postalCode' => '2340000', 'countryCode' => 'CL'],
+        'cl-punta-arenas' => $contact('+56612000000') + ['street1' => 'Plaza Muñoz Gamero 1', 'city' => 'Punta Arenas', 'stateProvince' => 'MA', 'postalCode' => '6200000', 'countryCode' => 'CL'],
         'bg-ruse' => $contact('0888000001') + ['street1' => 'пл. Свобода 6', 'city' => 'Русе', 'postalCode' => '7000', 'countryCode' => 'BG'],
     ],
 
@@ -64,6 +68,7 @@ return [
         'Bpost' => 'be-brussels',
         'Bring' => 'no-oslo',
         'CanadaPost' => 'ca-toronto',
+        'Chilexpress' => 'cl-santiago',
         'Chronopost' => 'fr-paris',
         'Colissimo' => 'fr-paris',
         'CouriersPlease' => 'au-melbourne',
@@ -79,8 +84,10 @@ return [
         'GLSCanada' => 'ca-toronto',
         'GLSGroup' => 'de-berlin',
         'InPost' => 'pl-warsaw',
+        'MondialRelay' => 'fr-paris',
         'Interparcel' => 'au-melbourne',
         'NewZealandPost' => 'nz-auckland',
+        'NovaPost' => 'pl-warsaw',
         'Packeta' => 'cz-prague',
         'PostNL' => 'nl-amsterdam',
         'PostNord' => 'se-stockholm',
@@ -94,7 +101,7 @@ return [
     ],
 
     'currencies' => [
-        'AU' => 'AUD', 'NZ' => 'NZD', 'US' => 'USD', 'CA' => 'CAD', 'GB' => 'GBP', 'NL' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'NO' => 'NOK', 'SE' => 'SEK', 'DK' => 'DKK', 'FI' => 'EUR', 'PL' => 'PLN', 'BG' => 'EUR', 'BE' => 'EUR', 'CZ' => 'CZK',
+        'AU' => 'AUD', 'NZ' => 'NZD', 'US' => 'USD', 'CA' => 'CAD', 'GB' => 'GBP', 'NL' => 'EUR', 'FR' => 'EUR', 'DE' => 'EUR', 'NO' => 'NOK', 'SE' => 'SEK', 'DK' => 'DKK', 'FI' => 'EUR', 'PL' => 'PLN', 'BG' => 'EUR', 'CL' => 'CLP', 'BE' => 'EUR', 'CZ' => 'CZK',
     ],
 
     'packages' => [

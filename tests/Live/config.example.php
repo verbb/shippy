@@ -115,6 +115,23 @@ return static fn(callable $env) => [
         ],
     ],
 
+    'Chilexpress' => [
+        // Chilexpress's test host, with portal keys and the test customer card and RUT its API reference publishes
+        'test' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'coverageApiKey' => $env('CHILEXPRESS_COVERAGE_API_KEY'),
+                'ratesApiKey' => $env('CHILEXPRESS_RATES_API_KEY'),
+                'shipmentsApiKey' => $env('CHILEXPRESS_SHIPMENTS_API_KEY'),
+                'customerCardNumber' => '18578680',
+                'rut' => '96756430',
+            ],
+            'scenarios' => ['domestic-*-small', 'domestic-*-two-parcels', 'domestic-*-heavy'],
+            'trackingNumbers' => array_filter(explode(',', (string)$env('CHILEXPRESS_TEST_TRACKING_NUMBERS'))),
+            'labels' => ['serviceCode' => '3', 'limit' => 2, 'scenarios' => ['domestic-*-small', 'domestic-*-two-parcels'], 'options' => ['reference' => 'SHIPPY-LIVE']],
+        ],
+    ],
+
     'Econt' => [
         // e-Econt demo system, with the demo login Econt publishes on its services page
         'demo' => [
@@ -171,6 +188,43 @@ return static fn(callable $env) => [
             ],
             'trackingNumbers' => array_filter([$env('INPOST_STAGE_TRACKING_NUMBER')]),
             'labels' => ['serviceCode' => 'courier'],
+        ],
+    ],
+
+    'MondialRelay' => [
+        // API2 (Connect) sandbox for labels only. Point search and tracking use API1, which has no test host
+        'sandbox' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'apiLogin' => $env('MONDIAL_RELAY_SANDBOX_API_LOGIN'),
+                'apiPassword' => $env('MONDIAL_RELAY_SANDBOX_API_PASSWORD'),
+                'customerId' => $env('MONDIAL_RELAY_SANDBOX_CUSTOMER_ID'),
+                'priceTable' => ['rows' => [['service' => 'home-delivery', 'countries' => 'domestic', 'maxWeight' => 30, 'price' => 9.9]]],
+            ],
+            'required' => ['apiLogin', 'apiPassword', 'customerId'],
+            'labels' => ['serviceCode' => 'home-delivery'],
+        ],
+    ],
+
+    'NovaPost' => [
+        // Nova Post EU stage. The test key comes from POST /test-api-keys with a phone number registered in the client portal
+        'stage' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'apiKey' => $env('NOVA_POST_STAGE_API_KEY'),
+            ],
+            'scenarios' => ['domestic-*-small', 'domestic-*-two-parcels', 'intl-cz-*-small', 'intl-de-*-small'],
+            'trackingNumbers' => array_filter([$env('NOVA_POST_STAGE_TRACKING_NUMBER')]),
+            'labels' => ['serviceCode' => 'address'],
+        ],
+        // Labels to a branch or locker need a stage division ID from a pickup point lookup
+        'stage-division' => [
+            'mode' => 'sandbox',
+            'settings' => [
+                'apiKey' => $env('NOVA_POST_STAGE_API_KEY'),
+            ],
+            'scenarios' => ['domestic-*-small'],
+            'labels' => ['serviceCode' => 'division', 'options' => ['pickupPoint' => $env('NOVA_POST_STAGE_DIVISION_ID')]],
         ],
     ],
 

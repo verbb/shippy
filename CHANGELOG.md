@@ -10,6 +10,7 @@
 - Add `getLogSecrets()` for carriers, which lists values that must never be logged or returned in an error.
 - Add the Amazon Shipping carrier, with rates, tracking, PDF, PNG and ZPL labels, and Amazon Hub Counter lookups, for shippers in the United States, United Kingdom, France, Italy and Spain who don’t sell on Amazon.
 - Add the bpost carrier, with PDF, PNG and ZPL labels through Shipping Manager, tracking, and post office, post point and parcel locker lookups. Rates come from your own price table, as bpost has no public prices for business customers.
+- Add the Chilexpress carrier, with rates, tracking, image and EPL labels, and office and Pick Up shop lookups, for shipments within Chile.
 - Add the Chronopost carrier, with rates from your contract through QuickCost, tracking, PDF and ZPL labels, and Chrono Relais pickup point lookups.
 - Add labels, tracking and pickup point lookups to Colissimo. Labels and Point Retrait lookups need a Colissimo `apiKey`, or a `contractNumber` and `password`, and tracking uses La Poste’s Suivi API with an `okapiKey`. Rates are unchanged.
 - Add the Colissimo `pickup-point` service code, for delivery to a Point Retrait, quoted from a price table.
@@ -22,6 +23,8 @@
 - Add the GLS Canada carrier, with rates, tracking and PDF labels for parcels within Canada.
 - Add the GLS Group carrier, with PDF, PNG and ZPL labels, tracking and ParcelShop lookups through GLS ShipIT. Rates come from your own price table, as GLS has no rates API.
 - Add the InPost carrier, with labels, tracking and locker and pickup point lookups through the InPost Global API. Rates come from your own price table, as InPost has no rates API.
+- Add the Mondial Relay carrier, with PDF and ZPL labels through Mondial Relay’s Connect API, tracking, and Point Relais® and locker lookups. Rates come from your own price table, as Mondial Relay has no rates API.
+- Add the Nova Post carrier, with rates, tracking, PDF labels, and branch and locker lookups through Nova Post’s European API, for shipments from Poland and other European countries Nova Post serves.
 - Add the Packeta carrier, with labels, tracking and pickup point and Z-BOX lookups for Packeta Pick-up Point and Packeta Home Delivery. Rates come from your own price table, as Packeta has no public prices for e-shops.
 - Add labels, tracking and pickup point lookups to PostNL, through PostNL’s Shipment API v4, ShippingStatus API and Locations API v4, with the `apiKey`, `customerNumber` and `customerCode` settings. Without them, PostNL quotes rates as before.
 - Add the PostNL `pakket-pickup-point` service code, for parcels delivered to a PostNL point. It has no built-in price, so quote it from a price table.

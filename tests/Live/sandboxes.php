@@ -14,16 +14,18 @@ return [
     // Shipping and Tracking test bed. The Postage Assessment Calculator has no sandbox
     'AustraliaPost' => ['https://digitalapi.auspost.com.au/test/'],
     'CanadaPost' => ['https://ct.soa-gw.canadapost.ca/'],
+    // Test host for all three APIs (Coberturas, Cotizador, Envíos), with portal keys
+    'Chilexpress' => ['https://testservices.wschilexpress.com/'],
     'CouriersPlease' => ['https://api-test.couriersplease.com.au/'],
     // MyDHL API test environment. Shipment Tracking - Unified has no sandbox
     'DHLExpress' => ['https://express.api.dhl.com/mydhlapi/test/'],
-    // Parcel DE sandbox. Location Finder has no sandbox, so pickup points aren't live tested
     // API Gateway acceptance host
     'DHLParcelBenelux' => ['https://api-gw-accept.dhlparcel.nl/'],
+    // Parcel DE sandbox. Location Finder has no sandbox, so pickup points aren't live tested
     'DHLParcelGermany' => ['https://api-sandbox.dhl.com/parcel/de/shipping/v2/', 'https://api-sandbox.dhl.com/parcel/de/account/auth/ropc/v1/', 'https://api-sandbox.dhl.com/parcel/de/tracking/v0/'],
-    // DPD Cloud Service stage
     // DPD Shipper Webservice stage hosts for DPD Netherlands and DPD Belgium & Luxembourg
     'DPDBenelux' => ['https://wsshippertest.dpd.nl/', 'https://shipperadmintest.dpd.be/'],
+    // DPD Cloud Service stage
     'DPDGermany' => ['https://cloud-stage.dpd.com/api/v1/'],
     // e-Econt demo system, with label PDFs from the demo host's export link
     'Econt' => ['https://demo.econt.com/ee/services/', 'https://demo.econt.com/ee/api_export.php'],
@@ -34,8 +36,12 @@ return [
     'GLSGroup' => ['https://api-sandbox.gls-group.net/'],
     // Stage, with tokens from the same host. Credentials need an InPost contract
     'InPost' => ['https://stage-api.inpost-group.com/'],
+    // API2 (Connect) sandbox, with credentials from the Connect extranet. API1 point search and tracking have no test host
+    'MondialRelay' => ['https://connect-api-sandbox.mondialrelay.com/api/'],
     // UAT, with tokens from New Zealand Post's single OAuth server
     'NewZealandPost' => ['https://api.uat.nzpost.co.nz/', 'https://oauth.nzpost.co.nz/as/token.oauth2'],
+    // Stage, with a test key issued to a phone number registered in Nova Post's client portal
+    'NovaPost' => ['https://api-stage.novapost.pl/'],
     // Developer Portal sandbox
     'PostNord' => ['https://atapi2.postnord.com/'],
     'Purolator' => ['https://shipapi-sandbox.purolator.com/'],

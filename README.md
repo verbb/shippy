@@ -92,6 +92,7 @@ Shippy supports the following carriers and features.
 | bpost               | ☑️ | ☑️ | ☑️ |
 | Bring               | ☑️ | ☑️ | ☑️ |
 | Canada Post         | ☑️ | ☑️ | ☑️ |
+| Chilexpress         | ☑️ | ☑️ | ☑️ |
 | Chronopost          | ☑️ | ☑️ | ☑️ |
 | Colissimo           | ☑️ | ☑️ | ☑️ |
 | DHL Express         | ☑️ | ☑️ | ☑️ |
@@ -106,8 +107,10 @@ Shippy supports the following carriers and features.
 | GLS Canada          | ☑️ | ☑️ | ☑️ |
 | GLS Group           | ☑️ | ☑️ | ☑️ |
 | InPost              | ☑️ | ☑️ | ☑️ |
+| Mondial Relay       | ☑️ | ☑️ | ☑️ |
 | Interparcel         | ☑️ | ☑️ |    |
 | New Zealand Post    | ☑️ | ☑️ | ☑️ |
+| Nova Post           | ☑️ | ☑️ | ☑️ |
 | Packeta             | ☑️ | ☑️ | ☑️ |
 | PostNL              | ☑️ | ☑️ | ☑️ |
 | PostNord            | ☑️ | ☑️ | ☑️ |
@@ -119,7 +122,7 @@ Shippy supports the following carriers and features.
 | UPS Freight         | ☑️ | ☑️ | ☑️ |
 | USPS                | ☑️ | ☑️ | ☑️ |
 
-bpost, DHL Parcel Benelux, DHL Parcel Germany, DPD Benelux, DPD Germany, GLS Group, InPost, Packeta and PostNord have no public prices, so their rates come from a price table you provide.
+bpost, DHL Parcel Benelux, DHL Parcel Germany, DPD Benelux, DPD Germany, GLS Group, InPost, Mondial Relay, Packeta and PostNord have no public prices, so their rates come from a price table you provide.
 
 ### New Carriers
 We'd love to grow the package to support as many carriers as we can. You can either:
