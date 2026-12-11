@@ -1,0 +1,32 @@
+{
+    "payload": {
+        "shipmentId": "000000000000001",
+        "packageDocumentDetails": [
+            {
+                "packageClientReferenceId": "package-1",
+                "packageDocuments": [
+                    {
+                        "type": "LABEL",
+                        "format": "PDF",
+                        "contents": "JVBERi0xLjQKJSBTaGlwcHkgdGVzdCBsYWJlbAo="
+                    }
+                ],
+                "trackingId": "TBA000000000001"
+            }
+        ],
+        "promise": {
+            "pickupWindow": {
+                "start": "2026-12-14T09:00:00Z",
+                "end": "2026-12-14T17:00:00Z"
+            },
+            "deliveryWindow": {
+                "start": "2026-12-15T07:00:00Z",
+                "end": "2026-12-15T21:00:00Z"
+            }
+        },
+        "benefits": {
+            "includedBenefits": [],
+            "excludedBenefits": []
+        }
+    }
+}

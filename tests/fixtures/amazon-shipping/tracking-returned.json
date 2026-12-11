@@ -1,0 +1,50 @@
+{
+    "payload": {
+        "trackingId": "TBA000000000002",
+        "alternateLegTrackingId": "TBA000000000003",
+        "eventHistory": [
+            {
+                "eventCode": "Undeliverable",
+                "eventTime": "2026-12-15T11:00:00Z",
+                "shipmentType": "FORWARD",
+                "location": {
+                    "city": "Edinburgh",
+                    "countryCode": "GB",
+                    "postalCode": "EH1 1YJ"
+                }
+            },
+            {
+                "eventCode": "ReturnInitiated",
+                "eventTime": "2026-12-15T18:00:00Z",
+                "shipmentType": "RETURNS",
+                "location": {
+                    "city": "Edinburgh",
+                    "countryCode": "GB",
+                    "postalCode": "EH1 1YJ"
+                }
+            },
+            {
+                "eventCode": "Delivered",
+                "eventTime": "2026-12-17T10:30:00Z",
+                "shipmentType": "RETURNS",
+                "location": {
+                    "city": "London",
+                    "countryCode": "GB",
+                    "postalCode": "WC2N 5DN"
+                }
+            }
+        ],
+        "promisedDeliveryDate": "2026-12-15T21:00:00Z",
+        "summary": {
+            "status": "Delivered",
+            "trackingDetailCodes": {
+                "forward": [
+                    "AddressNotFound"
+                ],
+                "returns": [
+                    "Signed"
+                ]
+            }
+        }
+    }
+}

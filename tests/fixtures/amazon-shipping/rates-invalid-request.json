@@ -1,0 +1,9 @@
+{
+    "errors": [
+        {
+            "code": "InvalidRequest",
+            "message": "Request is missing or has invalid parameters",
+            "details": "ShipTo postal code is invalid"
+        }
+    ]
+}

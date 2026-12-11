@@ -1,0 +1,178 @@
+{
+    "payload": {
+        "accessPointsMap": {
+            "HELIX": [
+                {
+                    "accessPointId": "00000000-0000-4000-8000-000000000001",
+                    "name": "Amazon Hub Counter - Test Newsagent",
+                    "timezone": "Europe/London",
+                    "type": "HELIX",
+                    "accessibilityAttributes": {
+                        "distance": "412.6000061035156",
+                        "driveTime": "0.0"
+                    },
+                    "address": {
+                        "name": "Test Newsagent",
+                        "addressLine1": "1 Test Street",
+                        "city": "London",
+                        "countryCode": "GB",
+                        "postalCode": "WC2N 5DN",
+                        "stateOrRegion": "",
+                        "geocode": {
+                            "latitude": "51.5080",
+                            "longitude": "-0.1281"
+                        }
+                    },
+                    "exceptionOperatingHours": [],
+                    "assistanceType": "STAFF_ASSISTED",
+                    "score": "0.41",
+                    "standardOperatingHours": {
+                        "MONDAY": {
+                            "openingTime": {
+                                "hourOfDay": 8,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "closingTime": {
+                                "hourOfDay": 20,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "midDayClosures": []
+                        },
+                        "TUESDAY": {
+                            "openingTime": {
+                                "hourOfDay": 8,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "closingTime": {
+                                "hourOfDay": 20,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "midDayClosures": []
+                        },
+                        "WEDNESDAY": {
+                            "openingTime": {
+                                "hourOfDay": 8,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "closingTime": {
+                                "hourOfDay": 20,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "midDayClosures": []
+                        },
+                        "THURSDAY": {
+                            "openingTime": {
+                                "hourOfDay": 8,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "closingTime": {
+                                "hourOfDay": 20,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "midDayClosures": []
+                        },
+                        "FRIDAY": {
+                            "openingTime": {
+                                "hourOfDay": 8,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "closingTime": {
+                                "hourOfDay": 20,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "midDayClosures": []
+                        },
+                        "SATURDAY": {
+                            "openingTime": {
+                                "hourOfDay": 9,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "closingTime": {
+                                "hourOfDay": 17,
+                                "minuteOfHour": 30,
+                                "secondOfMinute": 0
+                            },
+                            "midDayClosures": [
+                                {
+                                    "hourOfDay": 12,
+                                    "minuteOfHour": 30,
+                                    "secondOfMinute": 0
+                                },
+                                {
+                                    "hourOfDay": 13,
+                                    "minuteOfHour": 30,
+                                    "secondOfMinute": 0
+                                }
+                            ]
+                        },
+                        "SUNDAY": {
+                            "openingTime": {
+                                "hourOfDay": 0,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "closingTime": {
+                                "hourOfDay": 0,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "midDayClosures": []
+                        }
+                    }
+                },
+                {
+                    "accessPointId": "00000000-0000-4000-8000-000000000002",
+                    "name": "Amazon Hub Counter - Test Convenience Store",
+                    "timezone": "Europe/London",
+                    "type": "HELIX",
+                    "accessibilityAttributes": {
+                        "distance": "187.8000030517578",
+                        "driveTime": "0.0"
+                    },
+                    "address": {
+                        "name": "Test Convenience Store",
+                        "addressLine1": "2 Example Road",
+                        "addressLine2": "Unit 3",
+                        "city": "London",
+                        "countryCode": "GB",
+                        "postalCode": "WC2N 4HZ",
+                        "stateOrRegion": "",
+                        "geocode": {
+                            "latitude": "51.5075",
+                            "longitude": "-0.1270"
+                        }
+                    },
+                    "exceptionOperatingHours": [],
+                    "assistanceType": "STAFF_ASSISTED",
+                    "score": "0.87",
+                    "standardOperatingHours": {
+                        "MONDAY": {
+                            "openingTime": {
+                                "hourOfDay": 7,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "closingTime": {
+                                "hourOfDay": 22,
+                                "minuteOfHour": 0,
+                                "secondOfMinute": 0
+                            },
+                            "midDayClosures": []
+                        }
+                    }
+                }
+            ]
+        }
+    }
+}

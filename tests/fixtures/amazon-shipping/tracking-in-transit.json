@@ -1,0 +1,49 @@
+{
+    "payload": {
+        "trackingId": "TBA000000000001",
+        "alternateLegTrackingId": "",
+        "eventHistory": [
+            {
+                "eventCode": "ReadyForReceive",
+                "eventTime": "2026-12-14T10:05:00Z",
+                "shipmentType": "FORWARD",
+                "location": {
+                    "city": "London",
+                    "countryCode": "GB",
+                    "postalCode": "WC2N 5DN",
+                    "stateOrRegion": ""
+                }
+            },
+            {
+                "eventCode": "ArrivedAtCarrierFacility",
+                "eventTime": "2026-12-14T21:40:00Z",
+                "shipmentType": "FORWARD",
+                "location": {
+                    "city": "Dartford",
+                    "countryCode": "GB",
+                    "postalCode": "DA2 6SQ",
+                    "stateOrRegion": "Kent"
+                }
+            },
+            {
+                "eventCode": "PickupDone",
+                "eventTime": "2026-12-14T16:30:00Z",
+                "shipmentType": "FORWARD",
+                "location": {
+                    "city": "London",
+                    "countryCode": "GB",
+                    "postalCode": "WC2N 5DN",
+                    "stateOrRegion": ""
+                }
+            }
+        ],
+        "promisedDeliveryDate": "2026-12-15T21:00:00Z",
+        "summary": {
+            "status": "InTransit",
+            "trackingDetailCodes": {
+                "forward": [],
+                "returns": []
+            }
+        }
+    }
+}

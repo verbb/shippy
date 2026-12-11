@@ -1,0 +1,136 @@
+{
+    "payload": {
+        "requestToken": "amzn1.rq.123456789012345.100",
+        "rates": [
+            {
+                "rateId": "amzn1.rate.0000000000000001",
+                "carrierId": "AMZN_US",
+                "carrierName": "Amazon Shipping",
+                "serviceId": "std-us-swa-mfn",
+                "serviceName": "Amazon Shipping Ground",
+                "billedWeight": {
+                    "unit": "POUND",
+                    "value": 2
+                },
+                "totalCharge": {
+                    "unit": "USD",
+                    "value": 8.47
+                },
+                "promise": {
+                    "pickupWindow": {
+                        "start": "2026-12-14T15:00:00Z",
+                        "end": "2026-12-14T23:00:00Z"
+                    },
+                    "deliveryWindow": {
+                        "start": "2026-12-16T13:00:00Z",
+                        "end": "2026-12-17T03:00:00Z"
+                    }
+                },
+                "supportedDocumentSpecifications": [
+                    {
+                        "format": "PNG",
+                        "size": {
+                            "length": 6,
+                            "unit": "INCH",
+                            "width": 4
+                        },
+                        "printOptions": [
+                            {
+                                "supportedDPIs": [
+                                    300,
+                                    203
+                                ],
+                                "supportedPageLayouts": [
+                                    "DEFAULT"
+                                ],
+                                "supportedFileJoiningOptions": [
+                                    false
+                                ],
+                                "supportedDocumentDetails": [
+                                    {
+                                        "name": "LABEL",
+                                        "isMandatory": true
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "format": "ZPL",
+                        "size": {
+                            "length": 6,
+                            "unit": "INCH",
+                            "width": 4
+                        },
+                        "printOptions": [
+                            {
+                                "supportedDPIs": [
+                                    300,
+                                    203
+                                ],
+                                "supportedPageLayouts": [
+                                    "DEFAULT"
+                                ],
+                                "supportedFileJoiningOptions": [
+                                    false
+                                ],
+                                "supportedDocumentDetails": [
+                                    {
+                                        "name": "LABEL",
+                                        "isMandatory": true
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "format": "PDF",
+                        "size": {
+                            "length": 6,
+                            "unit": "INCH",
+                            "width": 4
+                        },
+                        "printOptions": [
+                            {
+                                "supportedDPIs": [
+                                    300,
+                                    203
+                                ],
+                                "supportedPageLayouts": [
+                                    "DEFAULT"
+                                ],
+                                "supportedFileJoiningOptions": [
+                                    false
+                                ],
+                                "supportedDocumentDetails": [
+                                    {
+                                        "name": "LABEL",
+                                        "isMandatory": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "availableValueAddedServiceGroups": [],
+                "requiresAdditionalInputs": false,
+                "rateItemList": [
+                    {
+                        "rateItemID": "BASE_RATE",
+                        "rateItemType": "MANDATORY",
+                        "rateItemCharge": {
+                            "unit": "USD",
+                            "value": 8.47
+                        }
+                    }
+                ],
+                "paymentType": "PAY_THROUGH_AMAZON",
+                "benefits": {
+                    "includedBenefits": [],
+                    "excludedBenefits": []
+                }
+            }
+        ],
+        "ineligibleRates": []
+    }
+}

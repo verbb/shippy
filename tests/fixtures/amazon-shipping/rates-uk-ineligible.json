@@ -1,0 +1,121 @@
+{
+    "payload": {
+        "requestToken": "amzn1.rq.123456789012345.300",
+        "rates": [
+            {
+                "rateId": "amzn1.rate.0000000000000301",
+                "carrierId": "AMZN_UK",
+                "carrierName": "Amazon Shipping",
+                "serviceId": "SWA-UK-2D",
+                "serviceName": "Amazon Shipping Two Day",
+                "billedWeight": {
+                    "unit": "KILOGRAM",
+                    "value": 0.5
+                },
+                "totalCharge": {
+                    "unit": "GBP",
+                    "value": 4.1
+                },
+                "promise": {
+                    "pickupWindow": {
+                        "start": "2026-12-14T09:00:00Z",
+                        "end": "2026-12-14T17:00:00Z"
+                    },
+                    "deliveryWindow": {
+                        "start": "2026-12-16T07:00:00Z",
+                        "end": "2026-12-16T21:00:00Z"
+                    }
+                },
+                "supportedDocumentSpecifications": [
+                    {
+                        "format": "ZPL",
+                        "size": {
+                            "length": 6,
+                            "unit": "INCH",
+                            "width": 4
+                        },
+                        "printOptions": [
+                            {
+                                "supportedDPIs": [
+                                    300,
+                                    203
+                                ],
+                                "supportedPageLayouts": [
+                                    "DEFAULT"
+                                ],
+                                "supportedFileJoiningOptions": [
+                                    false
+                                ],
+                                "supportedDocumentDetails": [
+                                    {
+                                        "name": "LABEL",
+                                        "isMandatory": true
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "format": "PNG",
+                        "size": {
+                            "length": 6,
+                            "unit": "INCH",
+                            "width": 4
+                        },
+                        "printOptions": [
+                            {
+                                "supportedDPIs": [
+                                    300,
+                                    203
+                                ],
+                                "supportedPageLayouts": [
+                                    "DEFAULT"
+                                ],
+                                "supportedFileJoiningOptions": [
+                                    false
+                                ],
+                                "supportedDocumentDetails": [
+                                    {
+                                        "name": "LABEL",
+                                        "isMandatory": true
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                ],
+                "availableValueAddedServiceGroups": [],
+                "requiresAdditionalInputs": false,
+                "rateItemList": [
+                    {
+                        "rateItemID": "BASE_RATE",
+                        "rateItemType": "MANDATORY",
+                        "rateItemCharge": {
+                            "unit": "GBP",
+                            "value": 4.1
+                        }
+                    }
+                ],
+                "paymentType": "PAY_THROUGH_AMAZON",
+                "benefits": {
+                    "includedBenefits": [],
+                    "excludedBenefits": []
+                }
+            }
+        ],
+        "ineligibleRates": [
+            {
+                "serviceId": "SWA-UK-PREM",
+                "serviceName": "Amazon Shipping One Day",
+                "carrierName": "Amazon Shipping",
+                "carrierId": "AMZN_UK",
+                "ineligibilityReasons": [
+                    {
+                        "code": "SIZE_RESTRICTIONS",
+                        "message": "The package dimensions exceed the service limit."
+                    }
+                ]
+            }
+        ]
+    }
+}

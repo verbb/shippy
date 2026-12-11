@@ -1,0 +1,9 @@
+{
+    "errors": [
+        {
+            "code": "TOKEN_EXPIRED",
+            "message": "The request token has expired.",
+            "details": "Get the rates for the shipment again."
+        }
+    ]
+}
