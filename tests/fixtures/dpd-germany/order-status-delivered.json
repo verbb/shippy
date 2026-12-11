@@ -1,0 +1,105 @@
+{
+    "Version": 100,
+    "Language": "en_EN",
+    "Ack": true,
+    "TimeStamp": "2026-12-11T09:20:11.004Z",
+    "OrderStatus": {
+        "ParcelNo": "09981122334455",
+        "OrderInformation": {
+            "ParcelNo": "09981122334455",
+            "MPSID": "",
+            "ServiceCode": 101,
+            "ProductName": "DPD Classic",
+            "Reference": "ORDER-1001-1",
+            "Weight": "2.50",
+            "CODAmount": "",
+            "Collis": 1,
+            "ParcelNoList": "09981122334455",
+            "CompleteDelivery": true,
+            "ReceiverName": "Erika Mustermann",
+            "SenderName": "Shippy Test GmbH",
+            "EstimatedDeliveryTime": "2026-12-10T14:00:00"
+        },
+        "ShipAddress": {
+            "FirstName": "Erika",
+            "LastName": "Mustermann",
+            "Street": "Pariser Platz",
+            "HouseNo": "1",
+            "Country": "DE",
+            "ZipCode": "10117",
+            "City": "Berlin"
+        },
+        "LastStatusInfo": {
+            "StatusReached": true,
+            "StatusID": "DELIVERED",
+            "Headline": "Delivered",
+            "Description": "Your parcel has been delivered.",
+            "StatusDate": "10.12.2026 13:42:18",
+            "DepotData": {
+                "Depot": "0101",
+                "Address": {
+                    "Company": "DPD Depot Berlin",
+                    "City": "Berlin",
+                    "ZipCode": "10117",
+                    "Country": "DE"
+                }
+            }
+        },
+        "StatusInfoContainer": {
+            "Start": {
+                "StatusReached": true,
+                "StatusID": "ACCEPTED",
+                "Headline": "Handed over to DPD",
+                "Description": "DPD has received your parcel.",
+                "StatusDate": "09.12.2026 17:05:44",
+                "DepotData": {
+                    "Depot": "0163",
+                    "Address": {
+                        "Company": "DPD Depot Aschaffenburg",
+                        "City": "Aschaffenburg",
+                        "ZipCode": "63741",
+                        "Country": "DE"
+                    }
+                }
+            },
+            "OnTheRoad": {
+                "StatusReached": true,
+                "StatusID": "ON_THE_ROAD",
+                "Headline": "On the road",
+                "Description": "Your parcel is on its way to the delivery depot.",
+                "StatusDate": "09.12.2026 22:31:09"
+            },
+            "DeliveryDepot": {
+                "StatusReached": true,
+                "StatusID": "AT_DELIVERY_DEPOT",
+                "Headline": "At the delivery depot",
+                "Description": "Your parcel is at the delivery depot.",
+                "StatusDate": "10.12.2026 05:12:50",
+                "DepotData": {
+                    "Depot": "0101",
+                    "Address": {
+                        "Company": "DPD Depot Berlin",
+                        "City": "Berlin",
+                        "ZipCode": "10117",
+                        "Country": "DE"
+                    }
+                }
+            },
+            "CarLoad": {
+                "StatusReached": true,
+                "StatusID": "OUT_FOR_DELIVERY",
+                "Headline": "Out for delivery",
+                "Description": "Your parcel is out for delivery.",
+                "StatusDate": "10.12.2026 08:03:27"
+            },
+            "Delivered": {
+                "StatusReached": true,
+                "StatusID": "DELIVERED",
+                "Headline": "Delivered",
+                "Description": "Your parcel has been delivered.",
+                "StatusDate": "10.12.2026 13:42:18"
+            }
+        }
+    },
+    "ErrorDataList": []
+}

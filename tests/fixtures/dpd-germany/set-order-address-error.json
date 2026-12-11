@@ -1,0 +1,20 @@
+{
+    "Version": 100,
+    "Language": "en_EN",
+    "Ack": false,
+    "TimeStamp": "2026-12-11T09:16:40.113Z",
+    "ErrorDataList": [
+        {
+            "ErrorID": 1110,
+            "ErrorCode": "CLOUD_ADDRESS_STREETCODE",
+            "ErrorMsgShort": "Street not found.",
+            "ErrorMsgLong": "Street name not found. Did you mean: Pariser Platz?"
+        },
+        {
+            "ErrorID": 2156,
+            "ErrorCode": "CLOUD_API_ORDER_PARCELSHOP",
+            "ErrorMsgShort": "Invalid parcel shop number.",
+            "ErrorMsgLong": "Invalid parcel shop number."
+        }
+    ]
+}

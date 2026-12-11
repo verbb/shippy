@@ -1,0 +1,82 @@
+{
+    "Version": 100,
+    "Language": "de_DE",
+    "Ack": true,
+    "TimeStamp": "2026-12-11T09:25:13.771Z",
+    "ResultCounter": 2,
+    "ParcelShopList": [
+        {
+            "ParcelShopID": 1234567,
+            "ShopAddress": {
+                "Company": "Kiosk am Brandenburger Tor",
+                "Street": "Ebertstr.",
+                "HouseNo": "24",
+                "Country": "DE",
+                "ZipCode": "10117",
+                "City": "Berlin",
+                "Phone": "030 1234567"
+            },
+            "GeoData": {
+                "Distance": 0.42,
+                "Longitude": 13.37761,
+                "Latitude": 52.51487,
+                "CoordinateX": 0,
+                "CoordinateY": 0,
+                "CoordinateZ": 0
+            },
+            "ExpressCutOff": "16:00",
+            "ShopServiceList": ["PickupByConsignee", "ReturnService", "PrepaidService"],
+            "OpeningHoursList": [
+                {
+                    "WeekDay": "Montag",
+                    "OpenTimeList": [
+                        { "TimeFrom": "08:00", "TimeEnd": "13:00" },
+                        { "TimeFrom": "14:00", "TimeEnd": "19:00" }
+                    ]
+                },
+                {
+                    "WeekDay": "Samstag",
+                    "OpenTimeList": [
+                        { "TimeFrom": "09:00", "TimeEnd": "14:00" }
+                    ]
+                },
+                {
+                    "WeekDay": "Sonntag",
+                    "OpenTimeList": []
+                }
+            ],
+            "HolidayList": [],
+            "ExtraInfo": "",
+            "ParcelStation": "no_parcelstation"
+        },
+        {
+            "ParcelShopID": 7654321,
+            "ShopAddress": {
+                "Company": "DPD Paketstation Friedrichstraße",
+                "Street": "Friedrichstr.",
+                "HouseNo": "100",
+                "Country": "DEU",
+                "ZipCode": "10117",
+                "City": "Berlin"
+            },
+            "GeoData": {
+                "Distance": 1.25,
+                "Longitude": 13.38862,
+                "Latitude": 52.52045,
+                "CoordinateX": 0,
+                "CoordinateY": 0,
+                "CoordinateZ": 0
+            },
+            "ShopServiceList": ["PickupByConsignee", "Paketstation"],
+            "OpeningHoursList": [
+                {
+                    "WeekDay": "Monday",
+                    "OpenTimeList": [
+                        { "TimeFrom": "00:00", "TimeEnd": "23:59" }
+                    ]
+                }
+            ],
+            "ParcelStation": "parcelstation"
+        }
+    ]
+}

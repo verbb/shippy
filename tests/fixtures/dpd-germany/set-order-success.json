@@ -1,0 +1,21 @@
+{
+    "Version": 100,
+    "Language": "en_EN",
+    "Ack": true,
+    "TimeStamp": "2026-12-11T09:15:02.481Z",
+    "LabelResponse": {
+        "LabelPDF": "JVBERi0xLjQKJcOkw7zDtsOfCg==",
+        "LabelDataList": [
+            {
+                "YourInternalID": "ORDER-1001-1",
+                "ParcelNo": "09981122334455"
+            },
+            {
+                "YourInternalID": "ORDER-1001-2",
+                "ParcelNo": "09981122334462"
+            }
+        ]
+    },
+    "SystemInformation": "",
+    "ErrorDataList": []
+}

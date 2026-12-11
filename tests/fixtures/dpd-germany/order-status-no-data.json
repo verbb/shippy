@@ -1,0 +1,14 @@
+{
+    "Version": 100,
+    "Language": "en_EN",
+    "Ack": false,
+    "TimeStamp": "2026-12-11T09:22:48.090Z",
+    "ErrorDataList": [
+        {
+            "ErrorID": 2500,
+            "ErrorCode": "CLOUD_API_TRACKING_NODATA",
+            "ErrorMsgShort": "No tracking data.",
+            "ErrorMsgLong": "No tracking data for the given parcel number."
+        }
+    ]
+}

@@ -1,0 +1,15 @@
+{
+    "Version": 100,
+    "Language": "en_EN",
+    "Ack": false,
+    "TimeStamp": "2026-12-11T09:26:02.358Z",
+    "ResultCounter": 0,
+    "ErrorDataList": [
+        {
+            "ErrorID": 2400,
+            "ErrorCode": "CLOUD_API_PARCELSHOPFINDER_ZIPCODEORCITY",
+            "ErrorMsgShort": "Postcode or city required.",
+            "ErrorMsgLong": "Enter a postcode or city."
+        }
+    ]
+}

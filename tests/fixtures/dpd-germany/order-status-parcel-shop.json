@@ -1,0 +1,53 @@
+{
+    "Version": 100,
+    "Language": "en_EN",
+    "Ack": true,
+    "TimeStamp": "2026-12-11T09:21:30.512Z",
+    "OrderStatus": {
+        "ParcelNo": "09981122334462",
+        "OrderInformation": {
+            "ParcelNo": "09981122334462",
+            "ServiceCode": 337,
+            "ProductName": "DPD Shop Delivery",
+            "Collis": 1,
+            "CompleteDelivery": true
+        },
+        "LastStatusInfo": {
+            "StatusReached": true,
+            "StatusID": "HANDOVER_TO_PARCELSHOP",
+            "Headline": "At the Pickup parcel shop",
+            "Description": "Your parcel is ready to collect from the Pickup parcel shop.",
+            "StatusDate": "10.12.2026 11:20:00"
+        },
+        "StatusInfoContainer": {
+            "Start": {
+                "StatusReached": true,
+                "StatusID": "ACCEPTED",
+                "Headline": "Handed over to DPD",
+                "StatusDate": "09.12.2026 17:05:44"
+            },
+            "OnTheRoad": {
+                "StatusReached": true,
+                "StatusID": "ON_THE_ROAD",
+                "Headline": "On the road",
+                "StatusDate": "09.12.2026 22:31:09"
+            },
+            "DeliveryDepot": {
+                "StatusReached": true,
+                "StatusID": "AT_DELIVERY_DEPOT",
+                "Headline": "At the delivery depot",
+                "StatusDate": "10.12.2026 05:12:50"
+            },
+            "CarLoad": {
+                "StatusReached": false,
+                "StatusID": "OUT_FOR_DELIVERY",
+                "Headline": "Out for delivery"
+            },
+            "Delivered": {
+                "StatusReached": false,
+                "StatusID": "DELIVERED",
+                "Headline": "Delivered"
+            }
+        }
+    }
+}
