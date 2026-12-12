@@ -44,6 +44,8 @@
 ### Fixed
 - Fix the debug log recording carrier credentials. Passwords, API keys, secrets and tokens in request headers, payloads, URLs and responses are now logged as `[redacted]`.
 - Fix carrier credentials sent in a URL, such as Fastway’s API key, appearing in the errors and failures returned when a request fails. They now read `[redacted]`.
+- Fix UPS labels failing when a phone number has formatting. Numbers are now sent as digits, and left out when they have more than 15.
+- Fix Royal Mail Click & Drop labels failing when a phone number has more than 25 characters. It’s now left out.
 - Fix Australia Post ZPL labels failing with the default layout.
 - Fix Australia Post labels failing when the layout wasn’t valid for one of the print groups.
 

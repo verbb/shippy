@@ -542,17 +542,18 @@ class GLSCanada extends AbstractCarrier
     }
 
     /**
-     * Smart4Integration wants a 10-digit North American phone number, without formatting or the country code.
+     * Smart4Integration wants a 10-digit North American phone number, without formatting or the country code. Any other
+     * number is left out, as it fails the label.
      */
     private function _getPhone(string $phone): string
     {
         $digits = preg_replace('/\D/', '', $phone);
 
         if (strlen($digits) === 11 && str_starts_with($digits, '1')) {
-            return substr($digits, 1);
+            $digits = substr($digits, 1);
         }
 
-        return $digits;
+        return strlen($digits) === 10 ? $digits : '';
     }
 
     /**

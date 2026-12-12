@@ -312,7 +312,7 @@ class PostNL extends AbstractCarrier
 
             // Verzekerservice within the Benelux insures the package's value
             if ($serviceCode === 'verzekerservice' && !isset($payload['internationalShipmentData']) && empty($payload['services']['insuredValue'])) {
-                $data = $this->mergeResponseErrors($data, $this->createUnavailableResponseData(Failure::OPERATION_LABELS, 'PostNL’s Verzekerservice needs the value to insure, from the package price or the `services.insuredValue` label option.'));
+                $data = $this->mergeResponseErrors($data, $this->createUnavailableResponseData(Failure::OPERATION_LABELS, 'PostNL’s Verzekerservice needs the value to insure in euros, from the package price or the `services.insuredValue` label option.'));
 
                 continue;
             }
@@ -599,7 +599,7 @@ class PostNL extends AbstractCarrier
                     $bundle = 'insured_plus';
                 } else {
                     // PostNL insures up to €5,000
-                    $value = min(5000, round((float)$package->getPrice(), 2));
+                    $value = min(5000, round($this->getPackageValue($shipment, $package, 'EUR'), 2));
 
                     if ($value > 0) {
                         $payload['services']['insuredValue'] = $value;

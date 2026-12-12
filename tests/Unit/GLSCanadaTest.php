@@ -318,6 +318,17 @@ class GLSCanadaTest extends TestCase
         $this->assertSame(Failure::OPERATION_TRACKING, $response->getFailures()[0]->getOperation());
     }
 
+    public function testPhoneNumbersOutsideNorthAmericaAreLeftOut(): void
+    {
+        $this->transport->queueFixture('gls-canada/shipment-created.json', 201, ['Content-Type' => 'application/json', 'Location' => 'https://sandbox-smart4i.gls-canada.com/v1/shipment/78852145']);
+        $this->transport->queue(200, '%PDF-1.4 label', ['Content-Type' => 'application/pdf']);
+
+        $carrier = $this->carrier(['billingAccount' => '400040']);
+        $carrier->getLabels($this->shipment(['phone' => '+44 20 7946 0000']), new Rate(['carrier' => $carrier, 'serviceCode' => 'GRD']));
+
+        $this->assertArrayNotHasKey('telephone', $this->payload($this->transport->requests()[0])['consignee']['contact']);
+    }
+
     public function testLabelsCreateOneShipmentAndDownloadItsLabel(): void
     {
         $this->transport->queueFixture('gls-canada/shipment-created.json', 201, ['Content-Type' => 'application/json', 'Location' => 'https://sandbox-smart4i.gls-canada.com/v1/shipment/78852145']);

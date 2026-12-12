@@ -5,6 +5,7 @@ use DateTime;
 use Exception;
 use Illuminate\Support\Arr;
 use verbb\shippy\exceptions\InvalidRequestException;
+use verbb\shippy\models\Address;
 use verbb\shippy\models\HttpClient;
 use verbb\shippy\models\Label;
 use verbb\shippy\models\LabelResponse;
@@ -388,12 +389,12 @@ class RoyalMail extends AbstractCarrier
                         'postcode' => $this->_formatPostcode($shipment->getTo()->getPostalCode(), $countryCode),
                         'countryCode' => $countryCode,
                     ],
-                    'phoneNumber' => $shipment->getTo()->getPhone(),
+                    'phoneNumber' => $this->_getClickAndDropPhone($shipment->getTo()),
                     'emailAddress' => $shipment->getTo()->getEmail(),
                 ],
                 'sender' => [
                     'tradingName' => $shipment->getFrom()->getCompanyName(),
-                    'phoneNumber' => $shipment->getFrom()->getPhone(),
+                    'phoneNumber' => $this->_getClickAndDropPhone($shipment->getFrom()),
                     'emailAddress' => $shipment->getFrom()->getEmail(),
                 ],
                 'packages' => array_map(function($package) use ($rate, $countryCode) {
@@ -579,6 +580,16 @@ class RoyalMail extends AbstractCarrier
         }
 
         return null;
+    }
+
+    /**
+     * Click & Drop takes phone numbers of up to 25 characters. A longer one fails the label, so it's left out.
+     */
+    private function _getClickAndDropPhone(Address $address): string
+    {
+        $phone = trim($address->getPhone());
+
+        return mb_strlen($phone) <= 25 ? $phone : '';
     }
 
     /**

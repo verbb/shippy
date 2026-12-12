@@ -632,6 +632,20 @@ class NovaPostTest extends TestCase
         $this->assertSame(25, $parcels[0]['insuranceCost']);
     }
 
+    public function testParcelsAreOnlyInsuredForAPriceInTheSendersCurrency(): void
+    {
+        foreach (['PLN' => true, 'EUR' => false] as $currency => $isInsured) {
+            $carrier = $this->carrier(['allowedServiceCodes' => ['address']]);
+            $this->transport->queueFixture('nova-post/authorization.json');
+            $this->transport->queueFixture('nova-post/calculations-address.json');
+
+            $carrier->getRates($this->shipment()->setCurrency($currency));
+
+            $cost = json_decode((string)$this->transport->lastRequest()->getBody(), true)['parcels'][0]['insuranceCost'];
+            $this->assertSame($isInsured, (float)$cost === 25.0, $currency);
+        }
+    }
+
     public function testADivisionLabelNeedsTheChosenPoint(): void
     {
         $carrier = $this->carrier();

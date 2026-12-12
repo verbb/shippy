@@ -598,6 +598,17 @@ class MondialRelayTest extends TestCase
         $this->assertSame(['Mode' => 'XOH', 'Location' => ''], $this->attributes($this->xpath($this->transport->lastRequest()), 'ShipmentsList/Shipment/DeliveryMode'));
     }
 
+    public function testValuesInAnotherCurrencyArentSentAsEuros(): void
+    {
+        $this->queue('shipment-zpl.xml');
+
+        $carrier = $this->carrier();
+        $carrier->getLabels($this->shipment()->setCurrency('GBP'), $this->rate($carrier, 'home-delivery'), ['format' => 'zpl']);
+
+        $xpath = $this->xpath($this->transport->lastRequest());
+        $this->assertSame(['Amount' => '0.00', 'Currency' => 'EUR'], $this->attributes($xpath, 'ShipmentsList/Shipment/ShipmentValue'));
+    }
+
     public function testEachPackageIsItsOwnShipment(): void
     {
         $this->queue('shipment-zpl.xml');

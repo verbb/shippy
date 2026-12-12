@@ -356,6 +356,22 @@ class UPSTest extends TestCase
         $this->assertSame('01', $request['PaymentInformation']['ShipmentCharge']['Type']);
     }
 
+    public function testLabelPhoneNumbersAreSentAsDigits(): void
+    {
+        $phones = ['+1 (704) 555-0100' => '17045550100', '+44 (0)20 7946 0000' => '442079460000', '704-555-0100 ext. 12' => '7045550100', '704-555-0100 x12' => '7045550100', '1234567890123456' => null, 'n/a' => null];
+
+        foreach ($phones as $phone => $expected) {
+            $carrier = $this->carrier();
+            $this->transport->queueJson(['ShipmentResponse' => ['ShipmentResults' => []]]);
+
+            $shipment = $this->shipment('US', 'US');
+            $shipment->getTo()->setPhone((string)$phone);
+            $carrier->getLabels($shipment, $this->rate($carrier, '03'));
+
+            $this->assertSame($expected, $this->lastPayload()['ShipmentRequest']['Shipment']['ShipTo']['Phone']['Number'] ?? null);
+        }
+    }
+
     public function testOnlyResidentialRecipientsAreFlagged(): void
     {
         $shipment = $this->shipment('US', 'US');

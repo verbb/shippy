@@ -630,8 +630,10 @@ class Colissimo extends AbstractCarrier
             'stateOrProvinceCode' => $address->getStateProvince(),
         ];
 
-        // Colissimo texts the recipient's mobile number with delivery updates
-        $values[$isAddressee ? 'mobileNumber' : 'phoneNumber'] = $address->getPhone();
+        // Colissimo texts the recipient's mobile number with delivery updates. Numbers can have up to 15 characters,
+        // and a longer one fails the label, so leave it out rather than sending a wrong number
+        $phone = (string)preg_replace('/[^\d+]/', '', (string)preg_replace('/\(\s*0\s*\)/', '', $address->getPhone()));
+        $values[$isAddressee ? 'mobileNumber' : 'phoneNumber'] = strlen($phone) <= 15 ? $phone : '';
 
         // Colissimo asks for optional fields to be left out rather than sent empty
         return array_filter($values, fn($value) => $value !== null && $value !== '');

@@ -188,6 +188,7 @@ class UPS extends AbstractCarrier
     public function setClientId(?string $clientId): UPS
     {
         $this->clientId = $clientId;
+
         return $this;
     }
 
@@ -199,6 +200,7 @@ class UPS extends AbstractCarrier
     public function setClientSecret(?string $clientSecret): UPS
     {
         $this->clientSecret = $clientSecret;
+
         return $this;
     }
 
@@ -210,6 +212,7 @@ class UPS extends AbstractCarrier
     public function setAccountNumber(?string $accountNumber): UPS
     {
         $this->accountNumber = $accountNumber;
+
         return $this;
     }
 
@@ -221,6 +224,7 @@ class UPS extends AbstractCarrier
     public function setPickupType(?string $pickupType): UPS
     {
         $this->pickupType = $pickupType;
+
         return $this;
     }
 
@@ -235,6 +239,7 @@ class UPS extends AbstractCarrier
     public function setRequireSignature(?string $requireSignature): UPS
     {
         $this->requireSignature = $requireSignature;
+
         return $this;
     }
 
@@ -246,6 +251,7 @@ class UPS extends AbstractCarrier
     public function setIncludeInsurance(bool $includeInsurance): UPS
     {
         $this->includeInsurance = $includeInsurance;
+
         return $this;
     }
 
@@ -257,6 +263,7 @@ class UPS extends AbstractCarrier
     public function setAddDeclaredValue(bool $addDeclaredValue): UPS
     {
         $this->addDeclaredValue = $addDeclaredValue;
+
         return $this;
     }
 
@@ -409,6 +416,7 @@ class UPS extends AbstractCarrier
                     // Extract delivery date if available
                     $deliveryDates = Arr::get($package, 'deliveryDate', []);
                     $estimatedDelivery = null;
+
                     if (!empty($deliveryDates)) {
                         // UPS delivery date array contains scheduling history:
                         // - SDD (Scheduled Delivery Date): Initial scheduled date
@@ -430,6 +438,7 @@ class UPS extends AbstractCarrier
                     $details = array_map(function($activity) {
                         $location = '';
                         $address = Arr::get($activity, 'location.address');
+
                         if ($address) {
                             $locationParts = array_filter([
                                 Arr::get($address, 'city'),
@@ -445,6 +454,7 @@ class UPS extends AbstractCarrier
                         $date = Arr::get($activity, 'date', '');
                         $time = Arr::get($activity, 'time', '');
                         $dateTime = '';
+
                         if ($date && $time) {
                             // Convert YYYYMMDD and HHMMSS to readable format
                             $formattedDate = date('Y-m-d', strtotime($date));
@@ -479,7 +489,7 @@ class UPS extends AbstractCarrier
                     $code = Arr::get($warnings[0], 'code', '');
                     $message = Arr::get($warnings[0], 'message', 'Unknown error');
                     $status = Tracking::STATUS_UNKNOWN;
-                    
+
                     // If the message contains Not Found, set status as not found
                     if (str_contains(strtolower($message), 'not found')) {
                         $status = Tracking::STATUS_NOT_FOUND;
@@ -587,7 +597,7 @@ class UPS extends AbstractCarrier
 
             if (!is_array($packageResults)) {
                 $packageResults = [];
-            } else if (Arr::isAssoc($packageResults)) {
+            } elseif (Arr::isAssoc($packageResults)) {
                 $packageResults = [$packageResults];
             }
 
@@ -729,7 +739,10 @@ class UPS extends AbstractCarrier
             'Address' => $this->getAddress($address),
         ];
 
-        if ($phone = $address->getPhone()) {
+        // UPS takes up to 15 digits, without any formatting, a national `(0)` or an extension
+        $phone = (string)preg_replace(['/\(\s*0\s*\)/', '/\s*(?:#|,|;|x|ext).*$/i', '/\D/'], '', $address->getPhone());
+
+        if ($phone !== '' && strlen($phone) <= 15) {
             $contact['Phone']['Number'] = $phone;
         }
 

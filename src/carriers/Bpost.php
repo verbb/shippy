@@ -779,14 +779,20 @@ class Bpost extends AbstractCarrier
         $value = $parcelContents ? array_sum(array_column($parcelContents, 'international:valueOfItem')) : (int)round((float)$package->getPrice() * 100);
         $currency = strtoupper((string)$shipment->getCurrency());
 
+        // bpost only takes these currencies, and uses euros when there isn't one, so a package price in any other
+        // currency would be wrong
+        if (!in_array($currency, ['', 'EUR', 'GBP', 'USD', 'CNY'], true)) {
+            $currency = '';
+            $value = $parcelContents ? $value : 0;
+        }
+
         $customsInfo = [
             'parcelValue' => $value > 0 ? (int)$value : null,
             'contentDescription' => $this->_truncate($package->getDescription() ?: $package->getContent() ?: ($package->isDocument() ? 'Documents' : 'Goods'), 50),
             'shipmentType' => $package->isDocument() ? 'DOCUMENTS' : 'OTHER',
             'parcelReturnInstructions' => 'RTS',
             'privateAddress' => $shipment->getTo()->getCompanyName() === '' ? 'true' : 'false',
-            // bpost only takes these currencies for the parcel's value, and uses euros otherwise
-            'currency' => in_array($currency, ['EUR', 'GBP', 'USD', 'CNY'], true) ? $currency : null,
+            'currency' => $currency !== '' ? $currency : null,
         ];
 
         foreach ((array)($options['customsInfo'] ?? []) as $key => $optionValue) {

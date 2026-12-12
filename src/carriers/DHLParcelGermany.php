@@ -645,6 +645,7 @@ class DHLParcelGermany extends AbstractCarrier
     {
         $fullName = trim($address->getFullName());
         $companyName = trim($address->getCompanyName());
+        $phone = trim($address->getPhone());
 
         return $this->_filter([
             'name1' => $this->_truncate($fullName !== '' ? $fullName : $companyName, 50),
@@ -656,7 +657,8 @@ class DHLParcelGermany extends AbstractCarrier
             'city' => $this->_truncate($address->getCity(), 40),
             'state' => $address->getCountryCode() !== 'DE' ? $this->_truncate($address->getStateProvince(), 20) : '',
             'country' => $this->getCountryCode($address->getCountryCode()),
-            'phone' => $this->_truncate($address->getPhone(), 20),
+            // DHL asks for the phone number to be left out of shipments within Germany, and takes up to 20 characters
+            'phone' => $address->getCountryCode() !== 'DE' && mb_strlen($phone) <= 20 ? $phone : '',
             'email' => mb_strlen($address->getEmail()) >= 3 ? $this->_truncate($address->getEmail(), 80) : '',
         ]);
     }

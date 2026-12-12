@@ -302,7 +302,7 @@ class NovaPost extends AbstractCarrier
             $payload = array_filter([
                 'payerType' => $this->payerType,
                 'payerContractNumber' => $this->_getPayerContractNumber(),
-                'parcels' => $this->_getParcels($packages, false),
+                'parcels' => $this->_getParcels($shipment, $packages, false),
                 'sender' => array_merge($this->_getSenderLocation($from), $this->_getSenderCompany($from)),
                 'recipient' => $recipient,
             ], fn($value) => $value !== null && $value !== '');
@@ -954,7 +954,7 @@ class NovaPost extends AbstractCarrier
             'clientOrder' => $references ? mb_substr((string)reset($references), 0, 50) : null,
             'payerType' => $this->payerType,
             'payerContractNumber' => $this->_getPayerContractNumber(),
-            'parcels' => $this->_getParcels($packages, true),
+            'parcels' => $this->_getParcels($shipment, $packages, true),
             'sender' => $sender,
             'recipient' => $recipient,
         ], fn($value) => $value !== null && $value !== '');
@@ -1098,14 +1098,15 @@ class NovaPost extends AbstractCarrier
      * weights are rounded up to one. Each parcel is insured for its price, and shipments need more than 1 in the
      * sender's currency.
      */
-    private function _getParcels(array $packages, bool $withDescription): array
+    private function _getParcels(Shipment $shipment, array $packages, bool $withDescription): array
     {
+        $currency = $this->_getCurrency($shipment->getFrom()->getCountryCode());
         $parcels = [];
 
         foreach (array_values($packages) as $index => $package) {
             $parcel = [
                 'cargoCategory' => $package->isDocument() ? 'documents' : 'parcel',
-                'insuranceCost' => max(self::MIN_INSURANCE_COST, round((float)$package->getPrice(), 2)),
+                'insuranceCost' => max(self::MIN_INSURANCE_COST, round($this->getPackageValue($shipment, $package, $currency), 2)),
                 'rowNumber' => $index + 1,
                 'width' => max(1, (int)ceil((float)$package->getWidth(2))),
                 'length' => max(1, (int)ceil((float)$package->getLength(2))),

@@ -852,6 +852,17 @@ class ChilexpressTest extends TestCase
         ]);
     }
 
+    public function testValuesInAnotherCurrencyArentSentAsPesos(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+        $this->transport->queueFixture('chilexpress/rates-courier.json');
+
+        $carrier->getRates($this->shipment()->setCurrency('USD'));
+
+        $this->assertSame('0', json_decode((string)$this->transport->lastRequest()->getBody(), true)['declaredWorth']);
+    }
+
     private function shipment(array $to = [], array $packages = [], array $from = []): Shipment
     {
         return new Shipment([

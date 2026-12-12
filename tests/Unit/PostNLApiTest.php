@@ -187,6 +187,15 @@ class PostNLApiTest extends TestCase
         }
     }
 
+    public function testParcelsArentInsuredForAValueInAnotherCurrency(): void
+    {
+        $carrier = $this->carrier();
+        $response = $carrier->getLabels($this->shipment(['countryCode' => 'NL'])->setCurrency('USD'), $this->rate($carrier, 'verzekerservice'));
+
+        $this->assertCount(0, $this->transport->requests());
+        $this->assertStringContainsString('in euros', json_encode($response->getErrors(), JSON_UNESCAPED_UNICODE));
+    }
+
     public function testInternationalParcelsSayWhoReceivesThem(): void
     {
         $carrier = $this->carrier();

@@ -122,6 +122,17 @@ class RoyalMailTest extends TestCase
         $this->assertSame('1001', $labels[0]->getLabelId());
     }
 
+    public function testClickAndDropPhoneNumbersFitTheApi(): void
+    {
+        $carrier = $this->labelCarrier();
+
+        $this->createLabel($carrier, 'tracked-24', [], $this->shipment(['phone' => ' 07700 900123 ']));
+        $this->assertSame('07700 900123', $this->order()['recipient']['phoneNumber']);
+
+        $this->createLabel($carrier, 'tracked-24', [], $this->shipment(['phone' => '07700 900123 or 020 7946 0000']));
+        $this->assertSame('', $this->order()['recipient']['phoneNumber']);
+    }
+
     public function testBillingIsOnlySentFromLabelOptions(): void
     {
         $carrier = $this->labelCarrier();

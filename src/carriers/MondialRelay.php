@@ -869,7 +869,7 @@ class MondialRelay extends AbstractCarrier
 
         // Mondial Relay only takes the value in euros
         $this->_append($shipmentElement, 'ShipmentValue', null, [
-            'Amount' => number_format((float)$package->getPrice(), 2, '.', ''),
+            'Amount' => number_format($this->getPackageValue($shipment, $package, 'EUR'), 2, '.', ''),
             'Currency' => 'EUR',
         ]);
 

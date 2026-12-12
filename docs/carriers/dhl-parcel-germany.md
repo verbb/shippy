@@ -88,7 +88,7 @@ DHL creates a shipment for each package, with its own shipment number and label.
 $labelResponse = $shipment->getLabels($rate);
 ```
 
-The shipment's `from` address is sent as the shipper, and its `to` address as the recipient. DHL takes the street and house number together, and the second and third address lines are sent as extra address information. The recipient's phone number is sent when it's up to 20 characters. A package's `reference` is printed on the label when it's between 8 and 35 characters, which is DHL's limit.
+The shipment's `from` address is sent as the shipper, and its `to` address as the recipient. DHL takes the street and house number together, and the second and third address lines are sent as extra address information. The recipient's phone number is sent for shipments outside Germany when it's up to 20 characters. A package's `reference` is printed on the label when it's between 8 and 35 characters, which is DHL's limit.
 
 Packages are sent in grams, and in millimetres when the package has a length, width and height.
 

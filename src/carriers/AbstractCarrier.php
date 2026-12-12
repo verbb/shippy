@@ -22,6 +22,7 @@ use verbb\shippy\models\Rate;
 use verbb\shippy\models\RateResponse;
 use verbb\shippy\models\Request;
 use verbb\shippy\models\Response;
+use verbb\shippy\models\Package;
 use verbb\shippy\models\Shipment;
 use verbb\shippy\models\TrackingResponse;
 
@@ -586,6 +587,21 @@ abstract class AbstractCarrier extends Model implements CarrierInterface
                 'contentType' => $httpResponse instanceof ResponseInterface ? $httpResponse->getHeaderLine('Content-Type') : '',
             ];
         });
+    }
+
+    /**
+     * A package's value for a carrier that only takes it in one currency. Without a conversion, a value in another
+     * currency would be wrong, so it's 0. A shipment that doesn't say its currency is taken to be in the carrier's.
+     */
+    protected function getPackageValue(Shipment $shipment, Package $package, string $currency): float
+    {
+        $shipmentCurrency = strtoupper(trim((string)$shipment->getCurrency()));
+
+        if ($shipmentCurrency !== '' && $shipmentCurrency !== strtoupper($currency)) {
+            return 0;
+        }
+
+        return (float)$package->getPrice();
     }
 
     /**

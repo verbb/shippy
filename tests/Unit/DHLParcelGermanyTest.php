@@ -91,6 +91,23 @@ class DHLParcelGermanyTest extends TestCase
         $this->assertSame([], DHLParcelGermany::getPickupPointServiceCodes());
     }
 
+    public function testPhoneNumbersAreOnlySentOutsideGermany(): void
+    {
+        foreach (['DE' => null, 'FR' => '+33 612345678'] as $countryCode => $expected) {
+            $carrier = $this->carrier();
+            $this->transport->queueFixture('dhl-parcel-germany/token.json', 200, ['Content-Type' => 'application/json']);
+            $this->transport->queueFixture('dhl-parcel-germany/orders-created.json', 200, ['Content-Type' => 'application/json']);
+
+            $shipment = $this->shipment();
+            $shipment->getTo()->setCountryCode($countryCode);
+            $shipment->getTo()->setPhone('+33 612345678');
+            $carrier->getLabels($shipment, $this->rate($carrier, $countryCode === 'DE' ? 'V01PAK' : 'V53WPAK'));
+
+            $payload = json_decode((string)$this->transport->lastRequest()->getBody(), true);
+            $this->assertSame($expected, $payload['shipments'][0]['consignee']['phone'] ?? null);
+        }
+    }
+
     public function testLabelsFetchATokenAndBookAShipmentPerPackage(): void
     {
         $carrier = $this->carrier(['apiKey' => 'labels-key']);

@@ -148,6 +148,22 @@ class ColissimoApiTest extends TestCase
         $this->assertSame('0075015116A1234567890801250T', $labels[0]->getResponse()['labelV2Response']['parcelNumberPartner']);
     }
 
+    public function testPhoneNumbersFitTheLimit(): void
+    {
+        foreach (['+33 (0)6 12 34 56 78' => '+33612345678', '06 12 34 56 78 / 01 40 00 00 00' => null] as $phone => $expected) {
+            $this->queueLabel('generate-label.txt');
+
+            $shipment = $this->shipment('FR');
+            $shipment->getTo()->setPhone($phone);
+
+            $carrier = $this->carrier();
+            $carrier->getLabels($shipment, $this->rate($carrier, 'france'));
+
+            $payload = json_decode((string)$this->transport->lastRequest()->getBody(), true);
+            $this->assertSame($expected, $payload['letter']['addressee']['address']['mobileNumber'] ?? null);
+        }
+    }
+
     public function testLabelsCanUseTheContractNumberAndPassword(): void
     {
         $this->queueLabel('generate-label.txt');

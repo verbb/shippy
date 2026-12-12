@@ -347,7 +347,7 @@ class Chilexpress extends AbstractCarrier
                 'package' => $this->_getPackageSize($package),
                 'productType' => $productType,
                 'contentType' => 1,
-                'declaredWorth' => (string)$this->_getDeclaredValue($package),
+                'declaredWorth' => (string)$this->_getDeclaredValue($shipment, $package),
                 'deliveryTime' => 0,
             ];
 
@@ -565,7 +565,7 @@ class Chilexpress extends AbstractCarrier
                 'productCode' => (string)$this->_getProductCode([$package]),
                 'deliveryReference' => $reference,
                 'groupReference' => count($packages) > 1 ? $reference : '',
-                'declaredValue' => (string)$this->_getDeclaredValue($package),
+                'declaredValue' => (string)$this->_getDeclaredValue($shipment, $package),
                 'declaredContent' => (string)($options['declaredContent'] ?? '5'),
             ];
 
@@ -1149,11 +1149,12 @@ class Chilexpress extends AbstractCarrier
     private function _getContact(Address $address, string $type): array
     {
         $name = trim($address->getFullName()) ?: trim($address->getCompanyName());
+        $phone = (string)preg_replace('/[^\d+]/', '', $address->getPhone());
 
         return [
             'name' => mb_substr($name, 0, 100),
-            // Chilexpress takes up to 15 characters
-            'phoneNumber' => substr((string)preg_replace('/[^\d+]/', '', $address->getPhone()), 0, 15),
+            // Chilexpress takes up to 15 characters, and a longer number, such as two in the one field, can't be cut
+            'phoneNumber' => strlen($phone) <= 15 ? $phone : '',
             'mail' => $address->getEmail(),
             'contactType' => $type,
         ];
@@ -1188,10 +1189,10 @@ class Chilexpress extends AbstractCarrier
         return $packages ? 1 : 3;
     }
 
-    private function _getDeclaredValue(Package $package): int
+    private function _getDeclaredValue(Shipment $shipment, Package $package): int
     {
         try {
-            return max(0, (int)round((float)$package->getPrice(0)));
+            return max(0, (int)round($this->getPackageValue($shipment, $package, 'CLP')));
         } catch (Throwable) {
             return 0;
         }
