@@ -141,6 +141,24 @@ class PostNLApiTest extends TestCase
         $this->assertStringStartsWith('%PDF', base64_decode($labels[0]->getLabelData()));
     }
 
+    public function testLongNamesAreTrimmed(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('postnl/shipment-created.json');
+
+        $carrier->getLabels($this->shipment([
+            'firstName' => 'Vereniging van Eigenaren Appartementen',
+            'lastName' => str_repeat('é', 40),
+            'companyName' => 'Coöperatieve Vereniging van Eigenaren Utrecht',
+        ]), $this->rate($carrier, 'pakket'));
+
+        $receiver = json_decode((string)$this->transport->lastRequest()->getBody(), true)['receiver'];
+
+        $this->assertSame('Vereniging van Eigenaren Appartemen', $receiver['contact']['firstName']);
+        $this->assertSame(str_repeat('é', 35), $receiver['contact']['lastName']);
+        $this->assertSame('Coöperatieve Vereniging van Eigenar', $receiver['address']['companyName']);
+    }
+
     public function testEachPackageIsItsOwnShipment(): void
     {
         $carrier = $this->carrier();

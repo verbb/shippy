@@ -637,8 +637,9 @@ class PostNL extends AbstractCarrier
         $phone = preg_replace('/[^0-9+]/', '', $address->getPhone());
 
         return array_filter([
-            'firstName' => $address->getFirstName(),
-            'lastName' => $address->getLastName(),
+            // PostNL takes up to 35 characters for each name
+            'firstName' => trim(mb_substr($address->getFirstName(), 0, 35)),
+            'lastName' => trim(mb_substr($address->getLastName(), 0, 35)),
             'email' => $address->getEmail(),
             // PostNL wants at least seven digits, and ignores a number it can't use for notifications
             'mobileNumber' => strlen((string)$phone) >= 7 ? $phone : '',
@@ -655,7 +656,7 @@ class PostNL extends AbstractCarrier
         }
 
         return array_filter([
-            'companyName' => $address->getCompanyName(),
+            'companyName' => trim(mb_substr($address->getCompanyName(), 0, 35)),
             'street' => $street,
             'houseNumber' => $houseNumber,
             'houseNumberAddition' => $addition,

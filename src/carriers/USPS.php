@@ -911,8 +911,9 @@ class USPS extends AbstractCarrier
     private function _getLabelAddress(Address $address, bool $international = false): array
     {
         $labelAddress = [
-            'firstName' => $address->getFirstName(),
-            'lastName' => $address->getLastName(),
+            // USPS takes up to 50 characters for each name
+            'firstName' => trim(mb_substr($address->getFirstName(), 0, 50)),
+            'lastName' => trim(mb_substr($address->getLastName(), 0, 50)),
             'streetAddress' => $address->getStreet1(),
             'secondaryAddress' => $address->getStreet2(),
             'city' => $address->getCity(),

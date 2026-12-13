@@ -612,6 +612,27 @@ class USPSTest extends TestCase
         $this->assertArrayNotHasKey('firm', $payload['fromAddress']);
     }
 
+    public function testLabelTrimsLongNames(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-label-names-', true));
+        $shipment = $this->shipment();
+
+        // Cut at 50 characters, which is after the space before "de"
+        $shipment->getTo()->setFirstName('José María Francisco Xavier Antonio de la Trinité de Borja');
+        $shipment->getTo()->setLastName(str_repeat('é', 60));
+
+        $this->queueToken();
+        $this->transport->queueJson(['paymentAuthorizationToken' => 'payment-token']);
+        $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Invalid ZIP Code.']], 400);
+
+        $carrier->getLabels($shipment, $this->rate($carrier));
+
+        $payload = $this->lastJson();
+        $this->assertSame('José María Francisco Xavier Antonio de la Trinité', $payload['toAddress']['firstName']);
+        $this->assertSame(str_repeat('é', 50), $payload['toAddress']['lastName']);
+        $this->assertSame('Store', $payload['fromAddress']['firstName']);
+    }
+
     public function testInternationalLabelSendsTheInternationalLabelShape(): void
     {
         $carrier = $this->carrier(uniqid('usps-label-international-', true));
