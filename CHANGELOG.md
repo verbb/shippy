@@ -38,6 +38,7 @@
 ### Changed
 - Royal Mail, PostNL and Colissimo quote rates from a carrier’s price table in place of their built-in prices when one is set.
 - Australia Post labels now send print settings for every label group, including International, Commercial, StarTrack, StarTrack Courier and On Demand.
+- USPS rates now quote each package on its own and add the prices together, instead of multiplying the first package’s price. Prices change for shipments with packages of different sizes or weights, and a service is only offered when it can carry every package.
 - Colissimo’s `supportsLabels()` and `supportsTrackingStatus()` now return `true`. Without credentials, `canCreateLabels()` and `canFetchTrackingStatus()` return `false`, and `getLabels()` and `getTrackingStatus()` return a configuration failure instead of throwing.
 - PostNL tracking and labels now throw an `InvalidRequestException` when the API settings are missing, in place of a “Not implemented” exception.
 

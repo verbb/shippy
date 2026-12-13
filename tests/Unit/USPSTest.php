@@ -446,6 +446,135 @@ class USPSTest extends TestCase
         $this->assertSame('USPS Ground Advantage Nonstandard Single-piece', $rates[0]->getServiceName());
     }
 
+    public function testRatesQuoteEachPackageAndAddThePrices(): void
+    {
+        foreach (['US' => 'prices/v3/', 'CA' => 'international-prices/v3/'] as $countryCode => $endpoint) {
+            $this->transport = new FakeTransport();
+            $carrier = $this->carrier(uniqid('usps-rates-packages-', true));
+
+            $shipment = $this->shipment($countryCode);
+            $shipment->setPackages([$this->package('12', '2'), $this->package('28', '15')]);
+
+            $this->queueToken();
+            $this->transport->queueJson(['rateOptions' => [
+                $this->rateOption('PRIORITY_MAIL', 'SP', 10.10, 'NONE', 'Priority Mail Machinable Single-piece'),
+            ]]);
+            $this->transport->queueJson(['rateOptions' => [
+                // The second package uses its own cheapest option
+                $this->rateOption('PRIORITY_MAIL', 'SP', 44.20, 'NONE', 'Priority Mail Dimensional Nonstandard', 'NONSTANDARD'),
+                $this->rateOption('PRIORITY_MAIL', 'SP', 40.20, 'NONE', 'Priority Mail Nonstandard Single-piece', 'NONSTANDARD'),
+            ]]);
+
+            $rates = $carrier->getRates($shipment)->getRates();
+
+            $requests = array_slice($this->transport->requests(), 1);
+            $this->assertCount(2, $requests);
+
+            $sent = [];
+
+            foreach ($requests as $request) {
+                $this->assertStringContainsString("usps.com/$endpoint", (string)$request->getUri());
+
+                $payload = json_decode((string)$request->getBody(), true);
+                $sent[] = [$payload['length'], $payload['width'], $payload['height'], $payload['weight']];
+            }
+
+            $this->assertEquals([[12, 10, 8, 2], [28, 10, 8, 15]], $sent);
+
+            $this->assertCount(1, $rates);
+            $this->assertSame('PRIORITY_MAIL__SP', $rates[0]->getServiceCode());
+            $this->assertSame('Priority Mail Machinable Single-piece', $rates[0]->getServiceName());
+            $this->assertSame('50.3', $rates[0]->getRate());
+        }
+    }
+
+    public function testRatesForIdenticalPackagesShareARequest(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-rates-identical-', true));
+
+        $shipment = $this->shipment();
+        $shipment->setPackages([$this->package('12', '2'), $this->package('28', '15'), $this->package('12', '2')]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => [$this->rateOption('PRIORITY_MAIL', 'SP', 10.10, 'NONE', 'Priority Mail')]]);
+        $this->transport->queueJson(['rateOptions' => [$this->rateOption('PRIORITY_MAIL', 'SP', 40.20, 'NONE', 'Priority Mail')]]);
+
+        $rates = $carrier->getRates($shipment)->getRates();
+
+        $this->assertCount(3, $this->transport->requests());
+        $this->assertCount(1, $rates);
+        $this->assertSame('60.4', $rates[0]->getRate());
+    }
+
+    public function testRatesLeaveOutAServiceThatCantCarryEveryPackage(): void
+    {
+        $carrier = $this->carrier(uniqid('usps-rates-missing-service-', true));
+
+        $shipment = $this->shipment();
+        $shipment->setPackages([$this->package('12', '2'), $this->package('28', '15')]);
+
+        $this->queueToken();
+        $this->transport->queueJson(['rateOptions' => [
+            $this->rateOption('PRIORITY_MAIL', 'FB', 18.10, 'NONE', 'Priority Mail Medium Flat Rate Box'),
+            $this->rateOption('PRIORITY_MAIL', 'SP', 10.10, 'NONE', 'Priority Mail'),
+        ]]);
+        $this->transport->queueJson(['rateOptions' => [
+            $this->rateOption('PRIORITY_MAIL', 'SP', 40.20, 'NONE', 'Priority Mail'),
+            $this->rateOption('PARCEL_SELECT', 'SP', 30.20, 'NONE', 'Parcel Select'),
+        ]]);
+
+        $rates = $carrier->getRates($shipment)->getRates();
+
+        $this->assertSame(['PRIORITY_MAIL__SP'], array_map(fn(Rate $rate) => $rate->getServiceCode(), $rates));
+    }
+
+    public function testRatesLeaveOutAServiceWithoutAPriceForEveryPackage(): void
+    {
+        foreach ([[10.10, 0], [0, 10.10]] as $prices) {
+            $this->transport = new FakeTransport();
+            $carrier = $this->carrier(uniqid('usps-rates-no-price-', true));
+
+            $shipment = $this->shipment();
+            $shipment->setPackages([$this->package('12', '2'), $this->package('28', '15')]);
+
+            $this->queueToken();
+
+            foreach ($prices as $price) {
+                $this->transport->queueJson(['rateOptions' => [$this->rateOption('PRIORITY_MAIL', 'SP', $price, 'NONE', 'Priority Mail')]]);
+            }
+
+            $this->assertSame([], $carrier->getRates($shipment)->getRates());
+        }
+    }
+
+    public function testRatesReportAPackageThatFailsWithoutQuotingTheOthers(): void
+    {
+        foreach ([0, 1] as $failing) {
+            $this->transport = new FakeTransport();
+            $carrier = $this->carrier(uniqid('usps-rates-package-error-', true));
+
+            $shipment = $this->shipment();
+            $shipment->setPackages([$this->package('12', '2'), $this->package('28', '15')]);
+
+            $this->queueToken();
+
+            foreach ([0, 1] as $index) {
+                if ($index === $failing) {
+                    $this->transport->queueJson(['error' => ['code' => '400', 'message' => 'Weight is too high.']], 400);
+                } else {
+                    $this->transport->queueJson(['rateOptions' => [$this->rateOption('PRIORITY_MAIL', 'SP', 10.10, 'NONE', 'Priority Mail')]]);
+                }
+            }
+
+            $response = $carrier->getRates($shipment);
+
+            $this->assertSame([], $response->getRates());
+            $this->assertCount(1, $response->getErrors());
+            $this->assertCount(1, $response->getFailures());
+            $this->assertSame(Failure::OPERATION_RATES, $response->getFailures()[0]->getOperation());
+        }
+    }
+
     public function testLabelUsesTheProcessingCategoryAndEntryFacilityOfTheQuotedRate(): void
     {
         $carrier = $this->carrier(uniqid('usps-label-rate-', true));
@@ -829,6 +958,14 @@ class USPSTest extends TestCase
     private function rate(USPS $carrier): Rate
     {
         return new Rate(['carrier' => $carrier, 'serviceCode' => 'USPS_GROUND_ADVANTAGE__SP']);
+    }
+
+    private function package(string $length, string $weight): Package
+    {
+        return new Package([
+            'length' => $length, 'width' => '10', 'height' => '8', 'weight' => $weight,
+            'dimensionUnit' => 'in', 'weightUnit' => 'lb',
+        ]);
     }
 
     private function shipment(string $countryCode = 'US'): Shipment

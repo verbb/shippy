@@ -245,23 +245,10 @@ class USPS extends AbstractCarrier
 
         $shipDate = (new DateTime())->modify('+1 day')->format('Y-m-d');
 
-        $box = $shipment->getPackages()[0] ?? null;
-
-        // Use values for a single box, then multiple afterwards, due to lack of API support for multi-boxes
-        [$length, $width, $height] = $this->_getDimensions(
-            max((float)$box?->getLength(2), 0.1),
-            max((float)$box?->getWidth(2), 0.1),
-            max((float)$box?->getHeight(2), 0.1),
-        );
-
         $payload = [
             'originZIPCode' => $shipment->getFrom()->getPostalCode(),
             'mailingDate' => $shipDate,
             'priceType' => $this->priceType ?: 'COMMERCIAL',
-            'length' => $length,
-            'width' => $width,
-            'height' => $height,
-            'weight' => max((float)$box?->getWeight(2), 0.1),
         ];
 
         if (($this->priceType ?: 'COMMERCIAL') === 'CONTRACT') {
@@ -270,67 +257,81 @@ class USPS extends AbstractCarrier
         }
 
         if (self::isDomestic($shipment->getTo()->getCountryCode())) {
-            $payload = array_merge($payload, [
-                'destinationZIPCode' => $shipment->getTo()->getPostalCode(),
-            ]);
-
-            $request = new Request([
-                'endpoint' => 'prices/v3/base-rates-list/search',
-                'payload' => [
-                    'json' => $payload,
-                ],
-            ]);
+            $endpoint = 'prices/v3/base-rates-list/search';
+            $payload['destinationZIPCode'] = $shipment->getTo()->getPostalCode();
         } else {
-            $payload = array_merge($payload, [
-                'foreignPostalCode' => $shipment->getTo()->getPostalCode(),
-                'destinationCountryCode' => $shipment->getTo()->getCountryCode(),
-            ]);
-
-            $request = new Request([
-                'endpoint' => 'international-prices/v3/base-rates-list/search',
-                'payload' => [
-                    'json' => $payload,
-                ],
-            ]);
+            $endpoint = 'international-prices/v3/base-rates-list/search';
+            $payload['foreignPostalCode'] = $shipment->getTo()->getPostalCode();
+            $payload['destinationCountryCode'] = $shipment->getTo()->getCountryCode();
         }
 
-        $data = $this->fetchRates($request, function(Response $response) {
-            return $response->json();
-        });
+        $packages = $shipment->getPackages();
+        $responses = [];
+        $packageRates = [];
+
+        // USPS prices a single package, so each package is quoted on its own. Packages with the same size and weight
+        // have the same price, so they share a request.
+        foreach ($packages as $package) {
+            [$length, $width, $height] = $this->_getDimensions(
+                max((float)$package->getLength(2), 0.1),
+                max((float)$package->getWidth(2), 0.1),
+                max((float)$package->getHeight(2), 0.1),
+            );
+
+            $packagePayload = array_merge($payload, [
+                'length' => $length,
+                'width' => $width,
+                'height' => $height,
+                'weight' => max((float)$package->getWeight(2), 0.1),
+            ]);
+
+            $key = implode('x', [$length, $width, $height, $packagePayload['weight']]);
+
+            if (!isset($responses[$key])) {
+                $request = new Request([
+                    'endpoint' => $endpoint,
+                    'payload' => [
+                        'json' => $packagePayload,
+                    ],
+                ]);
+
+                $responses[$key] = $this->fetchRates($request, function(Response $response) {
+                    return $response->json();
+                });
+            }
+
+            foreach ($this->_getPackageRates($responses[$key]) as $serviceCode => $rate) {
+                // Rates without a price are dropped later, which adding them to another package's price would hide
+                if (count($packages) > 1 && (float)$rate->getRate() <= 0) {
+                    continue;
+                }
+
+                $packageRates[$serviceCode][] = $rate;
+            }
+        }
+
+        // The first package's response, as a single-package shipment has always returned, with every package's errors
+        $data = Arr::except(reset($responses) ?: [], ['__errors', '__failures']);
+
+        foreach ($responses as $packageData) {
+            $data = $this->mergeResponseErrors($data, $packageData);
+        }
 
         $rates = [];
-        $processedRates = [];
 
-        foreach (Arr::get($data, 'rateOptions', []) as $shippingRate) {
-            $serviceName = Arr::get($shippingRate, 'rates.0.description', '');
-            $rate = $this->_getRateOptionPrice($shippingRate);
+        foreach ($packageRates as $serviceRates) {
+            // A service that can't carry every package can't carry the shipment
+            if (count($serviceRates) < count($packages)) {
+                continue;
+            }
 
-            // USPS's API doesn't support multi-box rates, so rates are for a single box. We need to multiply to get multi-box rates.
-            $rate = $rate * count($shipment->getPackages());
-
-            $mailClass = Arr::get($shippingRate, 'rates.0.mailClass', '');
-            $rateIndicator = Arr::get($shippingRate, 'rates.0.rateIndicator', '');
-
-            // Store a few things as the "service code" to give more options for services and handle labels
-            $serviceCode = implode('__', [$mailClass, $rateIndicator]);
-
-            $processedRates[$serviceCode][] = new Rate([
+            $rates[] = new Rate([
                 'carrier' => $this,
-                'response' => $shippingRate,
-                'serviceName' => $serviceName,
-                'serviceCode' => $serviceCode,
-                'rate' => $rate,
+                'response' => $serviceRates[0]->getResponse(),
+                'serviceName' => $serviceRates[0]->getServiceName(),
+                'serviceCode' => $serviceRates[0]->getServiceCode(),
+                'rate' => array_sum(array_map(fn(Rate $rate) => (float)$rate->getRate(), $serviceRates)),
             ]);
-        }
-
-        // USPS returns several options for each service code, such as machinable and nonstandard, or dropped off at a
-        // destination facility. Return one for each, preferring options that don't need a destination entry drop-off.
-        foreach ($processedRates as $serviceProcessedRates) {
-            usort($serviceProcessedRates, function(Rate $a, Rate $b) {
-                return [$this->_isDestinationEntryRate($a), (float)$a->getRate()] <=> [$this->_isDestinationEntryRate($b), (float)$b->getRate()];
-            });
-
-            $rates[] = $serviceProcessedRates[0];
         }
 
         return new RateResponse([
@@ -534,7 +535,7 @@ class USPS extends AbstractCarrier
                 'labelData' => Arr::get($data, 'label'),
                 'labelMime' => $this->getLabelMime((string)Arr::get($data, 'labelMime', $labelFormat)),
             ]);
-        } else if (empty($data['__errors'])) {
+        } elseif (empty($data['__errors'])) {
             $data['__errors'][] = 'USPS returned a label response without a tracking number.';
         }
 
@@ -833,6 +834,42 @@ class USPS extends AbstractCarrier
         }
 
         return Tracking::STATUS_UNKNOWN;
+    }
+
+    /**
+     * The rates for one package, with one for each service code.
+     *
+     * @return array<string, Rate>
+     */
+    private function _getPackageRates(array $data): array
+    {
+        $rates = [];
+
+        foreach (Arr::get($data, 'rateOptions', []) as $shippingRate) {
+            // Store a few things as the "service code" to give more options for services and handle labels
+            $serviceCode = implode('__', [
+                Arr::get($shippingRate, 'rates.0.mailClass', ''),
+                Arr::get($shippingRate, 'rates.0.rateIndicator', ''),
+            ]);
+
+            $rates[$serviceCode][] = new Rate([
+                'carrier' => $this,
+                'response' => $shippingRate,
+                'serviceName' => Arr::get($shippingRate, 'rates.0.description', ''),
+                'serviceCode' => $serviceCode,
+                'rate' => $this->_getRateOptionPrice($shippingRate),
+            ]);
+        }
+
+        // USPS returns several options for each service code, such as machinable and nonstandard, or dropped off at a
+        // destination facility. Return one for each, preferring options that don't need a destination entry drop-off.
+        return array_map(function(array $serviceRates) {
+            usort($serviceRates, function(Rate $a, Rate $b) {
+                return [$this->_isDestinationEntryRate($a), (float)$a->getRate()] <=> [$this->_isDestinationEntryRate($b), (float)$b->getRate()];
+            });
+
+            return $serviceRates[0];
+        }, $rates);
     }
 
     private function _getRateOptionPrice(array $rateOption): float
