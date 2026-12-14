@@ -1,0 +1,41 @@
+{
+    "data": {
+        "addressData": {
+            "destinationCoverageCode": "VALPARAISO",
+            "originCoverageCode": "(RM)SANTIAGO CENTRO",
+            "address": "Plaza Sotomayor 592",
+            "latitude": "-33.59656513",
+            "longitude": "-70.69570411"
+        },
+        "deliveryData": {
+            "receptorRut": "",
+            "receptorName": "",
+            "deliveryDate": "",
+            "deliveryHour": "",
+            "deliveryDateTime": "",
+            "podUrl": null
+        },
+        "trackingEvents": [],
+        "internationalData": {
+            "country": "",
+            "areaGuide": "",
+            "trackingNumber": "",
+            "courier": "",
+            "zipCode": ""
+        },
+        "transportOrderData": {
+            "transportOrderNumber": "712678946641",
+            "certificateNumber": "712678946346",
+            "reference": "SHIPPY-LIVE",
+            "product": "ENCOMIENDA",
+            "service": "CHEX",
+            "dimensions": "5x15x20",
+            "weight": "0.50",
+            "status": "EN PRE-RECEPCION",
+            "locationStatus": "(RM)SANTIAGO CENTRO"
+        }
+    },
+    "statusCode": 0,
+    "statusDescription": "Extraccion exitosa",
+    "errors": null
+}

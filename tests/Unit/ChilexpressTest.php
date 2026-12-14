@@ -51,7 +51,7 @@ class ChilexpressTest extends TestCase
         $this->assertTrue($carrier->canCreateLabels());
         $this->assertTrue($carrier->canFetchPickupPoints());
         $this->assertFalse($carrier->isPickupPointService('3'));
-        $this->assertSame([Label::FORMAT_PNG, Label::FORMAT_EPL2], $carrier->getAvailableLabelFormats());
+        $this->assertSame([Label::FORMAT_JPG, Label::FORMAT_EPL2], $carrier->getAvailableLabelFormats());
         $this->assertNull(Chilexpress::getTrackingUrl('712100833404'));
         $this->assertSame('kg', Chilexpress::getWeightUnit($this->shipment()));
         $this->assertSame('cm', Chilexpress::getDimensionUnit($this->shipment()));
@@ -453,6 +453,48 @@ class ChilexpressTest extends TestCase
         $this->assertSame('SANTIAGO CENTRO', $details[3]->getLocation());
     }
 
+    public function testANewOrderWithoutEventsIsPreTransit(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('chilexpress/tracking-created.json');
+
+        $tracking = $carrier->getTrackingStatus(['712678946641'])->getTracking()[0];
+
+        $this->assertSame(Tracking::STATUS_PRE_TRANSIT, $tracking->getStatus());
+        $this->assertSame('EN PRE-RECEPCION', $tracking->getStatusDetail());
+        $this->assertSame([], $tracking->getDetails());
+    }
+
+    /**
+     * Every event in Chilexpress's list of tracking events.
+     */
+    public function testEventDescriptionsAreMappedToStatuses(): void
+    {
+        $descriptions = [
+            'RETIRO DESDE PDT' => Tracking::STATUS_IN_TRANSIT,
+            'RECEPCIONADA' => Tracking::STATUS_IN_TRANSIT,
+            'RECEPCION TRANSFERENCIA PIEZA' => Tracking::STATUS_IN_TRANSIT,
+            'TRANSFERENCIA LOCAL (OT)' => Tracking::STATUS_IN_TRANSIT,
+            'TRANSFERENCIA LOCAL (OTBCS)' => Tracking::STATUS_IN_TRANSIT,
+            'DEVOLUCION CLIENTE' => Tracking::STATUS_RETURN_TO_SENDER,
+            'PIEZA EN RUTA AL DESTINATARIO' => Tracking::STATUS_OUT_FOR_DELIVERY,
+            'PIEZA EN RUTA AL REMITENTE' => Tracking::STATUS_RETURN_TO_SENDER,
+            'PIEZA ENTREGADA A DESTINATARIO' => Tracking::STATUS_DELIVERED,
+            'PIEZA ENTREGADA A REMITENTE' => Tracking::STATUS_RETURN_TO_SENDER,
+            'PZA. EN RETENCION' => Tracking::STATUS_IN_TRANSIT,
+            'PIEZA EN RETENCIÓN' => Tracking::STATUS_IN_TRANSIT,
+            'PIEZA EN SOBRANCIA' => Tracking::STATUS_FAILURE,
+            'DISPONIBLE EN OFICINA PARA RETIRO' => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
+            'INCIDENCIA' => Tracking::STATUS_IN_TRANSIT,
+        ];
+
+        foreach ($descriptions as $description => $status) {
+            $this->transport->queueJson(['data' => ['trackingEvents' => [['eventDate' => '2026-12-14', 'description' => $description]]], 'statusCode' => 0]);
+
+            $this->assertSame($status, $this->carrier()->getTrackingStatus(['712100833404'])->getTracking()[0]->getStatus(), $description);
+        }
+    }
+
     public function testTrackingErrorsAreReportedForTheirNumber(): void
     {
         $carrier = $this->carrier();
@@ -535,8 +577,8 @@ class ChilexpressTest extends TestCase
         $this->assertCount(2, $labels);
         $this->assertSame(['712100833404', '712100833415'], array_map(fn(Label $label) => $label->getTrackingNumber(), $labels));
         $this->assertSame('712100833404', $labels[0]->getLabelId());
-        $this->assertSame('image/png', $labels[0]->getLabelMime());
-        $this->assertStringStartsWith("\x89PNG", base64_decode($labels[0]->getLabelData()));
+        $this->assertSame('image/jpeg', $labels[0]->getLabelMime());
+        $this->assertStringStartsWith("\xFF\xD8", base64_decode($labels[0]->getLabelData()));
         $this->assertSame('61003033117121008334040', $labels[0]->getResponse()['barcode']);
     }
 
@@ -573,7 +615,39 @@ class ChilexpressTest extends TestCase
         $this->assertSame(1, json_decode((string)$this->transport->lastRequest()->getBody(), true)['header']['labelType']);
         $label = $response->getLabels()[0];
         $this->assertSame('text/plain', $label->getLabelMime());
-        $this->assertStringStartsWith("N\nq812", base64_decode($label->getLabelData()));
+
+        // Chilexpress wraps each command in XML, which a printer can't read
+        $epl = base64_decode($label->getLabelData());
+        $this->assertStringStartsWith("\nN\nq800\nQ400,24+0\n", $epl);
+        $this->assertStringContainsString("\nA040,60,0,x,1,1,N,\"Shippy Test\"\n", $epl);
+        $this->assertStringEndsWith("\nFE\nP1\n", $epl);
+        $this->assertStringNotContainsString('<', $epl);
+    }
+
+    public function testEplLabelsKeepCharactersChilexpressDoesntEscape(): void
+    {
+        $carrier = $this->carrier(['originCountyCode' => 'STGO']);
+        $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+        $this->transport->queueJson(['data' => ['detail' => [[
+            'transportOrderNumber' => 712100833426,
+            'label' => ['labelData' => '<CXP_DATA><DATOS_OT><ETIQUETA_EPL>&lt;CXP_ETIQUETA&gt;&lt;LINEA_DEF_1 /&gt;&lt;LINEA_DEF_2&gt;N&lt;/LINEA_DEF_2&gt;&lt;LINEA_DAT_1&gt;A040,97,0,f,1,1,N,"REF:Ñ&amp;&lt;1&gt;"&lt;/LINEA_DAT_1&gt;&lt;LINEA_DAT_2&gt;P1&lt;/LINEA_DAT_2&gt;&lt;LINEA_DAT_3 /&gt;&lt;/CXP_ETIQUETA&gt;</ETIQUETA_EPL></DATOS_OT></CXP_DATA>'],
+            'statusCode' => 0,
+        ]]], 'statusCode' => 0]);
+
+        $label = $carrier->getLabels($this->shipment(), $this->rate(), ['format' => 'epl'])->getLabels()[0];
+
+        $this->assertSame("\nN\nA040,97,0,f,1,1,N,\"REF:Ñ&<1>\"\nP1\n", base64_decode($label->getLabelData()));
+    }
+
+    public function testEplLabelsSentAsPlainCommandsAreKept(): void
+    {
+        $carrier = $this->carrier(['originCountyCode' => 'STGO']);
+        $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+        $this->transport->queueJson(['data' => ['detail' => [['transportOrderNumber' => 712100833426, 'label' => ['labelData' => "N\nq812\nP1\n"], 'statusCode' => 0]]], 'statusCode' => 0]);
+
+        $label = $carrier->getLabels($this->shipment(), $this->rate(), ['format' => 'epl'])->getLabels()[0];
+
+        $this->assertSame("N\nq812\nP1", base64_decode($label->getLabelData()));
     }
 
     public function testOfficeDeliveryGoesToTheChosenOfficeInItsCommune(): void
@@ -787,6 +861,21 @@ class ChilexpressTest extends TestCase
         $requests = $this->transport->requests();
         $this->assertCount(4, $requests);
         $this->assertStringContainsString('georeference/api/v1.0/offices?Type=0&', (string)$requests[3]->getUri());
+        $this->assertSame([], $response->getErrors());
+        $this->assertSame(['1402'], array_map(fn(PickupPoint $point) => $point->getId(), $response->getPickupPoints()));
+    }
+
+    public function testOfficesInAnotherRegionAreReplacedByTheCommunesOffices(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+        $this->transport->queueFixture('chilexpress/georeference.json');
+        $this->transport->queueFixture('chilexpress/nearby-offices-wrong-region.json');
+        $this->transport->queueFixture('chilexpress/offices.json');
+
+        $response = $carrier->getPickupPoints($this->customer(), ['limit' => 1]);
+
+        $this->assertCount(4, $this->transport->requests());
         $this->assertSame([], $response->getErrors());
         $this->assertSame(['1402'], array_map(fn(PickupPoint $point) => $point->getId(), $response->getPickupPoints()));
     }

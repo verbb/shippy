@@ -1,0 +1,191 @@
+{
+    "nearbyOffice": [
+        {
+            "distance": "656.50",
+            "office": {
+                "regionName": "TARAPACA",
+                "countyName": "IQUIQUE",
+                "officeName": "FULL SERVICE CONTRAPRO",
+                "officeType": 3,
+                "streetName": "HERNAN FUENZALIDA",
+                "streetNumber": 9223,
+                "complement": "LOCAL 144",
+                "addressId": 10511767,
+                "latitude": "-20.22901662",
+                "longitude": "-70.13279208",
+                "streetNameId": 91512,
+                "ineCountyId": 210,
+                "managerName": "",
+                "telephone": "0",
+                "businessHour": [
+                    {
+                        "day": "Lunes",
+                        "initialStartHour": "09:00",
+                        "initialEndHour": "15:00",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    },
+                    {
+                        "day": "Martes",
+                        "initialStartHour": "09:00",
+                        "initialEndHour": "15:00",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    },
+                    {
+                        "day": "Miercoles",
+                        "initialStartHour": "09:00",
+                        "initialEndHour": "15:00",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    },
+                    {
+                        "day": "Jueves",
+                        "initialStartHour": "09:00",
+                        "initialEndHour": "15:00",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    },
+                    {
+                        "day": "Viernes",
+                        "initialStartHour": "09:00",
+                        "initialEndHour": "15:00",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    },
+                    {
+                        "day": "Sabado",
+                        "initialStartHour": "",
+                        "initialEndHour": "",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    },
+                    {
+                        "day": "Festivos",
+                        "initialStartHour": "",
+                        "initialEndHour": "",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    }
+                ],
+                "officeServices": [
+                    {
+                        "serviceDescription": "Envío de encomiendas por pagar",
+                        "serviceTypeCode": 5,
+                        "serviceStatusCode": 1
+                    },
+                    {
+                        "serviceDescription": "Entrega de encomiendas por pagar",
+                        "serviceTypeCode": 9,
+                        "serviceStatusCode": 1
+                    },
+                    {
+                        "serviceDescription": "Hasta 100cm y 20kg",
+                        "serviceTypeCode": 15,
+                        "serviceStatusCode": 1
+                    }
+                ],
+                "officeCode": 4008,
+                "regionCode": "R1",
+                "eMail": "",
+                "distance": 0,
+                "countyCoverageCode": null
+            }
+        },
+        {
+            "distance": "951.33",
+            "office": {
+                "regionName": "TARAPACA",
+                "countyName": "IQUIQUE",
+                "officeName": "IQUIQUE LIDER MALL",
+                "officeType": 3,
+                "streetName": "AVENIDA HEROES DE LA CONCEPCION",
+                "streetNumber": 0,
+                "complement": "",
+                "addressId": 54444069,
+                "latitude": "-20.23424577",
+                "longitude": "-70.14246763",
+                "streetNameId": 0,
+                "ineCountyId": 210,
+                "managerName": "",
+                "telephone": "0",
+                "businessHour": [
+                    {
+                        "day": "Lunes",
+                        "initialStartHour": "10:00",
+                        "initialEndHour": "14:00",
+                        "finalStartHour": "15:00",
+                        "finalEndHour": "18:00"
+                    },
+                    {
+                        "day": "Martes",
+                        "initialStartHour": "10:00",
+                        "initialEndHour": "14:00",
+                        "finalStartHour": "15:00",
+                        "finalEndHour": "18:00"
+                    },
+                    {
+                        "day": "Miercoles",
+                        "initialStartHour": "10:00",
+                        "initialEndHour": "14:00",
+                        "finalStartHour": "15:00",
+                        "finalEndHour": "18:00"
+                    },
+                    {
+                        "day": "Jueves",
+                        "initialStartHour": "10:00",
+                        "initialEndHour": "14:00",
+                        "finalStartHour": "15:00",
+                        "finalEndHour": "18:00"
+                    },
+                    {
+                        "day": "Viernes",
+                        "initialStartHour": "10:00",
+                        "initialEndHour": "14:00",
+                        "finalStartHour": "15:00",
+                        "finalEndHour": "18:00"
+                    },
+                    {
+                        "day": "Sabado",
+                        "initialStartHour": "",
+                        "initialEndHour": "",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    },
+                    {
+                        "day": "Festivos",
+                        "initialStartHour": "",
+                        "initialEndHour": "",
+                        "finalStartHour": "",
+                        "finalEndHour": ""
+                    }
+                ],
+                "officeServices": [
+                    {
+                        "serviceDescription": "Envío de encomiendas por pagar",
+                        "serviceTypeCode": 5,
+                        "serviceStatusCode": 1
+                    },
+                    {
+                        "serviceDescription": "Entrega de encomiendas por pagar",
+                        "serviceTypeCode": 9,
+                        "serviceStatusCode": 1
+                    },
+                    {
+                        "serviceDescription": "Hasta 200cm y 100kg",
+                        "serviceTypeCode": 17,
+                        "serviceStatusCode": 1
+                    }
+                ],
+                "officeCode": 5127,
+                "regionCode": "R1",
+                "eMail": "",
+                "distance": 0,
+                "countyCoverageCode": null
+            }
+        }
+    ],
+    "statusCode": 0,
+    "statusDescription": "Extraccion exitosa",
+    "errors": null
+}

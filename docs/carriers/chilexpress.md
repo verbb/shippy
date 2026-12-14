@@ -32,7 +32,9 @@ new Chilexpress([
 ]);
 ```
 
-With `isProduction` set to `false`, Shippy connects to Chilexpress's test system at `testservices.wschilexpress.com`. Your portal keys are expected to work there too, but this hasn't been confirmed yet. Chilexpress publishes a test customer card number and RUT in its API reference, so you can create test labels before you have a customer card of your own. Turn `isProduction` on to create real transport orders, which Chilexpress bills to your customer card.
+With `isProduction` set to `false`, Shippy connects to Chilexpress's test system at `testservices.wschilexpress.com`. Chilexpress publishes a test customer card number and RUT in its API reference, so you can create test labels before you have a customer card of your own. Turn `isProduction` on to create real transport orders, which Chilexpress bills to your customer card.
+
+The portal's keys are only for the test system. To ship live, email <a href="mailto:soporteintegraciones@chilexpress.cl">soporteintegraciones@chilexpress.cl</a> to ask for your production credentials (“credenciales productivas”). You'll need a TCC, and Chilexpress can open one for you as part of the same request.
 
 Rates need the Coberturas and Cotizador keys, tracking needs the Envíos key, labels need the Coberturas and Envíos keys, and pickup points need the Coberturas key.
 
@@ -99,7 +101,7 @@ $response = $carrier->getPickupPoints(new Address([
 ]);
 ```
 
-When the address has a street and number, Shippy asks Chilexpress to place it and returns the points nearest it, nearest first, with their distance. Otherwise, or when Chilexpress can't place it or has no points near it, Shippy returns the points in the address's commune.
+When the address has a street and number, Shippy asks Chilexpress to place it and returns the points nearest it, nearest first, with their distance. Otherwise, or when Chilexpress can't place it or has no points near it in the same region, Shippy returns the points in the address's commune.
 
 These options are available.
 
@@ -120,7 +122,7 @@ $labelResponse = $shipment->getLabels($rate, [
 ]);
 ```
 
-Every transport order needs a reference, which Chilexpress also needs for tracking. Pass your order number as the `reference` option. Without one, Shippy uses the first package's reference, or a reference made from the date and time.
+Every transport order needs a reference. Pass your order number as the `reference` option. Without one, Shippy uses the first package's reference, or a reference made from the date and time.
 
 To deliver to a Chilexpress office or Pick Up shop, pass the chosen point as the `pickupPoint` option. It can be a `PickupPoint`, its properties as an array, or its office code. Pass the point Shippy returned, rather than its code, so Shippy can use the point's own commune.
 
@@ -133,7 +135,7 @@ $labelResponse = $shipment->getLabels($rate, [
 
 Shippy sends the street name and number separately, with anything after the number, such as `Depto 301`, and the second address line as a supplement. A word such as `Torre` or `Casa` only starts the supplement after the number, so a street such as `Camino La Torre 1450` keeps its name and number. Each package is sent as a document when it's marked as one, and otherwise as a parcel. Returned parcels go back to the shipment's `from` address. Chilexpress takes phone numbers of up to 15 characters, so Shippy removes spaces and cuts longer numbers.
 
-Labels are images by default. Pass `'format' => 'epl'` for EPL labels for Zebra printers. Shippy reads the image's type from the file Chilexpress sends.
+Labels are JPEG images by default. Pass `'format' => 'epl'` for EPL labels for Zebra printers. Shippy takes the EPL commands out of the XML Chilexpress sends them in, so the label can go straight to a printer.
 
 ### Label Options
 These options are also available.
@@ -148,7 +150,7 @@ These options are also available.
 | `package` | Chilexpress's own package fields, which replace Shippy's for every package. |
 
 ## Tracking
-Tracking returns each transport order's events, newest first. Chilexpress looks an order up by its number, its reference and your RUT, so pass the reference you created the label with.
+Tracking returns each transport order's events, newest first. Chilexpress looks an order up by its number and your RUT, and you can also pass the reference you created the label with.
 
 ```php
 $trackingResponse = $carrier->getTrackingStatus(['712100833404'], [
@@ -156,8 +158,8 @@ $trackingResponse = $carrier->getTrackingStatus(['712100833404'], [
 ]);
 ```
 
-For several orders with different references, pass `references` keyed by tracking number. Without a reference, Shippy sends the tracking number as the reference, which Chilexpress may not accept, so store the reference you created each label with.
+For several orders with different references, pass `references` keyed by tracking number. Without a reference, Shippy sends the tracking number as the reference. Chilexpress's test system finds orders either way.
 
-Chilexpress's event descriptions are mapped to Shippy's statuses, and the latest event's description is the tracking's status detail. Event times are in Chilean time. A delivered order has the name of the person who received it. An order Chilexpress can't find is returned with the `not_found` status.
+Chilexpress's event descriptions are mapped to Shippy's statuses. A parcel on its way back or returned to the sender is `return_to_sender`, and the latest event's description is the tracking's status detail. Event times are in Chilean time. A delivered order has the name of the person who received it. An order Chilexpress can't find is returned with the `not_found` status.
 
 Chilexpress doesn't publish a tracking page address, so `getTrackingUrl()` returns `null`.

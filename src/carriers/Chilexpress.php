@@ -142,7 +142,7 @@ class Chilexpress extends AbstractCarrier
 
     public static function getSupportedLabelFormats(): array
     {
-        return [Label::FORMAT_PNG, Label::FORMAT_EPL2];
+        return [Label::FORMAT_JPG, Label::FORMAT_EPL2];
     }
 
 
@@ -700,7 +700,12 @@ class Chilexpress extends AbstractCarrier
                     return $this->_parseResponse($response, true);
                 });
 
-                $nearbyOffices = (array)Arr::get($result, 'nearbyOffice', []);
+                // Chilexpress can place an address in the wrong city, so offices in another region are left out
+                $nearbyOffices = array_filter((array)Arr::get($result, 'nearbyOffice', []), function($nearby) use ($area) {
+                    $regionCode = $this->_getRegionCode((string)(Arr::get($nearby, 'office.regionCode') ?? Arr::get($nearby, 'office.regionName') ?? ''));
+
+                    return $regionCode === null || $regionCode === (string)$area['regionCode'];
+                });
 
                 // With none nearby, the commune's offices are listed instead
                 if (!isset($result['__errors']) && $nearbyOffices) {
@@ -1215,7 +1220,7 @@ class Chilexpress extends AbstractCarrier
     }
 
     /**
-     * The label file's content and type. Chilexpress sends an image label as Base64 and an EPL label as text.
+     * The label file's content and type. Chilexpress sends an image label as Base64 and an EPL label as XML.
      */
     private function _getLabelFile(string $labelData): ?array
     {
@@ -1241,8 +1246,27 @@ class Chilexpress extends AbstractCarrier
             }
         }
 
-        // EPL commands are sent as they are
-        return ['content' => $labelData, 'mime' => 'text/plain'];
+        return ['content' => $this->_getEplCommands($labelData) ?? $labelData, 'mime' => 'text/plain'];
+    }
+
+    /**
+     * The EPL commands from a label's XML, one on each line as a printer reads them, or `null` when the label isn't
+     * XML. The commands are in an XML document of their own, escaped inside the outer one. Chilexpress doesn't escape
+     * the text in it, such as an `&` in a name, so it can't be read with an XML parser.
+     */
+    private function _getEplCommands(string $labelData): ?string
+    {
+        if (!str_starts_with($labelData, '<')) {
+            return null;
+        }
+
+        $commands = html_entity_decode($labelData, ENT_QUOTES | ENT_XML1, 'UTF-8');
+
+        if (!preg_match_all('#<(LINEA_[A-Z]+_\d+)\s*(?:/>|>(.*?)</\1>)#s', $commands, $matches)) {
+            return null;
+        }
+
+        return rtrim(implode("\n", $matches[2]), "\n") . "\n";
     }
 
     /**
@@ -1327,7 +1351,8 @@ class Chilexpress extends AbstractCarrier
     }
 
     /**
-     * Maps Chilexpress's description of an event or status to a Shippy status, or `null` for a blank one.
+     * Maps Chilexpress's description of an event or status to a Shippy status, or `null` for a blank one. A parcel held
+     * by Chilexpress ("retención") is still in transit, and one it couldn't deliver ("sobrancia") is a failure.
      */
     private function _mapStatus(string $text): ?string
     {
@@ -1349,12 +1374,13 @@ class Chilexpress extends AbstractCarrier
 
         return match (true) {
             $has(['ANULAD', 'CANCELAD']) => Tracking::STATUS_CANCELLED,
-            $has(['DEVOLUCION', 'DEVUELT', 'RETORNO AL REMITENTE']) => Tracking::STATUS_RETURN_TO_SENDER,
-            $has(['NO ENTREGAD', 'FALLID', 'RECHAZ', 'SIN MORADOR', 'NADIE EN', 'DIRECCION INCORRECTA', 'DIRECCION INEXISTENTE']) => Tracking::STATUS_FAILURE,
+            $has(['DEVOLUCION', 'DEVUELT', 'AL REMITENTE', 'A REMITENTE']) => Tracking::STATUS_RETURN_TO_SENDER,
+            $has(['NO ENTREGAD', 'FALLID', 'RECHAZ', 'SOBRANCIA', 'SIN MORADOR', 'NADIE EN', 'DIRECCION INCORRECTA', 'DIRECCION INEXISTENTE']) => Tracking::STATUS_FAILURE,
             $has(['ENTREGAD']) => Tracking::STATUS_DELIVERED,
             $has(['DISPONIBLE PARA RETIRO', 'LISTO PARA RETIRO', 'DISPONIBLE EN']) => Tracking::STATUS_AVAILABLE_FOR_PICKUP,
             $has(['EN RUTA', 'EN REPARTO']) => Tracking::STATUS_OUT_FOR_DELIVERY,
-            $has(['TRANSITO', 'RECEPCIONAD', 'RECIBID', 'DESCARGAD', 'CARGAD', 'ADMITID', 'EN CENTRO', 'EN BODEGA']) => Tracking::STATUS_IN_TRANSIT,
+            $has(['PRE RECEPCION']) => Tracking::STATUS_PRE_TRANSIT,
+            $has(['TRANSITO', 'RETIRO DESDE', 'RECEPCION', 'TRANSFERENCIA', 'RETENCION', 'INCIDENCIA', 'RECIBID', 'DESCARGAD', 'CARGAD', 'ADMITID', 'EN CENTRO', 'EN BODEGA']) => Tracking::STATUS_IN_TRANSIT,
             $has(['EMITID', 'GENERAD', 'CREAD', 'PREPARACION', 'INGRESAD']) => Tracking::STATUS_PRE_TRANSIT,
             default => Tracking::STATUS_UNKNOWN,
         };
