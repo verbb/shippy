@@ -42,6 +42,7 @@ return [
         'pl-warsaw' => $contact('221234567') + ['street1' => 'Plac Zamkowy 4', 'city' => 'Warszawa', 'postalCode' => '00-277', 'countryCode' => 'PL'],
         'pl-krakow' => $contact('121234567') + ['street1' => 'Rynek Główny 1', 'city' => 'Kraków', 'postalCode' => '31-042', 'countryCode' => 'PL'],
         'se-stockholm' => $contact('0812345678') + ['street1' => 'Hantverkargatan 1', 'city' => 'Stockholm', 'postalCode' => '11221', 'countryCode' => 'SE'],
+        'se-goteborg' => $contact('0312345678') + ['street1' => 'Götaplatsen 6', 'city' => 'Göteborg', 'postalCode' => '41256', 'countryCode' => 'SE'],
         'dk-copenhagen' => $contact('33000000') + ['street1' => 'Rådhuspladsen 1', 'city' => 'København V', 'postalCode' => '1550', 'countryCode' => 'DK'],
         'no-bergen' => $contact('55000000') + ['street1' => 'Rådhusgaten 10', 'city' => 'Bergen', 'postalCode' => '5014', 'countryCode' => 'NO'],
         'ch-zurich' => $contact('0440000000') + ['street1' => 'Stadthausquai 17', 'city' => 'Zürich', 'postalCode' => '8001', 'countryCode' => 'CH'],

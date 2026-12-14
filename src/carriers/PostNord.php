@@ -264,6 +264,20 @@ class PostNord extends AbstractCarrier
 
         // A chosen service point is the delivery party, with the Optional Service Point add-on
         if ($pickupPoint && $this->isPickupPointService($serviceCode)) {
+            // PostNord needs the point's name, so a point given only by its ID is looked up
+            if (!$pickupPoint->getName()) {
+                $countryCode = $pickupPoint->getAddress()?->getCountryCode() ?: $to->getCountryCode();
+                $data = $this->_fetchServicePoint($pickupPoint->getId(), $countryCode);
+
+                if (!$servicePoint = Arr::get($data, 'servicePointInformationResponse.servicePoints.0')) {
+                    return new LabelResponse([
+                        'response' => isset($data['__errors']) ? $data : $this->mergeResponseErrors($data, $this->createUnavailableResponseData(Failure::OPERATION_LABELS, "PostNord has no service point “{$pickupPoint->getId()}” in {$countryCode}.")),
+                    ]);
+                }
+
+                $pickupPoint = $this->_createPickupPoint($servicePoint);
+            }
+
             $parties['deliveryParty'] = $this->_getDeliveryParty($pickupPoint, $to);
             $additionalServiceCodes[] = 'A7';
         }
@@ -635,9 +649,31 @@ class PostNord extends AbstractCarrier
     }
 
     /**
-     * The service point a label is delivered to. Its delivery address goes on the label, so a point from
-     * `getPickupPoints()` is best. A point given only by its ID is sent with the recipient's country, as service
-     * point IDs are only unique within a country.
+     * Looks up a service point by its ID, which is only unique within a country.
+     */
+    private function _fetchServicePoint(string $id, string $countryCode): array
+    {
+        $request = new Request([
+            'method' => 'GET',
+            'endpoint' => 'rest/businesslocation/v5/servicepoints/ids',
+            'payload' => [
+                'query' => [
+                    'returnType' => 'json',
+                    'countryCode' => $countryCode,
+                    'ids' => $id,
+                    'responseFilter' => 'public',
+                ],
+            ],
+        ]);
+
+        return $this->fetchLabels($request, function(Response $response) {
+            return $this->_addFaults($response->json(), Failure::OPERATION_LABELS, $response);
+        });
+    }
+
+    /**
+     * The service point a label is delivered to. Its delivery address goes on the label, as it was returned by
+     * the lookup.
      */
     private function _getDeliveryParty(PickupPoint $pickupPoint, Address $to): array
     {
@@ -776,6 +812,9 @@ class PostNord extends AbstractCarrier
                 $faults = array_merge($faults, Arr::get($container, 'compositeFault.faults') ?: []);
             }
         }
+
+        // PostNord also lists rules it only logs for now, which don't stop a booking
+        $faults = array_filter($faults, fn($fault) => !in_array('LOG_MODE', array_column(Arr::get($fault, 'faultReferences') ?: [], 'value'), true));
 
         foreach ($faults as $fault) {
             $code = Arr::get($fault, 'faultCode');

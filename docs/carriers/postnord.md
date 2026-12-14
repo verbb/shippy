@@ -99,7 +99,7 @@ PostNord finds the nearest points by route, so a full street address gives the b
 | `context` | Which points to return. `optionalservicepoint`, the default, returns points a customer can choose for MyPack Collect. |
 | `typeId` | PostNord's service point type IDs to limit the results to, such as `2` for parcel lockers. |
 
-Pass the chosen point as the `pickupPoint` label option with MyPack Collect, and Shippy books the parcel to it with PostNord's Optional Service Point add-on. Pass the whole point from `getPickupPoints()` where you can, because PostNord prints the point's delivery address on the label. If the customer doesn't choose a point, PostNord delivers to the default service point for their postcode.
+Pass the chosen point as the `pickupPoint` label option with MyPack Collect, and Shippy books the parcel to it with PostNord's Optional Service Point add-on. Pass the whole point from `getPickupPoints()` where you can. If you pass only its ID, Shippy looks up the point first, because PostNord needs its name and address. In Sweden, PostNord delivers to the default service point for the customer's postcode if they don't choose one. PostNord needs a chosen point for MyPack Collect to any other country.
 
 ```php
 $response = $shipment->getLabels($rate, [

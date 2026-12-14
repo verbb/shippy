@@ -278,12 +278,17 @@ class PostNordTest extends TestCase
             ],
         ], $shipment['parties']['deliveryParty']);
 
-        // A point given only by its ID is sent with the recipient's country
+        // PostNord needs the point's name, so a point given only by its ID is looked up first
+        $this->transport->queueFixture('postnord/servicepoints-nearest.json');
         $this->transport->queueFixture('postnord/labels-pdf.json');
-        $carrier->getLabels($this->shipment(), new Rate(['carrier' => $carrier, 'serviceCode' => '19']), ['pickupPoint' => '588462']);
-        $shipment = json_decode((string)$this->transport->lastRequest()->getBody(), true)['shipment'][0];
+        $carrier->getLabels($this->shipment(), new Rate(['carrier' => $carrier, 'serviceCode' => '19']), ['pickupPoint' => '376062']);
+        $requests = $this->transport->requests();
+        $lookup = $requests[count($requests) - 2];
+        parse_str($lookup->getUri()->getQuery(), $query);
 
-        $this->assertSame(['partyIdentification' => ['partyId' => '588462', 'partyIdType' => '156'], 'party' => ['address' => ['countryCode' => 'SE']]], $shipment['parties']['deliveryParty']);
+        $this->assertStringEndsWith('/servicepoints/ids', $lookup->getUri()->getPath());
+        $this->assertSame(['376062', 'SE'], [$query['ids'], $query['countryCode']]);
+        $this->assertSame($shipment['parties']['deliveryParty'], json_decode((string)$this->transport->lastRequest()->getBody(), true)['shipment'][0]['parties']['deliveryParty']);
 
         // Services that don't deliver to service points ignore the option
         $this->transport->queueFixture('postnord/labels-pdf.json');
@@ -292,6 +297,33 @@ class PostNordTest extends TestCase
 
         $this->assertArrayNotHasKey('deliveryParty', $shipment['parties']);
         $this->assertSame(['basicServiceCode' => '17'], $shipment['service']);
+    }
+
+    public function testAnUnknownServicePointIsReportedWithoutBooking(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['servicePointInformationResponse' => ['servicePoints' => []]]);
+
+        $response = $carrier->getLabels($this->shipment(), new Rate(['carrier' => $carrier, 'serviceCode' => '19']), ['pickupPoint' => '1']);
+
+        $this->assertSame([], $response->getLabels());
+        $this->assertStringContainsString('no service point', $response->getErrors()[0]);
+        $this->assertCount(1, $this->transport->requests());
+    }
+
+    public function testRulesPostNordOnlyLogsAreNotErrors(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueJson(['message' => 'Invalid data', 'compositeFault' => ['faults' => [
+            ['explanationText' => 'A delivery party is needed', 'faultCode' => 'A-1', 'faultReferences' => [['key' => 'type', 'value' => 'DELIVERY_PARTY_FAULTY']]],
+            ['explanationText' => 'Only logged for now', 'faultCode' => 'A-2', 'faultReferences' => [['key' => 'RuleAction', 'value' => 'LOG_MODE']]],
+        ]]], 400);
+
+        $response = $carrier->getLabels($this->shipment(), new Rate(['carrier' => $carrier, 'serviceCode' => '19']));
+        $codes = array_filter(array_map(fn(Failure $failure) => $failure->getCode(), $response->getFailures()));
+
+        $this->assertContains('A-1', $codes);
+        $this->assertNotContains('A-2', $codes);
     }
 
     public function testLabelsNeedANordicSender(): void

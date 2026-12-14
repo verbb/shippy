@@ -86,18 +86,29 @@ class PostNordSpecTest extends TestCase
             ['18', []],
             ['17', ['format' => Label::FORMAT_ZPL, 'reference' => 'ORDER-1001']],
             ['19', ['pickupPoint' => $point, 'additionalServiceCodes' => ['A3']]],
-            ['19', ['pickupPoint' => new PickupPoint(['id' => '588462'])]],
+            ['19', ['pickupPoint' => new PickupPoint(['id' => '376062'])]],
             ['86', ['paperSize' => 'A5']],
         ];
 
         foreach ($cases as [$serviceCode, $options]) {
             $fixture = ($options['format'] ?? null) === Label::FORMAT_ZPL ? 'labels-zpl.json' : 'labels-pdf.json';
+            $isLookedUp = isset($options['pickupPoint']) && !$options['pickupPoint']->getName();
+
+            if ($isLookedUp) {
+                $this->transport->queueFixture('postnord/servicepoints-nearest.json');
+            }
+
             $this->transport->queueFixture('postnord/' . $fixture);
 
             $response = $carrier->getLabels($this->shipment(), new Rate(['carrier' => $carrier, 'serviceCode' => $serviceCode]), $options);
 
             $this->assertSame([], $response->getErrors());
             $this->assertRequestMatchesSpec($spec, $this->transport->lastRequest());
+
+            if ($isLookedUp) {
+                $requests = $this->transport->requests();
+                $this->assertRequestMatchesSpec($spec, $requests[count($requests) - 2]);
+            }
         }
     }
 
