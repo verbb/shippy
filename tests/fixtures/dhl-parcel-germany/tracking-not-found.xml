@@ -1,2 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<data name="piece-shipment-list" code="100" error="No data found" request-id="00000000-0000-0000-0000-000000000004"/>
+<data name="piece-shipment-list" code="100" error="No data found" request-id="00000000-0000-0000-0000-000000000004">
+    <data name="piece-shipment" searched-piece-code="00340434161094099999" piece-code="00340434161094099999" piece-status="100" piece-status-desc="No data found"/>
+</data>

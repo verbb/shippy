@@ -132,7 +132,8 @@ class DHLParcelGermanyTest extends TestCase
         $this->assertSame('POST', $orderRequest->getMethod());
         $this->assertSame('https://api-sandbox.dhl.com/parcel/de/shipping/v2/orders', (string)$orderRequest->getUri());
         $this->assertSame('Bearer UtN71yyK8y8tuargZzmttyx8Y7Lp', $orderRequest->getHeaderLine('Authorization'));
-        $this->assertSame('labels-key', $orderRequest->getHeaderLine('dhl-api-key'));
+        // DHL refuses an API key sent alongside a token
+        $this->assertFalse($orderRequest->hasHeader('dhl-api-key'));
 
         $payload = json_decode((string)$orderRequest->getBody(), true);
         $this->assertSame('STANDARD_GRUPPENPROFIL', $payload['profile']);
@@ -418,6 +419,34 @@ class DHLParcelGermanyTest extends TestCase
         $this->assertSame('100', $failure->getCode());
         $this->assertSame('No data found', $failure->getMessage());
         $this->assertSame('00340434161094099999', $failure->getReference());
+    }
+
+    public function testAFailedTrackingLoginIsAnError(): void
+    {
+        $carrier = $this->carrier();
+
+        // DHL lists the parcel without any details
+        $this->transport->queue(200, '<data name="piece-shipment-list" code="5" error="Login failed"><data name="piece-shipment" piece-code="00340434161094015902" status="" delivery-event-flag="" piece-status="5"/></data>');
+
+        $response = $carrier->getTrackingStatus(['00340434161094015902']);
+
+        $this->assertSame(Tracking::STATUS_ERROR, $response->getTracking()[0]->getStatus());
+        $this->assertSame(Failure::CATEGORY_AUTHENTICATION, $response->getFailures()[0]->getCategory());
+        $this->assertSame('5', $response->getFailures()[0]->getCode());
+    }
+
+    public function testRepeatedValidationMessagesAreReportedOnce(): void
+    {
+        $carrier = $this->carrier(['apiKey' => 'repeated-messages-key']);
+        $message = ['property' => 'customs.exportType', 'validationMessage' => 'Please enter the type of shipment.', 'validationState' => 'Error'];
+
+        $this->transport->queueFixture('dhl-parcel-germany/token.json', 200, ['Content-Type' => 'application/json']);
+        $this->transport->queueJson(['items' => [['sstatus' => ['status' => 400], 'validationMessages' => [$message, $message]]]], 400);
+
+        $response = $carrier->getLabels($this->shipment(), $this->rate($carrier, 'V53WPAK'));
+        $carrierFailures = array_filter($response->getFailures(), fn(Failure $failure) => $failure->getCategory() === Failure::CATEGORY_CARRIER);
+
+        $this->assertCount(1, $carrierFailures);
     }
 
     public function testMalformedTrackingXmlIsAParseFailure(): void

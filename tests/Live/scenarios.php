@@ -33,6 +33,7 @@ return [
         'gb-london' => $contact('02070000000') + ['street1' => 'Trafalgar Square', 'city' => 'London', 'postalCode' => 'WC2N 5DN', 'countryCode' => 'GB'],
         'gb-edinburgh' => $contact('01310000000') + ['street1' => '253 High Street', 'city' => 'Edinburgh', 'postalCode' => 'EH1 1YJ', 'countryCode' => 'GB'],
         'de-berlin' => $contact('0300000000') + ['street1' => 'Pariser Platz 1', 'city' => 'Berlin', 'postalCode' => '10117', 'countryCode' => 'DE'],
+        'de-hamburg' => $contact('0400000000') + ['street1' => 'Rathausmarkt 1', 'city' => 'Hamburg', 'postalCode' => '20095', 'countryCode' => 'DE'],
         'fr-paris' => $contact('0100000000') + ['street1' => '5 Rue de Lobau', 'city' => 'Paris', 'postalCode' => '75004', 'countryCode' => 'FR'],
         'fr-lyon' => $contact('0400000000') + ['street1' => '1 Place de la Comédie', 'city' => 'Lyon', 'postalCode' => '69001', 'countryCode' => 'FR'],
         'nl-amsterdam' => $contact('0200000000') + ['street1' => 'Dam 1', 'city' => 'Amsterdam', 'postalCode' => '1012 JS', 'countryCode' => 'NL'],

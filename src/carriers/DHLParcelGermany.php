@@ -58,6 +58,10 @@ class DHLParcelGermany extends AbstractCarrier
     public const PICKUP_POINT_PACKSTATION = 'packstation';
     public const PICKUP_POINT_POSTFILIALE = 'postfiliale';
 
+    // Codes Parcel DE Tracking gives a failed request
+    private const TRACKING_LOGIN_FAILED = '5';
+    private const TRACKING_NOT_FOUND = '100';
+
 
     // Static Methods
     // =========================================================================
@@ -540,7 +544,6 @@ class DHLParcelGermany extends AbstractCarrier
             'base_uri' => $baseUrl . 'parcel/de/shipping/v2/',
             'headers' => [
                 'Authorization' => 'Bearer ' . $this->getAccessToken($baseUrl),
-                'dhl-api-key' => (string)$this->apiKey,
                 'Accept' => 'application/json',
             ],
         ]);
@@ -836,10 +839,14 @@ class DHLParcelGermany extends AbstractCarrier
                 return is_array($message) && strtolower((string)Arr::get($message, 'validationState', 'error')) === 'error';
             });
 
-            foreach ($messages as $message) {
+            // DHL can repeat a message for the same shipment
+            $texts = array_unique(array_map(function($message) {
                 $property = (string)Arr::get($message, 'property', '');
-                $text = trim(($property !== '' ? $property . ': ' : '') . Arr::get($message, 'validationMessage', ''));
 
+                return trim(($property !== '' ? $property . ': ' : '') . Arr::get($message, 'validationMessage', ''));
+            }, $messages));
+
+            foreach ($texts as $text) {
                 // The reference is the shipment's position in the request, counted from 1
                 $failure = $this->createFailure(Failure::OPERATION_LABELS, [
                     'category' => Failure::CATEGORY_CARRIER,
@@ -1024,7 +1031,7 @@ class DHLParcelGermany extends AbstractCarrier
 
         if ($code !== '' && $code !== '0') {
             $failure = $this->createFailure(Failure::OPERATION_TRACKING, [
-                'category' => Failure::CATEGORY_CARRIER,
+                'category' => $code === self::TRACKING_LOGIN_FAILED ? Failure::CATEGORY_AUTHENTICATION : Failure::CATEGORY_CARRIER,
                 'code' => $code,
                 'message' => (string)(Arr::get($data, '@error') ?: 'Tracking request failed.'),
             ]);
@@ -1048,12 +1055,16 @@ class DHLParcelGermany extends AbstractCarrier
             }
         }
 
-        if ($piece === null || (string)Arr::get($piece, '@error-status', '0') !== '0') {
+        // DHL lists the parcel even when the request fails, so the response's own code is checked too
+        $code = (string)Arr::get($data, '@code', '0');
+        $failed = $code !== '' && $code !== '0';
+
+        if ($piece === null || $failed || (string)Arr::get($piece, '@error-status', '0') !== '0') {
             return new Tracking([
                 'carrier' => $this,
                 'response' => $data,
                 'trackingNumber' => $trackingNumber,
-                'status' => Tracking::STATUS_NOT_FOUND,
+                'status' => $failed && $code !== self::TRACKING_NOT_FOUND ? Tracking::STATUS_ERROR : Tracking::STATUS_NOT_FOUND,
             ]);
         }
 
