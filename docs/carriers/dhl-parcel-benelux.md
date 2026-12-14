@@ -8,7 +8,7 @@ Shippy provides the following feature support for DHL Parcel Benelux.
 
 Shippy connects to DHL Parcel in the Netherlands, Belgium and Luxembourg (now DHL eCommerce Benelux) through DHL's API gateway. It's for businesses with a My DHL Portal business account sending parcels from the Benelux.
 
-Labels, tracking and pickup points are built and tested against DHL's published API specification, and haven't yet been tested with a DHL account.
+Labels, tracking and pickup points are built and tested against DHL's published API specification. Pickup points have also been checked against DHL's acceptance environment, which doesn't need an account for them. Labels, and tracking for a real parcel, haven't yet been tested with a DHL account.
 
 DHL don't offer rates through their API, and business customers' prices are agreed with DHL rather than published. To quote rates, set a price table with your DHL prices and the service codes below. Without one, `getRates()` returns a `configuration` failure and `canFetchRates()` returns `false`.
 

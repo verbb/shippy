@@ -188,7 +188,7 @@ class DHLParcelBenelux extends AbstractCarrier
     /**
      * Tracks the numbers in one request, which needs no credentials. DHL returns the full details, such as the
      * planned delivery time and who signed, only when the receiver's postcode is given, either as the `postalCode`
-     * option or after a `+` in a tracking number, such as `3SABC1234567+3542AD`. A number DHL doesn't list is
+     * option or after a `+` in a tracking number, such as `3SABC1234567+3542AD`. A number DHL can't find is
      * `not_found`.
      */
     public function getTrackingStatus(array $trackingNumbers, array $options = []): ?TrackingResponse
@@ -213,25 +213,25 @@ class DHLParcelBenelux extends AbstractCarrier
             ]);
         }
 
-        $request = new Request([
-            'httpClient' => $this->_getPublicHttpClient(),
-            'method' => 'GET',
-            'endpoint' => 'track-trace',
-            'payload' => [
-                'query' => [
-                    'key' => implode(',', array_values($keys)),
-                ],
-            ],
-        ]);
+        $data = $this->_fetchPieces(array_values($keys));
+        $results = array_fill_keys(array_keys($keys), $data ?? []);
 
-        $data = $this->fetchTracking($request, function(Response $response) {
-            return $this->_parseResponse($response);
-        });
+        // DHL refuses the whole request when it can't find one or more of the numbers, so try each on its own
+        if ($data === null && count($keys) > 1) {
+            $data = [];
 
+            foreach ($keys as $trackingNumber => $key) {
+                $results[$trackingNumber] = $this->_fetchPieces([$key]) ?? [];
+                $data['items'] = array_merge($data['items'] ?? [], (array)Arr::get($results[$trackingNumber], 'items', []));
+                $data = $this->mergeResponseErrors($data, $results[$trackingNumber], (string)$trackingNumber);
+            }
+        }
+
+        $data ??= [];
         $tracking = [];
 
-        foreach (array_keys($keys) as $trackingNumber) {
-            $tracking[] = $this->_createTracking((string)$trackingNumber, $data);
+        foreach ($results as $trackingNumber => $result) {
+            $tracking[] = $this->_createTracking((string)$trackingNumber, $result);
         }
 
         return new TrackingResponse([
@@ -774,6 +774,36 @@ class DHLParcelBenelux extends AbstractCarrier
         }
 
         return $openingHours;
+    }
+
+    /**
+     * Fetches the pieces for some tracking keys, or `null` when DHL answers with a 404, which means it couldn't find
+     * one or more of them.
+     */
+    private function _fetchPieces(array $keys): ?array
+    {
+        $request = new Request([
+            'httpClient' => $this->_getPublicHttpClient(),
+            'method' => 'GET',
+            'endpoint' => 'track-trace',
+            'payload' => [
+                'query' => [
+                    'key' => implode(',', $keys),
+                ],
+            ],
+        ]);
+
+        $data = $this->fetchTracking($request, function(Response $response) {
+            return $this->_parseResponse($response);
+        });
+
+        foreach ($data['__failures'] ?? [] as $failure) {
+            if ($failure->getStatusCode() === 404) {
+                return null;
+            }
+        }
+
+        return $data;
     }
 
     /**

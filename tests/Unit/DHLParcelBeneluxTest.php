@@ -376,6 +376,42 @@ class DHLParcelBeneluxTest extends TestCase
         }
     }
 
+    public function testAnUnknownTrackingNumberIsNotFound(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queue(404, 'No parcel found for the given key(s)', ['Content-Type' => 'text/plain']);
+
+        $response = $carrier->getTrackingStatus(['JVGL0000000000']);
+
+        $this->assertSame(Tracking::STATUS_NOT_FOUND, $response->getTracking()[0]->getStatus());
+        $this->assertSame([], $response->getTracking()[0]->getErrors());
+        $this->assertSame([], $response->getErrors());
+        $this->assertCount(1, $this->transport->requests());
+    }
+
+    public function testAnUnknownTrackingNumberDoesNotHideTheOthers(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queue(404, 'No parcel found for the given key(s)');
+        $this->transport->queueFixture('dhl-parcel-benelux/track-trace.json');
+        $this->transport->queue(404, 'No parcel found for the given key(s)');
+        $this->transport->queueJson(['message' => 'Something went wrong'], 500);
+
+        $response = $carrier->getTrackingStatus(['JVGL06213497000116381240', 'JVGL0000000000', '3SABC0000000'], ['postalCode' => '3542AD']);
+        $requests = $this->transport->requests();
+
+        $this->assertCount(4, $requests);
+        $this->assertSame(['key' => 'JVGL06213497000116381240+3542AD'], Query::parse($requests[1]->getUri()->getQuery()));
+        $this->assertSame(['key' => 'JVGL0000000000+3542AD'], Query::parse($requests[2]->getUri()->getQuery()));
+        $this->assertSame([
+            Tracking::STATUS_OUT_FOR_DELIVERY,
+            Tracking::STATUS_NOT_FOUND,
+            Tracking::STATUS_ERROR,
+        ], array_map(fn(Tracking $tracking) => $tracking->getStatus(), $response->getTracking()));
+        $this->assertContains('Something went wrong', $response->getErrors());
+        $this->assertNotContains('No parcel found for the given key(s)', $response->getErrors());
+    }
+
     public function testPickupPointsNeedNoCredentials(): void
     {
         $carrier = new DHLParcelBenelux(['httpHandler' => $this->transport->handler()]);
