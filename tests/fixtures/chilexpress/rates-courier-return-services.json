@@ -1,0 +1,49 @@
+{
+    "data": {
+        "courierServiceOptions": [
+            {
+                "serviceTypeCode": 2,
+                "serviceDescription": "PRIORITARIO",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "0.50",
+                "serviceValue": "8491",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            },
+            {
+                "serviceTypeCode": 3,
+                "serviceDescription": "EXPRESS",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "0.50",
+                "serviceValue": "5661",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            },
+            {
+                "serviceTypeCode": 14,
+                "serviceDescription": "EXPRESS LDEV",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "0.50",
+                "serviceValue": "5661",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            },
+            {
+                "serviceTypeCode": 47,
+                "serviceDescription": "CHEX LOG DEVOLUCION ESPECIAL",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "0.50",
+                "serviceValue": "5661",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            }
+        ]
+    },
+    "statusCode": 0,
+    "statusDescription": "OK",
+    "errors": null
+}

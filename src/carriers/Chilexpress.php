@@ -97,6 +97,9 @@ class Chilexpress extends AbstractCarrier
         'DOMINGO' => 7,
     ];
 
+    // Reverse-logistics services, which Chilexpress quotes beside the deliveries they return
+    private const RETURN_SERVICE_CODES = ['14', '15', '16', '43', '44', '45', '47'];
+
     private const LABEL_TYPE_EPL = 1;
     private const LABEL_TYPE_IMAGE = 2;
 
@@ -379,6 +382,10 @@ class Chilexpress extends AbstractCarrier
             foreach ((array)Arr::get($result, 'data.courierServiceOptions', []) as $option) {
                 $serviceCode = (string)Arr::get($option, 'serviceTypeCode', '');
                 $price = $this->businessRates ? (Arr::get($option, 'serviceValueDiscount') ?? Arr::get($option, 'serviceValue')) : Arr::get($option, 'serviceValue');
+
+                if ($this->_isReturnService($serviceCode, (string)Arr::get($option, 'serviceDescription', ''))) {
+                    continue;
+                }
 
                 if ($serviceCode !== '' && is_numeric($price)) {
                     $packageTotals[$serviceCode] = (float)$price;
@@ -1168,6 +1175,12 @@ class Chilexpress extends AbstractCarrier
     /**
      * A package's weight in kilograms and its sides in whole centimetres, as Chilexpress takes them.
      */
+    private function _isReturnService(string $serviceCode, string $description): bool
+    {
+        // The descriptions catch return services added after the codes were collected
+        return in_array($serviceCode, self::RETURN_SERVICE_CODES, true) || preg_match('/\bLDEV\b|\bLOG DEV|\bDEVOLUCION\b/', $this->_normalize($description)) === 1;
+    }
+
     private function _getPackageSize(Package $package): array
     {
         return [

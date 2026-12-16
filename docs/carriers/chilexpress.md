@@ -69,7 +69,7 @@ Chilexpress's services are delivery speeds, identified by the code its rates and
 
 Every service can deliver to the customer's address or to a Chilexpress office, so none is a pickup point service.
 
-Chilexpress may also return services that aren't listed here, such as its return services `43` and `44`. Shippy returns them with Chilexpress's own name, so only offer the services you want customers to choose.
+Chilexpress also quotes its return services beside these, such as Express LDEV (`14`) and Log Dev Enc. Grandes (`43`). Shippy leaves them out of rates, as they're for sending parcels back to you. Any other service Chilexpress quotes is returned with Chilexpress's own name, so only offer the services you want customers to choose.
 
 ## Rates
 Chilexpress prices one package at a time, so Shippy prices each package and adds them up. A service is only returned when Chilexpress offers it for every package. Prices are in Chilean pesos (CLP), including VAT, and are Chilexpress's list prices.

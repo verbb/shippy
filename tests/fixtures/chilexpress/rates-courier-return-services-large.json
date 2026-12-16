@@ -1,0 +1,39 @@
+{
+    "data": {
+        "courierServiceOptions": [
+            {
+                "serviceTypeCode": 41,
+                "serviceDescription": "Enc. Grandes",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "18.00",
+                "serviceValue": "9403",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            },
+            {
+                "serviceTypeCode": 43,
+                "serviceDescription": "Log Dev Enc. Grandes",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "18.00",
+                "serviceValue": "9403",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            },
+            {
+                "serviceTypeCode": 45,
+                "serviceDescription": "Log Dev Especial Enc. Grandes",
+                "didUseVolumetricWeight": false,
+                "finalWeight": "18.00",
+                "serviceValue": "9403",
+                "conditions": "",
+                "deliveryType": 0,
+                "additionalServices": []
+            }
+        ]
+    },
+    "statusCode": 0,
+    "statusDescription": "OK",
+    "errors": null
+}

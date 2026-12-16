@@ -124,6 +124,21 @@ class ChilexpressTest extends TestCase
         $this->assertSame(1, json_decode((string)$this->transport->lastRequest()->getBody(), true)['productType']);
     }
 
+    public function testReturnServicesArentRates(): void
+    {
+        $carrier = $this->carrier();
+        $this->transport->queueFixture('chilexpress/coverage-areas-rm.json');
+        $this->transport->queueFixture('chilexpress/rates-courier-return-services.json');
+        $this->transport->queueFixture('chilexpress/rates-courier-return-services-large.json');
+
+        $small = $carrier->getRates($this->shipment());
+        $large = $carrier->getRates($this->shipment([], [$this->package('18')]));
+
+        // Chilexpress quotes its reverse-logistics services (LDEV, Log Dev, devolución) beside the deliveries they return
+        $this->assertSame(['2', '3'], array_map(fn(Rate $rate) => $rate->getServiceCode(), $small->getRates()));
+        $this->assertSame(['41'], array_map(fn(Rate $rate) => $rate->getServiceCode(), $large->getRates()));
+    }
+
     public function testRegionsAreReadFromCodesAndNames(): void
     {
         foreach (['CL-RM', 'RM', 'Región Metropolitana de Santiago', '13', 'R13'] as $state) {
