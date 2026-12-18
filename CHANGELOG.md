@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0 - 2026-12-19
 
 ### Added
 - Add price tables, which hold your own prices for a carrier, such as contract prices, and quote rates from them. Each row prices a service to a set of countries (or `domestic`) up to a maximum weight, with an optional price for each extra kilogram. Tables can be imported from and exported to CSV.
